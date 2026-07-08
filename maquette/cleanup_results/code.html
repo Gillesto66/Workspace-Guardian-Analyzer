@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Results - Workspace Guardian</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#00a572",
+                        "on-primary-fixed": "#001a42",
+                        "primary": "#adc6ff",
+                        "inverse-on-surface": "#213145",
+                        "surface-variant": "#26364a",
+                        "secondary": "#4edea3",
+                        "on-primary-container": "#00285d",
+                        "surface-tint": "#adc6ff",
+                        "surface-container-lowest": "#000f21",
+                        "surface-container": "#102034",
+                        "on-primary-fixed-variant": "#004395",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-container": "#ca8100",
+                        "on-secondary": "#003824",
+                        "error-container": "#93000a",
+                        "on-tertiary-container": "#3e2400",
+                        "on-error": "#690005",
+                        "on-surface": "#d3e4fe",
+                        "background": "#031427",
+                        "surface": "#031427",
+                        "on-background": "#d3e4fe",
+                        "on-secondary-fixed-variant": "#005236",
+                        "surface-container-low": "#0b1c30",
+                        "on-surface-variant": "#c2c6d6",
+                        "primary-fixed-dim": "#adc6ff",
+                        "on-primary": "#002e6a",
+                        "primary-fixed": "#d8e2ff",
+                        "tertiary": "#ffb95f",
+                        "secondary-fixed": "#6ffbbe",
+                        "tertiary-fixed": "#ffddb8",
+                        "on-tertiary": "#472a00",
+                        "outline-variant": "#424754",
+                        "outline": "#8c909f",
+                        "secondary-fixed-dim": "#4edea3",
+                        "inverse-surface": "#d3e4fe",
+                        "surface-container-high": "#1b2b3f",
+                        "surface-dim": "#031427",
+                        "on-tertiary-fixed": "#2a1700",
+                        "surface-bright": "#2a3a4f",
+                        "error": "#ffb4ab",
+                        "on-secondary-container": "#00311f",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "inverse-primary": "#005ac2",
+                        "surface-container-highest": "#26364a",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "on-secondary-fixed": "#002113",
+                        "primary-container": "#4d8eff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-max": "1440px",
+                        "base": "4px",
+                        "gutter": "16px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "32px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Geist", "sans-serif"],
+                        "label-caps": ["Geist", "sans-serif"],
+                        "code-sm": ["JetBrains Mono", "monospace"],
+                        "display-lg": ["Geist", "sans-serif"],
+                        "headline-lg-mobile": ["Geist", "sans-serif"],
+                        "body-lg": ["Geist", "sans-serif"],
+                        "headline-lg": ["Geist", "sans-serif"],
+                        "body-md": ["Geist", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "450" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Custom scrollbar for data density feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #424754; /* outline-variant */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8c909f; /* outline */
+        }
+        
+        /* Checkbox styling */
+        .custom-checkbox {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 1px solid #424754;
+            border-radius: 4px;
+            background-color: transparent;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 150ms ease-in-out;
+        }
+        .custom-checkbox::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em #031427; /* background color */
+            background-color: #031427;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+        .custom-checkbox:checked {
+            background-color: #adc6ff; /* primary */
+            border-color: #adc6ff;
+        }
+        .custom-checkbox:checked::before {
+            transform: scale(1);
+        }
+        .custom-checkbox:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md antialiased overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<nav class="fixed top-0 right-0 w-[calc(100%-240px)] h-16 flex justify-between items-center px-margin-desktop z-40 bg-surface border-b border-outline-variant transition-all hidden md:flex">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-headline-lg font-black text-primary">Workspace Guardian</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors duration-150 cursor-pointer text-xl absolute left-3 top-1/2 -translate-y-1/2" data-icon="search">search</span>
+<input class="bg-surface-container-low border border-outline-variant rounded-full py-1.5 pl-10 pr-4 text-sm font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-64 transition-all placeholder:text-outline" placeholder="Search files..." type="text"/>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant">
+<button class="hover:text-primary transition-colors duration-150 flex items-center justify-center relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+<button class="hover:text-primary transition-colors duration-150 flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+<div class="w-8 h-8 rounded-full border border-outline-variant overflow-hidden ml-2">
+<img alt="Administrator" class="w-full h-full object-cover" data-alt="A minimalist, highly professional geometric avatar for a software administrator. The design features sharp, precise dark blue and pale blue polygons against a deep midnight background, conveying technical authority and security." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDoUOuyYSo8uMhU3OmYFAyAYFTtmcpYQWwFjxuL4h2gqkO7P8rQr5DsU8GavdSB0f0s1JvUGOpee8XPOQG1UgX9M9Vj1zv0aP8QRMOieI8EmTYbEAs-hvlcns7Km9Jcu9MnSDRmKU8EqM16u0nCyRYoXoZ2TNeLEUnUiFGgljqTgs1ZuCEX4DCvhV-ez3R1iQb_digNxSTOZgCm0nfVbtdNiU-ZDwz_6O4UdhLR73HPR4FLVRfqZcvTpsDUBQxECUNuiaOhHxQ8tYbN"/>
+</div>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[240px] flex flex-col py-margin-desktop px-4 bg-surface-container-low border-r border-outline-variant z-50 hidden md:flex">
+<div class="flex items-center gap-3 mb-8 px-2">
+<div class="w-10 h-10 rounded bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container" data-icon="shield">shield</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary truncate text-sm">Workspace Guardian</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant">V2.4.0 Professional</p>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant font-medium hover:bg-surface-variant hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant font-medium hover:bg-surface-variant hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="biotech">biotech</span>
+<span>Scanner</span>
+</a>
+<!-- Active State -->
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-primary font-bold border-r-2 border-primary bg-[#0f1f33] scale-[0.98] transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="analytics" data-weight="fill" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span>Results</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant font-medium hover:bg-surface-variant hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="history">history</span>
+<span>History</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant font-medium hover:bg-surface-variant hover:text-on-surface transition-colors duration-150 mt-auto" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="mt-4">
+<button class="w-full flex items-center justify-center gap-2 bg-primary text-on-primary py-2 px-4 rounded-md font-label-caps text-label-caps hover:bg-primary-fixed transition-colors duration-150">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                New Scan
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-0 md:ml-[240px] pt-16 min-h-screen flex flex-col p-margin-desktop gap-gutter max-w-container-max mx-auto">
+<!-- Header / Breadcrumbs -->
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Scan Results</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Review items marked for cleanup across multiple workspaces.</p>
+</div>
+<div class="flex items-center gap-2 font-code-sm text-code-sm text-outline">
+<span>/</span>
+<span>var</span>
+<span>/</span>
+<span>www</span>
+<span>/</span>
+<span class="text-on-surface">projects</span>
+</div>
+</div>
+<!-- Top Summary Bar (Bento Metrics) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+<!-- Metric 1 -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-5 flex flex-col justify-between hover:border-primary/40 transition-colors duration-150">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Recoverable Space</span>
+<span class="material-symbols-outlined text-primary text-lg" data-icon="hard_drive">hard_drive</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-on-surface">12.4</span>
+<span class="font-headline-md text-headline-md text-on-surface-variant">GB</span>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-5 flex flex-col justify-between hover:border-primary/40 transition-colors duration-150 relative overflow-hidden">
+<!-- Subtle background glow for selection emphasis -->
+<div class="absolute -right-10 -bottom-10 w-32 h-32 bg-primary/5 rounded-full blur-2xl"></div>
+<div class="flex items-center justify-between mb-2 relative z-10">
+<span class="font-label-caps text-label-caps text-primary uppercase">Selected for Cleanup</span>
+<span class="material-symbols-outlined text-primary text-lg" data-icon="check_circle">check_circle</span>
+</div>
+<div class="flex items-baseline gap-2 relative z-10">
+<span class="font-display-lg text-display-lg text-primary" id="selected-size-display">8.2</span>
+<span class="font-headline-md text-headline-md text-primary">GB</span>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-5 flex flex-col justify-between hover:border-primary/40 transition-colors duration-150">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Risk Level</span>
+<span class="material-symbols-outlined text-secondary text-lg" data-icon="verified_user">verified_user</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-3 h-3 rounded-full bg-secondary-container shadow-[0_0_8px_#00a572]"></div>
+<span class="font-headline-md text-headline-md text-on-surface">Low</span>
+</div>
+</div>
+<!-- Metric 4 -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-5 flex flex-col justify-between hover:border-primary/40 transition-colors duration-150">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Projects Analyzed</span>
+<span class="material-symbols-outlined text-on-surface-variant text-lg" data-icon="folder_open">folder_open</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-on-surface">12</span>
+</div>
+</div>
+</div>
+<!-- Main Data Table Container -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col flex-1">
+<!-- Table Headers -->
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-3 bg-surface-container border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
+<div class="flex justify-center">
+<input class="custom-checkbox" id="selectAllMaster" type="checkbox"/>
+</div>
+<div>Target path / Name</div>
+<div class="text-right">Size</div>
+<div class="text-center">Action</div>
+</div>
+<!-- Scrollable Content -->
+<div class="overflow-y-auto flex-1 pb-4">
+<!-- Section 1: Safe Cleanup -->
+<div class="border-b border-outline-variant last:border-0 group-section">
+<!-- Section Header -->
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-3 bg-surface-container-low hover:bg-surface-variant/50 transition-colors cursor-pointer select-none" onclick="toggleSection('safe-rows', 'safe-chevron')">
+<div class="flex justify-center" onclick="event.stopPropagation()">
+<input checked="" class="custom-checkbox section-checkbox" data-group="safe" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-sm transition-transform duration-150 rotate-90" data-icon="chevron_right" id="safe-chevron">chevron_right</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">Safe Cleanup</span>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container/20 border border-secondary/30">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary"></div>
+<span class="font-label-caps text-label-caps text-secondary text-[10px]">Safe</span>
+</div>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface">2.15 GB</div>
+<div class="text-center text-outline text-xs">3 items</div>
+</div>
+<!-- Section Rows -->
+<div class="bg-background/50" id="safe-rows">
+<!-- Row -->
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-2 border-t border-outline-variant/30 hover:bg-surface-variant/30 transition-colors">
+<div class="flex justify-center">
+<input checked="" class="custom-checkbox item-checkbox safe-item" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-lg" data-icon="folder">folder</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">project-alpha/node_modules/</span>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface-variant">1.2 GB</div>
+<div class="flex justify-center gap-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span></button>
+</div>
+</div>
+<!-- Row -->
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-2 border-t border-outline-variant/30 hover:bg-surface-variant/30 transition-colors">
+<div class="flex justify-center">
+<input checked="" class="custom-checkbox item-checkbox safe-item" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-lg" data-icon="folder">folder</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">service-beta/target/</span>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface-variant">800 MB</div>
+<div class="flex justify-center gap-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span></button>
+</div>
+</div>
+<!-- Row -->
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-2 border-t border-outline-variant/30 hover:bg-surface-variant/30 transition-colors">
+<div class="flex justify-center">
+<input checked="" class="custom-checkbox item-checkbox safe-item" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-lg" data-icon="folder">folder</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">app-gamma/.dart_tool/</span>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface-variant">150 MB</div>
+<div class="flex justify-center gap-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span></button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 2: Potentially Important -->
+<div class="border-b border-outline-variant last:border-0 group-section">
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-3 bg-surface-container-low hover:bg-surface-variant/50 transition-colors cursor-pointer select-none" onclick="toggleSection('warning-rows', 'warning-chevron')">
+<div class="flex justify-center" onclick="event.stopPropagation()">
+<input class="custom-checkbox section-checkbox" data-group="warning" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-sm transition-transform duration-150 rotate-90" data-icon="chevron_right" id="warning-chevron">chevron_right</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">Potentially Important Files</span>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-tertiary-container/20 border border-tertiary/30">
+<div class="w-1.5 h-1.5 rounded-full bg-tertiary"></div>
+<span class="font-label-caps text-label-caps text-tertiary text-[10px]">Warning</span>
+</div>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface">57 MB</div>
+<div class="text-center text-outline text-xs">3 items</div>
+</div>
+<div class="bg-background/50" id="warning-rows">
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-2 border-t border-outline-variant/30 hover:bg-surface-variant/30 transition-colors">
+<div class="flex justify-center">
+<input class="custom-checkbox item-checkbox warning-item" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-lg" data-icon="description">description</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">legacy-api/config.old</span>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface-variant">12 MB</div>
+<div class="flex justify-center gap-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span></button>
+</div>
+</div>
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-2 border-t border-outline-variant/30 hover:bg-surface-variant/30 transition-colors">
+<div class="flex justify-center">
+<input class="custom-checkbox item-checkbox warning-item" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-lg" data-icon="article">article</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">infra-tools/build.log</span>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface-variant">45 MB</div>
+<div class="flex justify-center gap-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span></button>
+</div>
+</div>
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-2 border-t border-outline-variant/30 hover:bg-surface-variant/30 transition-colors">
+<div class="flex justify-center">
+<input class="custom-checkbox item-checkbox warning-item" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-lg" data-icon="description">description</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">core-services/.env.bak</span>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface-variant">2 KB</div>
+<div class="flex justify-center gap-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span></button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 3: Critical Files -->
+<div class="border-b border-outline-variant last:border-0 group-section">
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-3 bg-surface-container-low hover:bg-surface-variant/50 transition-colors cursor-pointer select-none" onclick="toggleSection('critical-rows', 'critical-chevron')">
+<div class="flex justify-center" onclick="event.stopPropagation()">
+<input class="custom-checkbox section-checkbox" data-group="critical" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-sm transition-transform duration-150 rotate-90" data-icon="chevron_right" id="critical-chevron">chevron_right</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">Critical Files</span>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-error-container/20 border border-error/30">
+<div class="w-1.5 h-1.5 rounded-full bg-error"></div>
+<span class="font-label-caps text-label-caps text-error text-[10px]">Critical</span>
+</div>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface">4.8 GB</div>
+<div class="text-center text-outline text-xs">3 items</div>
+</div>
+<div class="bg-background/50" id="critical-rows">
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-2 border-t border-outline-variant/30 hover:bg-surface-variant/30 transition-colors">
+<div class="flex justify-center">
+<input class="custom-checkbox item-checkbox critical-item" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-lg" data-icon="database">database</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">production-data/main.db</span>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface-variant">250 MB</div>
+<div class="flex justify-center gap-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span></button>
+</div>
+</div>
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-2 border-t border-outline-variant/30 hover:bg-surface-variant/30 transition-colors">
+<div class="flex justify-center">
+<input class="custom-checkbox item-checkbox critical-item" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-lg" data-icon="database">database</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">local-test/storage.sqlite</span>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface-variant">50 MB</div>
+<div class="flex justify-center gap-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span></button>
+</div>
+</div>
+<div class="grid grid-cols-[48px_1fr_120px_100px] items-center px-4 py-2 border-t border-outline-variant/30 hover:bg-surface-variant/30 transition-colors">
+<div class="flex justify-center">
+<input class="custom-checkbox item-checkbox critical-item" type="checkbox"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline text-lg" data-icon="sd_storage">sd_storage</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">archives/backup.iso</span>
+</div>
+<div class="text-right font-code-sm text-code-sm text-on-surface-variant">4.5 GB</div>
+<div class="flex justify-center gap-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity">
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Footer -->
+<div class="bg-surface-container-high border-t border-outline-variant p-4 flex items-center justify-between">
+<div class="flex gap-3">
+<button class="border border-outline-variant bg-transparent hover:bg-surface-variant text-on-surface font-label-caps text-label-caps px-4 py-2 rounded flex items-center gap-2 transition-colors duration-150">
+<span class="material-symbols-outlined text-sm" data-icon="refresh">refresh</span>
+                        Rescan
+                    </button>
+<button class="border border-outline-variant bg-transparent hover:bg-surface-variant text-on-surface font-label-caps text-label-caps px-4 py-2 rounded flex items-center gap-2 transition-colors duration-150">
+<span class="material-symbols-outlined text-sm" data-icon="download">download</span>
+                        Export Report
+                    </button>
+</div>
+<button class="bg-primary hover:bg-primary-fixed text-on-primary font-label-caps text-label-caps px-6 py-2.5 rounded shadow-[0_4px_12px_rgba(0,0,0,0.5)] flex items-center gap-2 transition-all duration-150 active:scale-[0.98]">
+<span class="material-symbols-outlined text-sm" data-icon="delete">delete</span>
+                    Delete Selected (8.2 GB)
+                </button>
+</div>
+</div>
+</main>
+<script>
+        // Simple UI logic for toggling collapsible sections
+        function toggleSection(rowId, chevronId) {
+            const rows = document.getElementById(rowId);
+            const chevron = document.getElementById(chevronId);
+            
+            if (rows.classList.contains('hidden')) {
+                rows.classList.remove('hidden');
+                chevron.classList.add('rotate-90');
+            } else {
+                rows.classList.add('hidden');
+                chevron.classList.remove('rotate-90');
+            }
+        }
+
+        // Add basic interactivity for checkboxes to simulate functionality
+        document.querySelectorAll('.section-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                const group = e.target.dataset.group;
+                const items = document.querySelectorAll(`.${group}-item`);
+                items.forEach(item => item.checked = e.target.checked);
+            });
+        });
+    </script>
+</body></html>

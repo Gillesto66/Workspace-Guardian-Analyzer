@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Workspace Guardian - Settings &amp; History</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;900&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-container": "#00a572",
+                      "on-primary-fixed": "#001a42",
+                      "primary": "#adc6ff",
+                      "inverse-on-surface": "#213145",
+                      "surface-variant": "#26364a",
+                      "secondary": "#4edea3",
+                      "on-primary-container": "#00285d",
+                      "surface-tint": "#adc6ff",
+                      "surface-container-lowest": "#000f21",
+                      "surface-container": "#102034",
+                      "on-primary-fixed-variant": "#004395",
+                      "on-error-container": "#ffdad6",
+                      "tertiary-container": "#ca8100",
+                      "on-secondary": "#003824",
+                      "error-container": "#93000a",
+                      "on-tertiary-container": "#3e2400",
+                      "on-error": "#690005",
+                      "on-surface": "#d3e4fe",
+                      "background": "#031427",
+                      "surface": "#031427",
+                      "on-background": "#d3e4fe",
+                      "on-secondary-fixed-variant": "#005236",
+                      "surface-container-low": "#0b1c30",
+                      "on-surface-variant": "#c2c6d6",
+                      "primary-fixed-dim": "#adc6ff",
+                      "on-primary": "#002e6a",
+                      "primary-fixed": "#d8e2ff",
+                      "tertiary": "#ffb95f",
+                      "secondary-fixed": "#6ffbbe",
+                      "tertiary-fixed": "#ffddb8",
+                      "on-tertiary": "#472a00",
+                      "outline-variant": "#424754",
+                      "outline": "#8c909f",
+                      "secondary-fixed-dim": "#4edea3",
+                      "inverse-surface": "#d3e4fe",
+                      "surface-container-high": "#1b2b3f",
+                      "surface-dim": "#031427",
+                      "on-tertiary-fixed": "#2a1700",
+                      "surface-bright": "#2a3a4f",
+                      "error": "#ffb4ab",
+                      "on-secondary-container": "#00311f",
+                      "tertiary-fixed-dim": "#ffb95f",
+                      "inverse-primary": "#005ac2",
+                      "surface-container-highest": "#26364a",
+                      "on-tertiary-fixed-variant": "#653e00",
+                      "on-secondary-fixed": "#002113",
+                      "primary-container": "#4d8eff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-max": "1440px",
+                      "base": "4px",
+                      "gutter": "16px",
+                      "margin-mobile": "16px",
+                      "margin-desktop": "32px"
+              },
+              "fontFamily": {
+                      "headline-md": [
+                              "Geist"
+                      ],
+                      "label-caps": [
+                              "Geist"
+                      ],
+                      "code-sm": [
+                              "JetBrains Mono"
+                      ],
+                      "display-lg": [
+                              "Geist"
+                      ],
+                      "headline-lg-mobile": [
+                              "Geist"
+                      ],
+                      "body-lg": [
+                              "Geist"
+                      ],
+                      "headline-lg": [
+                              "Geist"
+                      ],
+                      "body-md": [
+                              "Geist"
+                      ]
+              },
+              "fontSize": {
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-caps": [
+                              "11px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "code-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "18px",
+                                      "fontWeight": "450"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: #0D0D0F;
+            color: #d3e4fe;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .level-1-surface {
+            background-color: #161618;
+            border: 1px solid #2D2D30;
+        }
+
+        .level-1-surface:hover, .level-1-surface:focus-within {
+            border-color: rgba(173, 198, 255, 0.4); /* primary with opacity */
+        }
+
+        .glass-overlay {
+            background-color: rgba(22, 22, 24, 0.8);
+            backdrop-filter: blur(20px);
+        }
+
+        .micro-shadow {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .custom-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #adc6ff;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(173, 198, 255, 0.6);
+        }
+
+        .custom-range::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #adc6ff;
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 0 8px rgba(173, 198, 255, 0.6);
+        }
+
+        /* Utility for hiding scrollbars but keeping functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex text-on-surface bg-[#0D0D0F] font-body-md overflow-hidden">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full w-[240px] bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant flex flex-col py-margin-desktop px-4 z-50">
+<div class="mb-8">
+<h1 class="font-headline-md text-headline-md font-bold text-primary truncate">Workspace Guardian</h1>
+<p class="font-body-md text-body-md text-on-surface-variant truncate mt-1">V2.4.0 Professional</p>
+</div>
+<button class="w-full bg-primary text-on-primary font-label-caps text-label-caps h-10 rounded mb-8 hover:bg-primary-container transition-colors duration-150 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">add</span>
+            New Scan
+        </button>
+<div class="flex flex-col gap-2 flex-grow">
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant font-medium hover:bg-surface-variant hover:text-on-surface transition-colors duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-active:scale-[0.98] transition-transform duration-150">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant font-medium hover:bg-surface-variant hover:text-on-surface transition-colors duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-active:scale-[0.98] transition-transform duration-150">biotech</span>
+<span class="font-body-md text-body-md">Scanner</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant font-medium hover:bg-surface-variant hover:text-on-surface transition-colors duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-active:scale-[0.98] transition-transform duration-150">analytics</span>
+<span class="font-body-md text-body-md">Results</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant font-medium hover:bg-surface-variant hover:text-on-surface transition-colors duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-active:scale-[0.98] transition-transform duration-150">history</span>
+<span class="font-body-md text-body-md">History</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-primary font-bold border-r-2 border-primary bg-surface-variant/30 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-active:scale-[0.98] transition-transform duration-150" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant/30 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden flex-shrink-0">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="A macro photography shot of a sleek, abstract geometric sculpture in deep midnight blue with metallic silver accents, dramatically lit by a single spotlight against a stark black background, conveying a high-tech, professional developer aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP-VJSglJenNSzctq4KvqPA54D-1ybWIJ6r-RxAfc_4zJSSozgc770SlZVOK-fK5igLTHhEK38ejRTkEB9XqcajhGQag-O1EVPJuSK4eRYNeRGurvTNPpD1ypbDwy0jZ7T6M1321wfn_hNfBUaL6Vcube54U6akxwbcrSlLTsetM-65DIqh4fzGwlFsJC8hqJNYSf3tDriCQtqhEGVaA8JBg7_Tv3F2P3tlScsZJvJ3v1SxV22pycToL0bk9bO2Kw_kl6tLUU1hPuL"/>
+</div>
+<div class="overflow-hidden">
+<p class="font-body-md text-body-md text-on-surface truncate">Administrator</p>
+<p class="font-label-caps text-label-caps text-on-surface-variant truncate">admin@system.local</p>
+</div>
+</div>
+</nav>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-240px)] h-16 bg-surface dark:bg-surface border-b border-outline-variant flex justify-between items-center px-margin-desktop ml-[240px] z-40">
+<div class="flex-1">
+<h2 class="font-headline-lg text-headline-lg font-black text-primary truncate">Workspace Guardian</h2>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative w-64 hidden lg:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full h-8 pl-9 pr-3 bg-surface-container-high border border-[#2D2D30] rounded text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-on-surface-variant/50" placeholder="Search logs, projects..." type="text"/>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant">
+<button class="hover:text-primary transition-colors duration-150 active:opacity-80">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="hover:text-primary transition-colors duration-150 active:opacity-80">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="ml-[240px] mt-16 p-margin-desktop w-[calc(100%-240px)] h-[calc(100vh-64px)] overflow-y-auto no-scrollbar grid grid-cols-12 gap-gutter">
+<!-- Settings Panel (Spans 7 cols) -->
+<div class="col-span-12 xl:col-span-7 flex flex-col gap-6">
+<div class="flex items-center justify-between mb-2">
+<h2 class="font-headline-md text-headline-md text-on-surface">Configuration</h2>
+<button class="font-label-caps text-label-caps text-primary hover:text-primary-container transition-colors">RESET DEFAULTS</button>
+</div>
+<!-- Analysis Mode (Bento Style Cards) -->
+<section class="level-1-surface rounded-lg p-6">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-4 uppercase tracking-wider">Analysis Mode</h3>
+<div class="grid grid-cols-3 gap-4">
+<button class="flex flex-col items-start p-4 rounded border border-primary bg-primary/10 transition-all text-left group relative overflow-hidden">
+<div class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary"></div>
+<span class="material-symbols-outlined text-primary mb-2">shield</span>
+<span class="font-body-md text-body-md font-bold text-on-surface mb-1">Safe</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Only known temps.</span>
+</button>
+<button class="flex flex-col items-start p-4 rounded border border-[#2D2D30] bg-surface-container-low hover:border-primary/40 transition-all text-left group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors mb-2">balance</span>
+<span class="font-body-md text-body-md font-bold text-on-surface mb-1">Balanced</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Aggressive heuristics.</span>
+</button>
+<button class="flex flex-col items-start p-4 rounded border border-[#2D2D30] bg-surface-container-low hover:border-error/40 transition-all text-left group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-error transition-colors mb-2">warning</span>
+<span class="font-body-md text-body-md font-bold text-on-surface mb-1">Expert</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Delete all artifacts.</span>
+</button>
+</div>
+</section>
+<!-- Performance Tuning -->
+<section class="level-1-surface rounded-lg p-6">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-6 uppercase tracking-wider">Performance Tuning</h3>
+<div class="space-y-8">
+<div>
+<div class="flex justify-between items-center mb-2">
+<label class="font-body-md text-body-md text-on-surface">Min File Size Threshold</label>
+<span class="font-code-sm text-code-sm text-primary bg-primary/10 px-2 py-1 rounded">10 MB</span>
+</div>
+<input class="w-full h-1 bg-[#2D2D30] rounded-lg appearance-none cursor-pointer custom-range" max="100" min="0" type="range" value="10"/>
+<div class="flex justify-between mt-2 font-code-sm text-code-sm text-on-surface-variant/50">
+<span>0MB</span>
+<span>100MB+</span>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-2">
+<label class="font-body-md text-body-md text-on-surface">Concurrent Thread Count</label>
+<span class="font-code-sm text-code-sm text-primary bg-primary/10 px-2 py-1 rounded">8 Threads</span>
+</div>
+<input class="w-full h-1 bg-[#2D2D30] rounded-lg appearance-none cursor-pointer custom-range" max="16" min="1" type="range" value="8"/>
+<div class="flex justify-between mt-2 font-code-sm text-code-sm text-on-surface-variant/50">
+<span>1</span>
+<span>Max (16)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Target Ecosystems -->
+<section class="level-1-surface rounded-lg p-6">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Target Ecosystems</h3>
+<button class="font-label-caps text-label-caps text-primary hover:text-primary-container transition-colors">SELECT ALL</button>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<label class="flex items-center p-3 rounded border border-primary bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors">
+<input checked="" class="hidden" type="checkbox"/>
+<span class="material-symbols-outlined text-[18px] text-primary mr-2">javascript</span>
+<span class="font-body-md text-body-md font-medium">Node.js</span>
+</label>
+<label class="flex items-center p-3 rounded border border-[#2D2D30] bg-surface-container-low cursor-pointer hover:border-primary/40 transition-colors">
+<input class="hidden" type="checkbox"/>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-2">build</span>
+<span class="font-body-md text-body-md font-medium text-on-surface-variant">Rust</span>
+</label>
+<label class="flex items-center p-3 rounded border border-primary bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors">
+<input checked="" class="hidden" type="checkbox"/>
+<span class="material-symbols-outlined text-[18px] text-primary mr-2">code</span>
+<span class="font-body-md text-body-md font-medium">Python</span>
+</label>
+<label class="flex items-center p-3 rounded border border-[#2D2D30] bg-surface-container-low cursor-pointer hover:border-primary/40 transition-colors">
+<input class="hidden" type="checkbox"/>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-2">terminal</span>
+<span class="font-body-md text-body-md font-medium text-on-surface-variant">Go</span>
+</label>
+</div>
+</section>
+<!-- Appearance -->
+<section class="level-1-surface rounded-lg p-6">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-4 uppercase tracking-wider">Appearance</h3>
+<div class="flex gap-4">
+<button class="flex-1 py-2 px-4 rounded border border-[#2D2D30] bg-surface-container-low text-on-surface-variant font-body-md text-body-md hover:border-primary/40 transition-colors">Light</button>
+<button class="flex-1 py-2 px-4 rounded border border-primary bg-primary/10 text-primary font-body-md text-body-md font-bold shadow-[0_0_8px_rgba(173,198,255,0.1)]">Dark</button>
+<button class="flex-1 py-2 px-4 rounded border border-[#2D2D30] bg-surface-container-low text-on-surface-variant font-body-md text-body-md hover:border-primary/40 transition-colors">System</button>
+</div>
+</section>
+</div>
+<!-- History Panel (Spans 5 cols) -->
+<div class="col-span-12 xl:col-span-5 flex flex-col h-full">
+<div class="flex items-center justify-between mb-6">
+<h2 class="font-headline-md text-headline-md text-on-surface">Recent Cleanups</h2>
+<div class="flex items-center gap-2 text-secondary">
+<span class="material-symbols-outlined text-[18px]">cloud_done</span>
+<span class="font-code-sm text-code-sm font-bold">14.2 GB Lifetime</span>
+</div>
+</div>
+<div class="level-1-surface rounded-lg flex-1 overflow-hidden flex flex-col">
+<div class="grid grid-cols-12 gap-4 px-4 py-3 bg-[#111113] border-b border-[#1F1F22] font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
+<div class="col-span-3">Date</div>
+<div class="col-span-6">Project</div>
+<div class="col-span-3 text-right">Saved</div>
+</div>
+<div class="flex-1 overflow-y-auto no-scrollbar p-2 space-y-1">
+<!-- History Row 1 -->
+<div class="grid grid-cols-12 gap-4 px-3 py-3 rounded hover:bg-surface-variant/30 transition-colors group cursor-default">
+<div class="col-span-3 font-code-sm text-code-sm text-on-surface-variant flex items-center">14 Jan</div>
+<div class="col-span-6 font-body-md text-body-md text-on-surface truncate flex items-center">/var/www/api-gateway</div>
+<div class="col-span-3 font-code-sm text-code-sm text-secondary font-medium text-right flex items-center justify-end group-hover:text-secondary-fixed transition-colors">2.4 GB</div>
+</div>
+<!-- History Row 2 -->
+<div class="grid grid-cols-12 gap-4 px-3 py-3 rounded hover:bg-surface-variant/30 transition-colors group cursor-default">
+<div class="col-span-3 font-code-sm text-code-sm text-on-surface-variant flex items-center">12 Jan</div>
+<div class="col-span-6 font-body-md text-body-md text-on-surface truncate flex items-center">~/projects/react-client</div>
+<div class="col-span-3 font-code-sm text-code-sm text-secondary font-medium text-right flex items-center justify-end group-hover:text-secondary-fixed transition-colors">840 MB</div>
+</div>
+<!-- History Row 3 -->
+<div class="grid grid-cols-12 gap-4 px-3 py-3 rounded hover:bg-surface-variant/30 transition-colors group cursor-default">
+<div class="col-span-3 font-code-sm text-code-sm text-on-surface-variant flex items-center">09 Jan</div>
+<div class="col-span-6 font-body-md text-body-md text-on-surface truncate flex items-center">~/rust-analyzer-cache</div>
+<div class="col-span-3 font-code-sm text-code-sm text-secondary font-medium text-right flex items-center justify-end group-hover:text-secondary-fixed transition-colors">4.1 GB</div>
+</div>
+<!-- History Row 4 -->
+<div class="grid grid-cols-12 gap-4 px-3 py-3 rounded hover:bg-surface-variant/30 transition-colors group cursor-default">
+<div class="col-span-3 font-code-sm text-code-sm text-on-surface-variant flex items-center">05 Jan</div>
+<div class="col-span-6 font-body-md text-body-md text-on-surface truncate flex items-center">/opt/docker/overlay2</div>
+<div class="col-span-3 font-code-sm text-code-sm text-secondary font-medium text-right flex items-center justify-end group-hover:text-secondary-fixed transition-colors">6.8 GB</div>
+</div>
+<!-- History Row 5 -->
+<div class="grid grid-cols-12 gap-4 px-3 py-3 rounded hover:bg-surface-variant/30 transition-colors group cursor-default">
+<div class="col-span-3 font-code-sm text-code-sm text-on-surface-variant flex items-center">02 Jan</div>
+<div class="col-span-6 font-body-md text-body-md text-on-surface truncate flex items-center">~/python-envs/.venv</div>
+<div class="col-span-3 font-code-sm text-code-sm text-secondary font-medium text-right flex items-center justify-end group-hover:text-secondary-fixed transition-colors">1.2 GB</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Modal Overlay (Hidden by default, shown for demonstration of the requested modal) -->
+<!-- Add 'hidden' class to #confirmation-modal to hide it initially -->
+<div class="fixed inset-0 z-[100] flex items-center justify-center glass-overlay px-4" id="confirmation-modal">
+<div class="bg-surface-container-high border border-[#2D2D30] rounded-xl w-full max-w-md micro-shadow p-6 relative overflow-hidden">
+<!-- Decorative top accent -->
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary"></div>
+<div class="flex items-center gap-4 mb-4">
+<div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-secondary">check_circle</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Analysis Complete</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 leading-relaxed">
+                Workspace Guardian has analyzed your workspace. The flagged items are considered safe to remove and will not impact active projects.
+            </p>
+<div class="bg-[#0D0D0F] border border-[#1F1F22] rounded p-4 mb-6 flex justify-between items-center">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Reclaimable Space</span>
+<span class="font-code-sm text-code-sm font-bold text-secondary text-lg">2.4 GB</span>
+</div>
+<div class="flex justify-end gap-3">
+<button class="px-4 py-2 rounded border border-[#2D2D30] text-on-surface-variant font-body-md text-body-md hover:bg-surface-variant transition-colors" id="cancel-btn">
+                    Cancel
+                </button>
+<button class="px-4 py-2 rounded bg-primary text-on-primary font-body-md text-body-md font-bold hover:bg-primary-container transition-colors shadow-[0_0_12px_rgba(173,198,255,0.3)]">
+                    Delete Artifacts
+                </button>
+</div>
+</div>
+</div>
+<script>
+        // Simple script to dismiss the modal for demo purposes
+        document.getElementById('cancel-btn').addEventListener('click', function() {
+            document.getElementById('confirmation-modal').classList.add('hidden');
+        });
+    </script>
+</body></html>
