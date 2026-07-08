@@ -1,0 +1,16 @@
+[package]
+name = "wg-domain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Cœur métier de Workspace Guardian : entités, value objects, ports (traits), services purs. Zéro dépendance I/O (pas de tokio/rayon/ignore) — vérifié par `xtask check-fs-boundary`."
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+async-trait = { workspace = true }
+globset = { workspace = true }
