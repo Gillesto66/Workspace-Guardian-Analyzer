@@ -1,0 +1,19 @@
+[package]
+name = "wg-testkit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Adaptateur de test InMemoryFileSystem + générateurs de fixtures synthétiques partagées."
+
+[dependencies]
+wg-domain = { workspace = true }
+async-trait = { workspace = true }
+chrono = { workspace = true }
+fastrand = { workspace = true }
+serde = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "test-util"] }
