@@ -1,0 +1,70 @@
+# Configuration cargo-deny (doc 06 Phase 0, doc 07 §7).
+# `cargo deny check` — licences, avisories de sécurité, doublons de versions, sources non fiables.
+
+[graph]
+targets = [
+    { triple = "x86_64-pc-windows-msvc" },
+    { triple = "x86_64-unknown-linux-gnu" },
+    { triple = "aarch64-apple-darwin" },
+    { triple = "x86_64-apple-darwin" },
+]
+
+[advisories]
+version = 2
+yanked = "deny"
+# Phase 8 (docs/06-roadmap.md) : audit de sécurité local du 2026-07-08 (première exécution réelle de
+# `cargo deny check` dans cet environnement). Chaque entrée ci-dessous est un avis "unmaintained" (pas une
+# vulnérabilité de sévérité haute/critique — docs/07-tests-acceptation.md §6 les distingue explicitement),
+# tous transitifs via les dépendances propres de Tauri v2 (jamais du code de ce projet), et tous marqués
+# "No safe upgrade is available" par l'avis RustSec lui-même. À réévaluer à chaque mise à jour majeure de
+# `tauri`/`tauri-utils`.
+ignore = [
+    # Liaisons GTK3 (gtk-rs) : Tauri v2 en dépend transitivement pour la webview Linux
+    # (webkit2gtk/tao/wry) ; l'écosystème gtk-rs a migré vers GTK4, mais Tauri v2 n'a pas encore terminé
+    # cette migration en amont — situation connue et partagée par toutes les apps Tauri v2 sur Linux.
+    "RUSTSEC-2024-0411", "RUSTSEC-2024-0412", "RUSTSEC-2024-0413", "RUSTSEC-2024-0414",
+    "RUSTSEC-2024-0415", "RUSTSEC-2024-0416", "RUSTSEC-2024-0417", "RUSTSEC-2024-0418",
+    "RUSTSEC-2024-0419", "RUSTSEC-2024-0420",
+    # proc-macro-error : dépendance transitive stable mais non maintenue, tirée par plusieurs crates de
+    # l'écosystème Tauri/wry.
+    "RUSTSEC-2024-0370",
+    # Famille rust-unic (unic-char-property/-range/-common/-ucd-ident/-ucd-version) : tirée par
+    # `urlpattern`, utilisé par `tauri-utils` pour le matching de patterns d'URL côté IPC.
+    "RUSTSEC-2025-0081", "RUSTSEC-2025-0075", "RUSTSEC-2025-0080", "RUSTSEC-2025-0100",
+    "RUSTSEC-2025-0098",
+]
+
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "CC0-1.0",
+    # Copyleft au niveau fichier uniquement (une modification du fichier MPL-2.0 lui-même doit être
+    # partagée, jamais le reste du projet) — n'impose aucune contrainte sur la licence MIT/Apache-2.0 de ce
+    # dépôt. Tiré transitivement par la webview Tauri (cssparser/selectors via dom_query, dtoa-short,
+    # option-ext), jamais du code de ce projet.
+    "MPL-2.0",
+]
+confidence-threshold = 0.8
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Les dépendances `{ workspace = true }`/`{ path = "..." }` entre crates internes de ce workspace sont
+# toujours construites au même commit — un `wildcards = "deny"` sans cette exemption les signalerait
+# toutes à tort comme risquées (pas de version épinglée), alors qu'elles n'ont jamais de résolution
+# ambiguë possible.
+allow-wildcard-paths = true
+deny = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

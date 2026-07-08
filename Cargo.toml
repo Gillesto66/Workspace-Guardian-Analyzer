@@ -1,0 +1,97 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/wg-domain",
+    "crates/wg-application",
+    "crates/wg-testkit",
+    "crates/wg-infra-rules",
+    "crates/wg-infra-fs",
+    "crates/wg-infra-report",
+    "crates/wg-infra-history",
+    "crates/wg-infra-trash",
+    "crates/wg-infra-config",
+    "crates/wg-infra-checkpoint",
+    "crates/wg-cli",
+    "apps/desktop/src-tauri",
+    "xtask",
+    "tests",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Gillesto66/Workspace-Guardian-Analyzer"
+rust-version = "1.85"
+# Application desktop, pas un écosystème de bibliothèques publiées : aucune de ces crates n'est destinée à
+# crates.io (`xtask`/`tests` le déclaraient déjà individuellement ; centralisé ici pour les onze autres,
+# et corrige au passage un faux positif `cargo-deny` — voir deny.toml).
+publish = false
+
+[workspace.dependencies]
+# Async / concurrency
+tokio = { version = "1", features = ["rt-multi-thread", "fs", "sync", "time", "macros"] }
+tokio-util = "0.7"
+rayon = "1"
+
+# Filesystem traversal
+ignore = "0.4"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+
+# Errors
+anyhow = "1"
+thiserror = "1"
+
+# Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+
+# Async traits (dyn-compatible ports)
+async-trait = "0.1"
+
+# Identifiers / time
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+# Platform directories
+directories = "5"
+
+# Glob matching
+globset = "0.4"
+
+# Corbeille système multiplateforme (wg-infra-trash)
+trash = "5"
+
+# Test-only, used by wg-testkit for deterministic synthetic trees
+fastrand = "2"
+
+# Dev-dependencies shared across crates
+rstest = "0.22"
+proptest = "1"
+criterion = "0.5"
+tempfile = "3"
+assert_fs = "1"
+
+# Internal crates
+wg-domain = { path = "crates/wg-domain" }
+wg-application = { path = "crates/wg-application" }
+wg-testkit = { path = "crates/wg-testkit" }
+wg-infra-rules = { path = "crates/wg-infra-rules" }
+wg-infra-fs = { path = "crates/wg-infra-fs" }
+wg-infra-report = { path = "crates/wg-infra-report" }
+wg-infra-history = { path = "crates/wg-infra-history" }
+wg-infra-trash = { path = "crates/wg-infra-trash" }
+wg-infra-config = { path = "crates/wg-infra-config" }
+wg-infra-checkpoint = { path = "crates/wg-infra-checkpoint" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[profile.bench]
+inherits = "release"

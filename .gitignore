@@ -1,0 +1,26 @@
+/target
+**/target
+
+# Fixtures generated on demand (doc 03 : non commitées si volumineuses)
+/tests/fixtures/generated/
+
+# Frontend (apps/desktop) : dépendances et artefacts de build, jamais commités.
+**/node_modules/
+apps/desktop/dist/
+apps/desktop/test-results/
+apps/desktop/playwright-report/
+
+# Profil mémoire dhat (Phase 7, xtask bench-scan --dhat) : sortie locale, jamais commitée.
+dhat-heap.json
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs applicatifs (dev local)
+*.log
