@@ -1,0 +1,22 @@
+ecosystem:
+  id: ruby
+  name: Ruby
+  version: 1
+
+triggers:
+  - file: Gemfile
+
+targets:
+  - id: vendor_bundle
+    pattern: "vendor/bundle"
+    kind: directory
+    risk: safe
+    category: dependencies
+    description: "Gems vendorisées, régénérables via bundle install"
+
+  - id: dot_bundle
+    pattern: ".bundle"
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Configuration/cache Bundler"

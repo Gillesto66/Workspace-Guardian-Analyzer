@@ -1,0 +1,27 @@
+# Seuils par défaut de la détection heuristique (indépendante des écosystèmes).
+# Tous les seuils sont configurables par l'utilisateur (surcouche dans son répertoire de configuration,
+# voir docs/05-moteur-regles.md §6).
+
+large_binary:
+  min_size_mb: 200
+
+old_log:
+  min_age_days: 30
+  extensions: [log, "log.1", "log.gz"]
+
+archive:
+  extensions: [zip, tar, "tar.gz", tgz, "7z", rar, xz, bz2]
+
+video:
+  extensions: [mp4, mkv, avi, mov, webm]
+
+sqlite:
+  enable_magic_bytes: true
+
+sql_dump:
+  extensions: [sql]
+  content_sniff_bytes: 4096
+
+iso_image:
+  extensions: [iso]
+  enable_magic_bytes: true

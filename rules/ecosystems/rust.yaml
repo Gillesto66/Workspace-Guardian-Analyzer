@@ -1,0 +1,15 @@
+ecosystem:
+  id: rust
+  name: Rust
+  version: 1
+
+triggers:
+  - file: Cargo.toml
+
+targets:
+  - id: target
+    pattern: target
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Artefacts de compilation Cargo, régénérables via cargo build"

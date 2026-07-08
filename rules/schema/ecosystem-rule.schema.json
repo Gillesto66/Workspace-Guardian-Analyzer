@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workspace-guardian.dev/schema/ecosystem-rule.schema.json",
+  "title": "Workspace Guardian — Ecosystem Rule",
+  "description": "Schéma de validation d'une règle d'écosystème déclarative (fichiers YAML sous rules/ecosystems/). Utilisé par `cargo xtask validate-rules-schema` après désérialisation du YAML en un modèle générique, et par le chargeur à l'exécution pour rejeter proprement une règle utilisateur malformée sans bloquer les autres.",
+  "type": "object",
+  "required": ["ecosystem", "triggers", "targets"],
+  "additionalProperties": false,
+  "properties": {
+    "ecosystem": {
+      "type": "object",
+      "required": ["id", "name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["file"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "pattern", "kind", "risk", "category", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "pattern": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["directory", "file"] },
+          "risk": { "type": "string", "enum": ["safe", "caution", "manual"] },
+          "category": {
+            "type": "string",
+            "enum": [
+              "dependencies", "build-cache", "virtual-env", "logs", "archive",
+              "video-media", "database-file", "sql-dump", "iso-image", "large-binary", "other"
+            ]
+          },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$comment": "Le HARD_DENYLIST (.git, .hg, .svn, .jj, .ssh, .gnupg — voir docs/05-moteur-regles.md §4) n'est pas exprimable ni contournable via ce schéma : il est appliqué en code après résolution des cibles, quel que soit le contenu d'une règle valide."
+}

@@ -1,0 +1,23 @@
+ecosystem:
+  id: java_gradle
+  name: "Java / Kotlin (Gradle)"
+  version: 1
+
+triggers:
+  - file: build.gradle
+  - file: build.gradle.kts
+
+targets:
+  - id: build
+    pattern: build
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Artefacts de build Gradle, régénérables via ./gradlew build"
+
+  - id: dot_gradle
+    pattern: ".gradle"
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Cache interne de Gradle"

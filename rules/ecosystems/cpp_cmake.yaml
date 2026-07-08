@@ -1,0 +1,22 @@
+ecosystem:
+  id: cpp_cmake
+  name: "C / C++ (CMake)"
+  version: 1
+
+triggers:
+  - file: CMakeLists.txt
+
+targets:
+  - id: build
+    pattern: build
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Répertoire de build CMake, régénérable via cmake --build"
+
+  - id: compile_commands
+    pattern: compile_commands.json
+    kind: file
+    risk: safe
+    category: build-cache
+    description: "Base de données de compilation générée, régénérable par CMake"

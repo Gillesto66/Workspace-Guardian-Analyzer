@@ -1,0 +1,22 @@
+ecosystem:
+  id: dart_flutter
+  name: "Dart / Flutter"
+  version: 1
+
+triggers:
+  - file: pubspec.yaml
+
+targets:
+  - id: build
+    pattern: build
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Artefacts de build Flutter/Dart, régénérables via flutter build"
+
+  - id: dart_tool
+    pattern: ".dart_tool"
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Cache d'outillage Dart, régénéré automatiquement"

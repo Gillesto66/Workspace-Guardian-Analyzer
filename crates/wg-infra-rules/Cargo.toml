@@ -1,0 +1,17 @@
+[package]
+name = "wg-infra-rules"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Adaptateur RulesRepositoryPort : chargement YAML des règles d'écosystème (docs/05-moteur-regles.md)."
+
+[dependencies]
+wg-domain = { workspace = true }
+serde = { workspace = true }
+serde_yaml = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

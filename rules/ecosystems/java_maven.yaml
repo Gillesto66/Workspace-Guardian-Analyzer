@@ -1,0 +1,15 @@
+ecosystem:
+  id: java_maven
+  name: "Java (Maven)"
+  version: 1
+
+triggers:
+  - file: pom.xml
+
+targets:
+  - id: target
+    pattern: target
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Artefacts de build Maven, régénérables via mvn package"

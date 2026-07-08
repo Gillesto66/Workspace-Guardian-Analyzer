@@ -1,0 +1,23 @@
+ecosystem:
+  id: dotnet
+  name: ".NET / C#"
+  version: 1
+
+triggers:
+  - file: "*.csproj"
+  - file: "*.sln"
+
+targets:
+  - id: bin
+    pattern: bin
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Artefacts de build .NET, régénérables via dotnet build"
+
+  - id: obj
+    pattern: obj
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Fichiers intermédiaires de compilation .NET"

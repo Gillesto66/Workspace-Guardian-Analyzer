@@ -1,0 +1,17 @@
+# Fixture de test minimale pour le jalon Phase 0 (docs/06-roadmap.md) : un unique écosystème factice,
+# chargé et validé contre rules/schema/ecosystem-rule.schema.json par YamlRulesRepository.
+ecosystem:
+  id: fake_ecosystem
+  name: "Fake Ecosystem (fixture Phase 0)"
+  version: 1
+
+triggers:
+  - file: fake.trigger
+
+targets:
+  - id: fake_target
+    pattern: fake_target_dir
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Cible factice utilisée uniquement pour valider le chargeur YAML en Phase 0"

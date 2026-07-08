@@ -1,0 +1,15 @@
+ecosystem:
+  id: php
+  name: "PHP / Composer"
+  version: 1
+
+triggers:
+  - file: composer.json
+
+targets:
+  - id: vendor
+    pattern: vendor
+    kind: directory
+    risk: safe
+    category: dependencies
+    description: "Dépendances Composer, régénérables via composer install"

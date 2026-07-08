@@ -1,0 +1,45 @@
+ecosystem:
+  id: nodejs
+  name: "Node.js / JavaScript / TypeScript"
+  version: 1
+
+triggers:
+  - file: package.json
+  - file: pnpm-lock.yaml
+  - file: yarn.lock
+
+targets:
+  - id: node_modules
+    pattern: node_modules
+    kind: directory
+    risk: safe
+    category: dependencies
+    description: "Dépendances installées, régénérables via npm/yarn/pnpm install"
+
+  - id: next_cache
+    pattern: ".next"
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Cache de build Next.js"
+
+  - id: nuxt_cache
+    pattern: ".nuxt"
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Cache de build Nuxt.js"
+
+  - id: vite_cache
+    pattern: "node_modules/.vite"
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Cache interne de Vite"
+
+  - id: dist
+    pattern: dist
+    kind: directory
+    risk: caution
+    category: build-cache
+    description: "Répertoire de build — vérifier avant suppression, parfois commité intentionnellement"

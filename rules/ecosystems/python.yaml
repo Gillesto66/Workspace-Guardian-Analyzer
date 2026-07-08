@@ -1,0 +1,45 @@
+ecosystem:
+  id: python
+  name: Python
+  version: 1
+
+triggers:
+  - file: requirements.txt
+  - file: pyproject.toml
+  - file: Pipfile
+
+targets:
+  - id: pycache
+    pattern: "__pycache__"
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Bytecode Python compilé, régénéré automatiquement"
+
+  - id: pytest_cache
+    pattern: ".pytest_cache"
+    kind: directory
+    risk: safe
+    category: build-cache
+    description: "Cache de pytest"
+
+  - id: venv
+    pattern: venv
+    kind: directory
+    risk: safe
+    category: virtual-env
+    description: "Environnement virtuel, régénérable via python -m venv + réinstallation des dépendances"
+
+  - id: dot_venv
+    pattern: ".venv"
+    kind: directory
+    risk: safe
+    category: virtual-env
+    description: "Environnement virtuel, régénérable via python -m venv + réinstallation des dépendances"
+
+  - id: env
+    pattern: env
+    kind: directory
+    risk: caution
+    category: virtual-env
+    description: "Nom générique 'env' — peut être un environnement virtuel ou un dossier de configuration ; vérifier avant suppression"
