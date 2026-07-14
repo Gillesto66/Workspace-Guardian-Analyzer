@@ -1,0 +1,148 @@
+/**
+ * Client Tauri typé (docs/03-arborescence.md `lib/tauriClient.ts`) : seul point du frontend qui appelle
+ * `invoke`/`listen` directement — toutes les features passent par ces fonctions, jamais par un `invoke`
+ * ad hoc dispersé dans les composants.
+ *
+ * `callCommand`/`subscribeEvent` détournent vers `window.__E2E_MOCKS__` quand présent (docs/adr/0007) :
+ * les tests Playwright tournent contre le frontend seul (`vite preview`), sans runtime Tauri réel, et
+ * injectent ce mock via `page.addInitScript` plutôt que de reproduire le protocole IPC interne de Tauri.
+ */
+
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+
+import type {
+    CleanupCandidate,
+    CleanupHistoryEntry,
+    ScanEvent,
+    ScanOutcome,
+    ScanSession,
+} from "@/lib/types";
+
+export interface E2eMocks {
+    invoke: (command: string, args?: Record<string, unknown>) => Promise<unknown>;
+    listen: (event: string, handler: (payload: unknown) => void) => () => void;
+}
+
+declare global {
+    interface Window {
+        __E2E_MOCKS__?: E2eMocks;
+    }
+}
+
+async function callCommand<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+    if (window.__E2E_MOCKS__) {
+        return window.__E2E_MOCKS__.invoke(command, args) as Promise<T>;
+    }
+    return invoke<T>(command, args);
+}
+
+async function subscribeEvent<T>(
+    event: string,
+    handler: (payload: T) => void,
+): Promise<UnlistenFn> {
+    if (window.__E2E_MOCKS__) {
+        const unsubscribe = window.__E2E_MOCKS__.listen(
+            event,
+            handler as (payload: unknown) => void,
+        );
+        return async () => unsubscribe();
+    }
+    return listen<T>(event, (e) => handler(e.payload));
+}
+
+export interface StartScanRequest {
+    path: string;
+    followSymlinks: boolean;
+    dryRun: boolean;
+}
+
+export interface StartScanResponse {
+    scanHandle: string;
+}
+
+export async function startScan(request: StartScanRequest): Promise<StartScanResponse> {
+    return callCommand<StartScanResponse>("start_scan", { request });
+}
+
+export async function cancelScan(scanHandle: string): Promise<void> {
+    await callCommand("cancel_scan", { scanHandle });
+}
+
+export async function onScanProgress(
+    scanHandle: string,
+    handler: (events: ScanEvent[]) => void,
+): Promise<UnlistenFn> {
+    return subscribeEvent<ScanEvent[]>(`scan://progress/${scanHandle}`, handler);
+}
+
+export async function onScanResult(
+    scanHandle: string,
+    handler: (outcome: ScanOutcome) => void,
+): Promise<UnlistenFn> {
+    return subscribeEvent<ScanOutcome>(`scan://result/${scanHandle}`, handler);
+}
+
+export async function onScanError(
+    scanHandle: string,
+    handler: (message: string) => void,
+): Promise<UnlistenFn> {
+    return subscribeEvent<string>(`scan://scan-error/${scanHandle}`, handler);
+}
+
+export async function listFavorites(): Promise<string[]> {
+    return callCommand<string[]>("list_favorites");
+}
+
+export async function addFavorite(path: string): Promise<string[]> {
+    return callCommand<string[]>("add_favorite", { path });
+}
+
+export async function removeFavorite(path: string): Promise<string[]> {
+    return callCommand<string[]>("remove_favorite", { path });
+}
+
+export async function listExclusions(): Promise<string[]> {
+    return callCommand<string[]>("list_exclusions");
+}
+
+export async function addExclusion(path: string): Promise<string[]> {
+    return callCommand<string[]>("add_exclusion", { path });
+}
+
+export async function removeExclusion(path: string): Promise<string[]> {
+    return callCommand<string[]>("remove_exclusion", { path });
+}
+
+export interface ExecuteCleanupRequest {
+    sessionId: string;
+    items: CleanupCandidate[];
+    reviewedCandidateIds: string[];
+    dryRun: boolean;
+}
+
+export async function executeCleanup(request: ExecuteCleanupRequest): Promise<CleanupHistoryEntry> {
+    return callCommand<CleanupHistoryEntry>("execute_cleanup", { request });
+}
+
+export async function listHistory(sessionId?: string): Promise<CleanupHistoryEntry[]> {
+    return callCommand<CleanupHistoryEntry[]>("list_history", {
+        request: { sessionId: sessionId ?? null },
+    });
+}
+
+export type ReportFormat = "json" | "csv" | "html";
+
+export interface GenerateReportRequest {
+    format: ReportFormat;
+    session: ScanSession;
+    candidates: CleanupCandidate[];
+}
+
+export async function generateReport(request: GenerateReportRequest): Promise<string> {
+    return callCommand<string>("generate_report", { request });
+}
+
+export async function writeTextFile(path: string, content: string): Promise<void> {
+    await callCommand("write_text_file", { path, content });
+}

@@ -1,0 +1,32 @@
+//! État géré par Tauri (`tauri::State`, docs/03-arborescence.md) : les Use Cases assemblés par
+//! `composition.rs`, plus le registre des annulations de scans en cours (une par `scan_handle`, un
+//! identifiant de corrélation propre à cette couche — distinct du `ScanSessionId` du domaine, connu
+//! seulement après le premier événement de scan).
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use tokio::sync::Mutex;
+
+use wg_application::use_cases::{
+    ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase, ManageExclusionsUseCase,
+    ManageFavoritesUseCase, ResumeScanUseCase, ScanWorkspaceUseCase,
+};
+use wg_domain::CancellationToken;
+
+/// Deux variantes de chaque Use Case sensible à l'écriture disque (réelle / dry-run), câblées une fois au
+/// démarrage (ADR 0005) — la commande choisit laquelle appeler selon la requête, jamais une branche `if
+/// dry_run` à l'intérieur d'un Use Case.
+pub struct AppState {
+    pub scan_workspace: Arc<ScanWorkspaceUseCase>,
+    pub scan_workspace_dry_run: Arc<ScanWorkspaceUseCase>,
+    pub resume_scan: Arc<ResumeScanUseCase>,
+    pub resume_scan_dry_run: Arc<ResumeScanUseCase>,
+    pub execute_cleanup: Arc<ExecuteCleanupUseCase>,
+    pub execute_cleanup_dry_run: Arc<ExecuteCleanupUseCase>,
+    pub generate_report: Arc<GenerateReportUseCase>,
+    pub manage_exclusions: Arc<ManageExclusionsUseCase>,
+    pub manage_favorites: Arc<ManageFavoritesUseCase>,
+    pub load_history: Arc<LoadHistoryUseCase>,
+    pub active_scans: Mutex<HashMap<String, CancellationToken>>,
+}

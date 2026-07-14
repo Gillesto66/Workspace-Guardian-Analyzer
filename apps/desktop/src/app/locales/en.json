@@ -1,0 +1,102 @@
+{
+  "app": {
+    "title": "Workspace Guardian",
+    "tagline": "V1.0 Open Source"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "scanner": "Scanner",
+    "results": "Results",
+    "history": "History",
+    "reports": "Reports",
+    "settings": "Settings",
+    "newScan": "New Scan"
+  },
+  "topNav": {
+    "notifications": "Notifications",
+    "help": "Help"
+  },
+  "scan": {
+    "dropZoneTitle": "Drop a folder here or Browse",
+    "dropZoneSubtitle": "Select a workspace directory to analyze for recoverable space.",
+    "followSymlinks": "Follow symlinks",
+    "dryRun": "Dry run (simulate only)",
+    "readyToAnalyze": "Ready to analyze",
+    "lastScanReclaimable": "Last Scan — Reclaimable Space",
+    "clickToAnalyze": "Click Start Scan to analyze this workspace.",
+    "startScan": "Start Scan",
+    "candidatesFound": "Candidates Found",
+    "filesScanned": "Files Scanned",
+    "bytesScanned": "Bytes Scanned"
+  },
+  "scanner": {
+    "activeScanInProgress": "Active Scan in Progress",
+    "scanningWorkspace": "Scanning workspace:",
+    "abortScan": "Abort Scan",
+    "viewResults": "View Results",
+    "overallProgress": "Overall Progress",
+    "analyzing": "Analyzing…",
+    "liveTraversalLog": "Live Traversal Log",
+    "active": "Active",
+    "filesProcessed": "Files Processed",
+    "directories": "Directories",
+    "elapsedTime": "Elapsed Time",
+    "throughput": "Throughput",
+    "throughputValue": "{{count}} files/s",
+    "readSpeed": "Read Speed",
+    "readSpeedValue": "{{value}}/s"
+  },
+  "results": {
+    "noResultsTitle": "No scan results yet",
+    "noResultsSubtitle": "Run a scan first to review candidates for cleanup.",
+    "startAScan": "Start a scan",
+    "scanResults": "Scan Results",
+    "reviewIn": "Review items marked for cleanup in {{roots}}.",
+    "recoverableSpace": "Recoverable Space",
+    "selectedForCleanup": "Selected for Cleanup",
+    "candidatesFound": "Candidates Found",
+    "filesScanned": "Files Scanned",
+    "rescan": "Rescan",
+    "exportReport": "Export Report",
+    "deleteSelected": "Delete Selected ({{size}})",
+    "searchPlaceholder": "Search files…",
+    "allRiskLevels": "All risk levels",
+    "allCategories": "All categories",
+    "columnPath": "Target path / Name",
+    "columnSize": "Size",
+    "columnRisk": "Risk",
+    "columnCategory": "Category",
+    "columnOrigin": "Origin",
+    "selectRow": "Select {{path}}",
+    "toggleFavorite": "Toggle favorite",
+    "toggleExclusion": "Toggle permanent exclusion"
+  },
+  "cleanup": {
+    "individualReviewRequired": "Individual review required",
+    "individualReviewDescription": "These candidates are Caution/Manual risk and must each be reviewed before deletion.",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "readyToCleanUp": "Ready to clean up",
+    "confirmDescription": "Workspace Guardian will move {{count}} item(s) to the system trash. This action can be undone from your OS trash unless dry-run is enabled.",
+    "reclaimableSpace": "Reclaimable Space",
+    "dryRunSimulateOnly": "Dry run (simulate only, no real deletion)",
+    "deleteArtifacts": "Delete Artifacts",
+    "cleaningUp": "Cleaning up…",
+    "simulationComplete": "Simulation complete",
+    "cleanupComplete": "Cleanup complete",
+    "failed": "Failed",
+    "reclaimed": "Reclaimed",
+    "done": "Done"
+  },
+  "settings": {
+    "title": "Configuration",
+    "subtitle": "Exclusions, favorites, and appearance.",
+    "appearance": "Appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language",
+    "languageEnglish": "English",
+    "languageFrench": "Français"
+  }
+}

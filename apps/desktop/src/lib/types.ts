@@ -1,0 +1,144 @@
+/**
+ * Types miroir des DTO Rust (docs/03-arborescence.md `lib/types.ts`). Maintenus manuellement en
+ * cohérence avec `wg-domain`/`wg-application` — voir la représentation serde de chaque type source pour
+ * la forme JSON exacte (enums à tag externe par défaut, `SystemTime`/`Duration` en `{secs, nanos}`).
+ */
+
+export type RiskLevel = "safe" | "caution" | "manual";
+
+export type CandidateKind = "directory" | "file";
+
+export type CleanupCategory =
+    | "dependencies"
+    | "build-cache"
+    | "virtual-env"
+    | "logs"
+    | "archive"
+    | "video-media"
+    | "database-file"
+    | "sql-dump"
+    | "iso-image"
+    | "large-binary"
+    | "other";
+
+export type CandidateOrigin =
+    | { EcosystemRule: { ecosystem_id: string; trigger_file: string; rule_target_id: string } }
+    | { Heuristic: { detector_id: string; matched_signal: string } }
+    | { OrphanHeuristic: { expected_ecosystem_id: string } }
+    | "RawSizeAggregate";
+
+export interface SystemTimeDto {
+    secs_since_epoch: number;
+    nanos_since_epoch: number;
+}
+
+export interface DurationDto {
+    secs: number;
+    nanos: number;
+}
+
+export interface CleanupCandidate {
+    id: string;
+    path: string;
+    kind: CandidateKind;
+    size: number;
+    origin: CandidateOrigin;
+    risk: RiskLevel;
+    confidence: number;
+    category: CleanupCategory;
+    last_modified: SystemTimeDto;
+    description: string;
+    is_excluded_permanently: boolean;
+    is_favorite: boolean;
+}
+
+export type ScanStatus = "Running" | "Paused" | "Cancelled" | "Completed" | "Failed";
+
+export interface ScanStats {
+    files_scanned: number;
+    directories_scanned: number;
+    bytes_scanned: number;
+    candidates_found: number;
+    reclaimable_bytes: number;
+    errors: number;
+    permission_denied: number;
+    symlinks_skipped: number;
+    network_paths_detected: number;
+    duration: DurationDto;
+}
+
+export interface ScanCheckpoint {
+    root: string;
+    completed_subpaths: string[];
+    saved_at: string;
+}
+
+export interface ScanOptions {
+    follow_symlinks: boolean;
+    respect_gitignore: boolean;
+    include_network_paths: boolean;
+    max_parallelism: number | null;
+    permanent_exclusions: string[];
+    dry_run: boolean;
+}
+
+export interface ScanSession {
+    id: string;
+    roots: string[];
+    started_at: string;
+    finished_at: string | null;
+    status: ScanStatus;
+    stats: ScanStats;
+    checkpoints: ScanCheckpoint[];
+    options: ScanOptions;
+}
+
+export interface ScanOutcome {
+    session: ScanSession;
+    top_candidates: CleanupCandidate[];
+}
+
+export type ScanWarning =
+    | { PermissionDenied: { path: string } }
+    | { SymlinkCycleDetected: { path: string } }
+    | { NetworkFilesystemDetected: { path: string } }
+    | { IoError: { path: string; message: string } }
+    | { LockedFile: { path: string } };
+
+export type ScanEvent =
+    | { Started: { session_id: string; roots: string[] } }
+    | { DirectoryEntered: { path: string } }
+    | { EcosystemDetected: { root: string; ecosystem_id: string; trigger_file: string } }
+    | { CandidateFound: CleanupCandidate }
+    | { Progress: ScanStats }
+    | { Warning: ScanWarning }
+    | { Checkpoint: ScanCheckpoint }
+    | { Completed: ScanStats }
+    | { Cancelled: { at: string; partial_stats: ScanStats } }
+    | { Failed: { error: string } };
+
+export type CleanupOutcome =
+    "MovedToTrash" | "DeletedPermanently" | { Failed: { reason: string } } | "SkippedStateChanged";
+
+export interface CleanupHistoryItem {
+    path: string;
+    size: number;
+    origin: CandidateOrigin;
+    outcome: CleanupOutcome;
+}
+
+export interface CleanupHistoryEntry {
+    id: string;
+    session_id: string;
+    executed_at: string;
+    dry_run: boolean;
+    items: CleanupHistoryItem[];
+    total_reclaimed: number;
+    disk_usage_before: number;
+    disk_usage_after: number | null;
+}
+
+export interface AppConfig {
+    default_scan_options: ScanOptions;
+    favorites: string[];
+}

@@ -1,0 +1,102 @@
+{
+  "app": {
+    "title": "Workspace Guardian",
+    "tagline": "V1.0 Open Source"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "scanner": "Analyse",
+    "results": "Résultats",
+    "history": "Historique",
+    "reports": "Rapports",
+    "settings": "Réglages",
+    "newScan": "Nouvelle analyse"
+  },
+  "topNav": {
+    "notifications": "Notifications",
+    "help": "Aide"
+  },
+  "scan": {
+    "dropZoneTitle": "Déposez un dossier ici ou parcourez",
+    "dropZoneSubtitle": "Sélectionnez un répertoire de workspace à analyser pour l'espace récupérable.",
+    "followSymlinks": "Suivre les liens symboliques",
+    "dryRun": "Simulation seule (dry run)",
+    "readyToAnalyze": "Prêt à analyser",
+    "lastScanReclaimable": "Dernière analyse — Espace récupérable",
+    "clickToAnalyze": "Cliquez sur Lancer l'analyse pour analyser ce workspace.",
+    "startScan": "Lancer l'analyse",
+    "candidatesFound": "Candidats trouvés",
+    "filesScanned": "Fichiers analysés",
+    "bytesScanned": "Octets analysés"
+  },
+  "scanner": {
+    "activeScanInProgress": "Analyse en cours",
+    "scanningWorkspace": "Analyse du workspace :",
+    "abortScan": "Interrompre",
+    "viewResults": "Voir les résultats",
+    "overallProgress": "Progression globale",
+    "analyzing": "Analyse en cours…",
+    "liveTraversalLog": "Journal de parcours en direct",
+    "active": "Actif",
+    "filesProcessed": "Fichiers traités",
+    "directories": "Répertoires",
+    "elapsedTime": "Temps écoulé",
+    "throughput": "Débit",
+    "throughputValue": "{{count}} fichiers/s",
+    "readSpeed": "Vitesse de lecture",
+    "readSpeedValue": "{{value}}/s"
+  },
+  "results": {
+    "noResultsTitle": "Aucun résultat d'analyse pour le moment",
+    "noResultsSubtitle": "Lancez d'abord une analyse pour examiner les candidats au nettoyage.",
+    "startAScan": "Lancer une analyse",
+    "scanResults": "Résultats de l'analyse",
+    "reviewIn": "Examinez les éléments marqués pour nettoyage dans {{roots}}.",
+    "recoverableSpace": "Espace récupérable",
+    "selectedForCleanup": "Sélectionné pour nettoyage",
+    "candidatesFound": "Candidats trouvés",
+    "filesScanned": "Fichiers analysés",
+    "rescan": "Ré-analyser",
+    "exportReport": "Exporter le rapport",
+    "deleteSelected": "Supprimer la sélection ({{size}})",
+    "searchPlaceholder": "Rechercher des fichiers…",
+    "allRiskLevels": "Tous les niveaux de risque",
+    "allCategories": "Toutes les catégories",
+    "columnPath": "Chemin cible / Nom",
+    "columnSize": "Taille",
+    "columnRisk": "Risque",
+    "columnCategory": "Catégorie",
+    "columnOrigin": "Origine",
+    "selectRow": "Sélectionner {{path}}",
+    "toggleFavorite": "Basculer le favori",
+    "toggleExclusion": "Basculer l'exclusion permanente"
+  },
+  "cleanup": {
+    "individualReviewRequired": "Revue individuelle requise",
+    "individualReviewDescription": "Ces candidats sont à risque Caution/Manuel et doivent chacun être examinés avant suppression.",
+    "cancel": "Annuler",
+    "continue": "Continuer",
+    "readyToCleanUp": "Prêt à nettoyer",
+    "confirmDescription": "Workspace Guardian va déplacer {{count}} élément(s) vers la corbeille système. Cette action peut être annulée depuis la corbeille de votre OS, sauf si le mode simulation est activé.",
+    "reclaimableSpace": "Espace récupérable",
+    "dryRunSimulateOnly": "Simulation seule (aucune suppression réelle)",
+    "deleteArtifacts": "Supprimer les artefacts",
+    "cleaningUp": "Nettoyage en cours…",
+    "simulationComplete": "Simulation terminée",
+    "cleanupComplete": "Nettoyage terminé",
+    "failed": "Échec",
+    "reclaimed": "Récupéré",
+    "done": "Terminé"
+  },
+  "settings": {
+    "title": "Configuration",
+    "subtitle": "Exclusions, favoris et apparence.",
+    "appearance": "Apparence",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système",
+    "language": "Langue",
+    "languageEnglish": "English",
+    "languageFrench": "Français"
+  }
+}
