@@ -1,0 +1,84 @@
+{
+  "session": {
+    "id": "11111111-1111-1111-1111-111111111111",
+    "roots": [
+      "/workspace/demo"
+    ],
+    "started_at": "2024-01-01T08:00:00Z",
+    "finished_at": "2024-01-01T08:00:05Z",
+    "status": "Completed",
+    "stats": {
+      "files_scanned": 1200,
+      "directories_scanned": 340,
+      "bytes_scanned": 512000000,
+      "candidates_found": 2,
+      "reclaimable_bytes": 210000000,
+      "errors": 0,
+      "permission_denied": 0,
+      "symlinks_skipped": 0,
+      "network_paths_detected": 0,
+      "duration": {
+        "secs": 5,
+        "nanos": 0
+      }
+    },
+    "checkpoints": [],
+    "options": {
+      "follow_symlinks": false,
+      "respect_gitignore": false,
+      "include_network_paths": false,
+      "max_parallelism": null,
+      "permanent_exclusions": [],
+      "dry_run": false,
+      "enable_checkpointing": false,
+      "resume": false
+    }
+  },
+  "candidates": [
+    {
+      "id": "22222222-2222-2222-2222-222222222222",
+      "path": "/workspace/demo/node_modules",
+      "kind": "directory",
+      "size": 200000000,
+      "origin": {
+        "EcosystemRule": {
+          "ecosystem_id": "nodejs",
+          "trigger_file": "/workspace/demo/package.json",
+          "rule_target_id": "node_modules"
+        }
+      },
+      "risk": "safe",
+      "confidence": 1.0,
+      "category": "dependencies",
+      "last_modified": {
+        "secs_since_epoch": 1700000000,
+        "nanos_since_epoch": 0
+      },
+      "description": "Dépendances installées, régénérables via npm/yarn/pnpm install",
+      "is_excluded_permanently": false,
+      "is_favorite": false
+    },
+    {
+      "id": "33333333-3333-3333-3333-333333333333",
+      "path": "/workspace/demo/backup, old.zip",
+      "kind": "file",
+      "size": 10000000,
+      "origin": {
+        "Heuristic": {
+          "detector_id": "archive",
+          "matched_signal": "extension:.zip"
+        }
+      },
+      "risk": "caution",
+      "confidence": 0.6,
+      "category": "archive",
+      "last_modified": {
+        "secs_since_epoch": 1690000000,
+        "nanos_since_epoch": 0
+      },
+      "description": "Archive détectée par extension — vérifier avant suppression",
+      "is_excluded_permanently": false,
+      "is_favorite": false
+    }
+  ]
+}

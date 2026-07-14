@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport Workspace Guardian — 11111111-1111-1111-1111-111111111111</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, sans-serif; margin: 2rem; color: #1a1a1a; }
+  h1 { font-size: 1.4rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { border: 1px solid #ddd; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
+  th { background: #f2f2f2; }
+  .risk-safe { color: #1a7f37; font-weight: 600; }
+  .risk-caution { color: #9a6700; font-weight: 600; }
+  .risk-manual { color: #cf222e; font-weight: 600; }
+  .summary { display: flex; gap: 2rem; margin: 1rem 0; }
+  .summary div { background: #f6f8fa; padding: 0.6rem 1rem; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>Rapport de scan — session 11111111-1111-1111-1111-111111111111</h1>
+<p>Racines : /workspace/demo</p>
+<div class="summary">
+  <div>Fichiers scannés : 1200</div>
+  <div>Répertoires scannés : 340</div>
+  <div>Candidats : 2</div>
+  <div>Espace récupérable : 200.27 Mo</div>
+</div>
+<table>
+<thead>
+<tr><th>Chemin</th><th>Type</th><th>Taille</th><th>Risque</th><th>Catégorie</th><th>Origine</th><th>Description</th></tr>
+</thead>
+<tbody>
+
+<tr>
+  <td>/workspace/demo/node_modules</td>
+  <td>directory</td>
+  <td>190.73 Mo</td>
+  <td class="risk-safe">safe</td>
+  <td>dependencies</td>
+  <td>ecosystem_rule:nodejs:node_modules</td>
+  <td>Dépendances installées, régénérables via npm/yarn/pnpm install</td>
+</tr>
+
+<tr>
+  <td>/workspace/demo/backup, old.zip</td>
+  <td>file</td>
+  <td>9.54 Mo</td>
+  <td class="risk-caution">caution</td>
+  <td>archive</td>
+  <td>heuristic:archive</td>
+  <td>Archive détectée par extension — vérifier avant suppression</td>
+</tr>
+
+</tbody>
+</table>
+</body>
+</html>

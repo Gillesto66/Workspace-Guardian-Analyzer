@@ -1,0 +1,3 @@
+path,kind,size_bytes,risk,category,origin,description
+/workspace/demo/node_modules,directory,200000000,safe,dependencies,ecosystem_rule:nodejs:node_modules,"Dépendances installées, régénérables via npm/yarn/pnpm install"
+"/workspace/demo/backup, old.zip",file,10000000,caution,archive,heuristic:archive,Archive détectée par extension — vérifier avant suppression
