@@ -1,0 +1,30 @@
+[package]
+name = "wg-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Binaire headless de Workspace Guardian (composition root alternative à l'app Tauri)."
+
+[[bin]]
+name = "wg"
+path = "src/main.rs"
+
+[dependencies]
+wg-domain = { workspace = true }
+wg-application = { workspace = true }
+wg-infra-checkpoint = { workspace = true }
+wg-infra-fs = { workspace = true }
+wg-infra-history = { workspace = true }
+wg-infra-report = { workspace = true }
+wg-infra-rules = { workspace = true }
+wg-infra-trash = { workspace = true }
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+directories = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
