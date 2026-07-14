@@ -1,0 +1,63 @@
+name: Release
+
+# Phase 8 (docs/06-roadmap.md) : construit les installeurs desktop sur les 3 OS via tauri-action, déclenché
+# par un tag `v*`. Ces artefacts sont NON SIGNÉS — aucun certificat de signature de code n'est disponible
+# pour ce projet à ce stade (voir docs/guides/user-guide.md §1). `tauri.conf.json` ne déclare aucune
+# configuration de signature : tauri-action produit alors des installeurs non signés proprement, sans
+# échouer — pas de logique conditionnelle supplémentaire nécessaire ici pour ce cas.
+#
+# Ce workflow ne pousse ni tag ni release : il réagit à un tag déjà poussé. Créer et pousser le tag reste
+# une action explicite, distincte, décidée séparément (voir le résumé de release v1.0).
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+          - os: ubuntu-latest
+          - os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Tauri Linux system dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            patchelf build-essential curl wget file libxdo-dev libssl-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: npm ci (apps/desktop)
+        working-directory: apps/desktop
+        run: npm ci
+
+      - name: Build and attach installers to the GitHub Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: "Workspace Guardian ${{ github.ref_name }}"
+          releaseBody: |
+            Installeurs non signés (voir docs/guides/user-guide.md §1) — votre OS affichera un
+            avertissement de sécurité au premier lancement, c'est attendu.
+          releaseDraft: true
+          prerelease: false

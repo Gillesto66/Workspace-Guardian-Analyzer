@@ -1,0 +1,63 @@
+name: Benchmarks
+
+on:
+  pull_request:
+    paths:
+      - "crates/wg-domain/**"
+      - "crates/wg-application/**"
+      - "crates/wg-infra-fs/**"
+      - "crates/wg-testkit/**"
+      - "xtask/**"
+  schedule:
+    # Run complet nightly, incluant le preset xlarge (docs/07-tests-acceptation.md §4.3).
+    - cron: "0 3 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: bench-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench-scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: bench-scan (small, medium, large — un seul appel, docs/06-roadmap.md Phase 7 "suivi
+          consolidé")
+        run: cargo run -p xtask --release -- bench-scan --preset small,medium,large
+
+      - name: bench-scan xlarge (nightly uniquement)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: cargo run -p xtask --release -- bench-scan --preset xlarge
+
+      - name: test de reprise après panne (xlarge, #[ignore] en temps normal — nightly uniquement)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          cargo test --workspace --release -- --ignored --exact \
+            a_forced_interruption_then_resume_neither_recounts_nor_omits_any_bucket_on_xlarge
+
+      - name: profil mémoire dhat sur le preset large (nightly uniquement, jamais comparé à l'historique
+          de durée — voir perf/README.md)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: cargo run -p xtask --release --features dhat-heap -- bench-scan --preset large --dhat
+
+      - name: upload dhat-heap.json
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dhat-heap-${{ matrix.os }}
+          path: dhat-heap.json
+          retention-days: 14
+
+      # perf/baselines/*.json est mis à jour uniquement via une PR explicite (docs/07 §4.3), jamais
+      # committé automatiquement par ce workflow : un échec ici signale une régression à traiter,
+      # pas une action corrective silencieuse.

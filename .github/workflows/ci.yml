@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: fmt, clippy, test, fitness functions (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # apps/desktop/src-tauri fait partie du workspace Cargo (Phase 5) : Tauri v2 a besoin de ces
+      # bibliothèques système pour compiler sur Linux (non nécessaire sur Windows/macOS).
+      - name: Install Tauri Linux system dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            patchelf build-essential curl wget file libxdo-dev libssl-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: cargo fmt --check
+        run: cargo fmt --all -- --check
+
+      - name: cargo clippy -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: cargo test --workspace
+        run: cargo test --workspace
+
+      - name: xtask check-fs-boundary
+        run: cargo run -p xtask -- check-fs-boundary
+
+      - name: xtask validate-rules-schema
+        run: cargo run -p xtask -- validate-rules-schema
+
+      - name: xtask generate-fixtures (small/medium/large)
+        run: |
+          cargo run -p xtask -- generate-fixtures --preset small
+          cargo run -p xtask -- generate-fixtures --preset medium
+          cargo run -p xtask -- generate-fixtures --preset large
+
+  deny:
+    name: cargo-deny (licences, avisories, doublons)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  frontend:
+    name: lint, typecheck, build, vitest, playwright (${{ matrix.os }})
+    # Jalon Phase 5 (docs/06-roadmap.md) : tests Playwright du parcours critique verts en CI sur au moins
+    # Windows et Linux (docs/adr/0007 : contre le frontend seul, backend Tauri mocké).
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: npm ci
+        run: npm ci
+
+      - name: eslint
+        run: npx eslint .
+
+      - name: prettier --check
+        run: npx prettier --check .
+
+      - name: tsc --noEmit + vite build
+        run: npm run build
+
+      - name: vitest
+        run: npx vitest run
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: playwright test
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.os }}
+          path: apps/desktop/playwright-report/
+          retention-days: 7
