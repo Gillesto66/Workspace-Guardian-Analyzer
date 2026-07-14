@@ -1,0 +1,54 @@
+[package]
+name = "wg-integration-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Suite de tests d'intégration transverses (docs/07-tests-acceptation.md §3) — pas une bibliothèque, jamais publiée."
+publish = false
+autobins = false
+autolib = false
+
+[[test]]
+name = "filesystem_abstraction_parity"
+path = "integration/filesystem_abstraction_parity.rs"
+
+[[test]]
+name = "cancellation_and_resume"
+path = "integration/cancellation_and_resume.rs"
+
+[[test]]
+name = "dry_run_never_writes"
+path = "integration/dry_run_never_writes.rs"
+
+[[test]]
+name = "symlink_cycle"
+path = "integration/symlink_cycle.rs"
+
+[[test]]
+name = "permission_denied"
+path = "integration/permission_denied.rs"
+
+[[test]]
+name = "ecosystem_fixtures_golden"
+path = "integration/ecosystem_fixtures_golden.rs"
+
+[[test]]
+name = "heuristic_threshold_configuration"
+path = "integration/heuristic_threshold_configuration.rs"
+
+[[test]]
+name = "dry_run_pipeline_to_report"
+path = "integration/dry_run_pipeline_to_report.rs"
+
+[dev-dependencies]
+wg-domain = { workspace = true }
+wg-application = { workspace = true }
+wg-testkit = { workspace = true }
+wg-infra-checkpoint = { workspace = true }
+wg-infra-fs = { workspace = true }
+wg-infra-report = { workspace = true }
+wg-infra-rules = { workspace = true }
+async-trait = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time"] }
+tempfile = { workspace = true }
