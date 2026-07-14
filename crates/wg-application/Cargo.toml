@@ -1,0 +1,21 @@
+[package]
+name = "wg-application"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Use Cases et orchestration applicative de Workspace Guardian."
+
+[dependencies]
+wg-domain = { workspace = true }
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+wg-testkit = { workspace = true }
