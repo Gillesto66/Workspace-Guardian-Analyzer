@@ -1,0 +1,42 @@
+[
+  {
+    "preset": "large",
+    "entries_scanned": 988591,
+    "duration_ms": 3194.6783,
+    "entries_per_second": 309449.3113751078,
+    "peak_memory_bytes": 833961984,
+    "recorded_at": "2026-07-07T15:02:24.526429100Z"
+  },
+  {
+    "preset": "small",
+    "entries_scanned": 9920,
+    "duration_ms": 105.9113,
+    "entries_per_second": 93663.2823881871,
+    "peak_memory_bytes": 11067392,
+    "recorded_at": "2026-07-07T15:02:24.817725600Z"
+  },
+  {
+    "preset": "medium",
+    "entries_scanned": 98980,
+    "duration_ms": 1257.2527,
+    "entries_per_second": 78727.21211893202,
+    "peak_memory_bytes": 72781824,
+    "recorded_at": "2026-07-07T15:02:28.625486100Z"
+  },
+  {
+    "preset": "large",
+    "entries_scanned": 988591,
+    "duration_ms": 16183.899400000002,
+    "entries_per_second": 61084.84584376494,
+    "peak_memory_bytes": 857858048,
+    "recorded_at": "2026-07-07T15:03:34.090941400Z"
+  },
+  {
+    "preset": "large",
+    "entries_scanned": 988591,
+    "duration_ms": 14492.635,
+    "entries_per_second": 68213.33732616602,
+    "peak_memory_bytes": 856678400,
+    "recorded_at": "2026-07-07T15:05:36.058799500Z"
+  }
+]
