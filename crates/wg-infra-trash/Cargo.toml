@@ -1,0 +1,18 @@
+[package]
+name = "wg-infra-trash"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Adaptateur TrashPort : corbeille système par OS (docs/06-roadmap.md Phase 6)."
+
+[dependencies]
+wg-domain = { workspace = true }
+async-trait = { workspace = true }
+chrono = { workspace = true }
+tokio = { workspace = true }
+trash = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
