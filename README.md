@@ -1,4 +1,4 @@
-# Workspace Guardian
+# Workspace Guardian Analyser
 
 Logiciel desktop multiplateforme (Windows, Linux, macOS) qui analyse les workspaces de développeurs et
 propose un nettoyage sécurisé basé sur une détection **contextuelle** — jamais aveugle — des artefacts
@@ -20,6 +20,16 @@ suspects (archives, vidéos, logs, bases SQLite, dumps SQL, ISO, gros binaires).
 > par rapport aux jalons du doc 06 restent listés en bas de cette section et dans le tag `v1.0.0` —
 > voir [docs/06-roadmap.md](docs/06-roadmap.md) pour le détail phase par phase.
 
+## Pour commencer
+
+- **Vous découvrez le projet** : [docs/guides/getting-started.md](docs/guides/getting-started.md)
+  (télécharger un installeur, construire depuis les sources, ou utiliser le CLI seul).
+- **Vous voulez publier ce dépôt sur GitHub** : [setup.md](setup.md) (commandes exactes, rien n'est exécuté
+  automatiquement).
+- **Vous voulez l'état de santé du projet** : [docs/audit-v1.0.md](docs/audit-v1.0.md) (sécurité, qualité de
+  code, tests, performance, accessibilité — chaque affirmation adossée à une commande exécutée).
+- **Vous voulez savoir ce qui est prévu ensuite** : [docs/09-roadmap-v2.md](docs/09-roadmap-v2.md).
+
 ## Documents de conception
 
 | # | Document | Contenu |
@@ -33,6 +43,7 @@ suspects (archives, vidéos, logs, bases SQLite, dumps SQL, ISO, gros binaires).
 | 06 | [docs/06-roadmap.md](docs/06-roadmap.md) | 9 phases, jalons mesurables, ~26 semaines jusqu'à v1.0 |
 | 07 | [docs/07-tests-acceptation.md](docs/07-tests-acceptation.md) | Pyramide de tests, critères d'acceptation chiffrés, Definition of Done |
 | 08 | [docs/08-dependances.md](docs/08-dependances.md) | Liste des dépendances Rust/frontend et justification de chacune |
+| 09 | [docs/09-roadmap-v2.md](docs/09-roadmap-v2.md) | Proposition de roadmap V2 : plugins WASM, personnalisation, déduplication, mode agent CI, sync multi-machine |
 
 Décisions d'architecture détaillées formalisées en ADR dans [docs/adr/](docs/adr/) (0001 à 0008).
 
