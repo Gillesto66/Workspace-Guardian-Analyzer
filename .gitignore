@@ -10,6 +10,17 @@ apps/desktop/dist/
 apps/desktop/test-results/
 apps/desktop/playwright-report/
 
+# Fixtures golden (tests/fixtures/ecosystems) : ces sous-dossiers simulent volontairement de
+# vrais artefacts de build et doivent rester commités (voir tests/integration/ecosystem_fixtures_golden.rs).
+# Sans ces exceptions, **/target et **/node_modules/ ci-dessus les avalent aussi, car ils portent
+# le même nom que ce qu'ils sont censés simuler.
+!tests/fixtures/ecosystems/rust/target/
+!tests/fixtures/ecosystems/rust/target/**
+!tests/fixtures/ecosystems/java_maven/target/
+!tests/fixtures/ecosystems/java_maven/target/**
+!tests/fixtures/ecosystems/nodejs/node_modules/
+!tests/fixtures/ecosystems/nodejs/node_modules/**
+
 # Profil mémoire dhat (Phase 7, xtask bench-scan --dhat) : sortie locale, jamais commitée.
 dhat-heap.json
 
