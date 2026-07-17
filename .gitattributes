@@ -1,0 +1,7 @@
+# Force des fins de ligne LF stables au checkout, quel que soit l'OS ou le core.autocrlf du
+# runner (windows-latest a autocrlf=true par défaut, ce qui convertissait chaque fichier texte
+# committé en LF vers du CRLF au clone — cause des échecs `prettier --check` et du test golden
+# `json_export_matches_golden_file` en CI, jamais reproduits localement car ce dépôt n'était
+# jamais passé par un vrai `git checkout`/`clone`). `text=auto` laisse git détecter les fichiers
+# binaires (icônes, polices, fixtures .class/.lock) et ne les touche pas.
+* text=auto eol=lf
