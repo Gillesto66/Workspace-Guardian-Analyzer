@@ -14,7 +14,7 @@ export function AppShell({ children, headerSlot }: AppShellProps) {
             <SideNavBar />
             <div className="relative ml-[240px] flex h-full flex-1 flex-col">
                 <TopNavBar>{headerSlot}</TopNavBar>
-                <main className="flex-1 overflow-y-auto bg-background p-margin-desktop">
+                <main className="flex-1 overflow-y-auto bg-background p-margin-desktop pt-[calc(4rem+var(--spacing-margin-desktop))]">
                     <div className="mx-auto max-w-container-max space-y-8 pb-12">{children}</div>
                 </main>
             </div>

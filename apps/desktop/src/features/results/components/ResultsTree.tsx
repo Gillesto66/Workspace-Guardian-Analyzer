@@ -52,7 +52,10 @@ export function ResultsTree({ candidates }: ResultsTreeProps) {
                     <span className="material-symbols-outlined text-outline">
                         {info.row.original.kind === "directory" ? "folder" : "description"}
                     </span>
-                    <span className="font-code-sm text-code-sm truncate text-on-surface-variant">
+                    <span
+                        className="font-code-sm text-code-sm truncate text-on-surface-variant"
+                        title={info.getValue()}
+                    >
                         {info.getValue()}
                     </span>
                 </div>
