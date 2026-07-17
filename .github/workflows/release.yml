@@ -16,6 +16,10 @@ on:
 
 jobs:
   release:
+    # GITHUB_TOKEN est en lecture seule par défaut sur ce dépôt (paramètre "Workflow permissions") ;
+    # tauri-action a besoin d'écrire (créer la Release brouillon + y attacher les installeurs).
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
