@@ -64,6 +64,15 @@ pub struct Args {
     /// `dhat-heap.json` dans le répertoire courant, à inspecter via https://nnethercote.github.io/dh_view/.
     #[arg(long, default_value_t = false)]
     pub dhat: bool,
+
+    /// Active la détection de doublons par contenu (Phase 11, docs/adr/0010) pour ce run, avec le seuil de
+    /// taille minimal donné en Mio — désactivée par défaut, comme en production (`RuleSet::default()`).
+    /// Permet de mesurer explicitement le coût CPU de cette détection par rapport à la baseline sans
+    /// déduplication (perf/README.md), jamais un estimateur : comme `--dhat`, un run avec ce flag n'alimente
+    /// jamais `perf/baselines/*.json` (la détection est un coût opt-in, pas une caractéristique du moteur
+    /// que la baseline de régression doit surveiller).
+    #[arg(long)]
+    pub dedup_min_size_mb: Option<u64>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -116,7 +125,11 @@ pub fn run(args: Args) -> Result<()> {
         let spec = preset.spec("root");
 
         let runtime = tokio::runtime::Runtime::new().context("création du runtime Tokio")?;
-        let (stats, duration) = runtime.block_on(run_scan(&spec, args.network_latency_micros))?;
+        let (stats, duration) = runtime.block_on(run_scan(
+            &spec,
+            args.network_latency_micros,
+            args.dedup_min_size_mb,
+        ))?;
 
         let entries_scanned = stats.files_scanned + stats.directories_scanned;
         let duration_ms = duration.as_secs_f64() * 1000.0;
@@ -151,7 +164,7 @@ pub fn run(args: Args) -> Result<()> {
         // lent qu'un run normal : le comparer à l'historique de durée non-instrumenté produirait une fausse
         // régression, et l'y ajouter polluerait cet historique d'un point qui n'est pas comparable aux
         // autres. `--dhat` ne sert qu'à produire `dhat-heap.json`, jamais à alimenter perf/baselines/*.json.
-        if !args.dhat {
+        if !args.dhat && args.dedup_min_size_mb.is_none() {
             compare_and_append_one(&mut history, result, args.update_baseline)?;
             write_history(&baseline_path, &history)?;
         }
@@ -167,6 +180,7 @@ pub fn run(args: Args) -> Result<()> {
 async fn run_scan(
     spec: &synthetic_tree::SyntheticTreeSpec,
     network_latency_micros: Option<u64>,
+    dedup_min_size_mb: Option<u64>,
 ) -> Result<(ScanStats, std::time::Duration)> {
     let mut fs = synthetic_tree::build_in_memory(spec);
     if let Some(micros) = network_latency_micros {
@@ -175,10 +189,21 @@ async fn run_scan(
     let stats_holder: Arc<std::sync::Mutex<ScanStats>> =
         Arc::new(std::sync::Mutex::new(ScanStats::default()));
 
+    // Baseline inchangée (`RuleSet::default()`, déduplication désactivée) sauf activation explicite via
+    // `--dedup-min-size-mb` — jamais un run par défaut n'active silencieusement ce coût supplémentaire
+    // (docs/adr/0010).
+    let mut rule_set = wg_domain::rules::RuleSet::default();
+    if let Some(min_size_mb) = dedup_min_size_mb {
+        rule_set.heuristics.duplicate_detection = wg_domain::rules::DuplicateDetectionConfig {
+            enabled: true,
+            min_size_bytes: wg_domain::value_objects::FileSize::bytes(min_size_mb * 1024 * 1024),
+        };
+    }
+
     let started = Instant::now();
     fs.scan(
         std::slice::from_ref(&spec.root),
-        &wg_domain::rules::RuleSet::default(),
+        &rule_set,
         &ScanOptions::default(),
         CancellationToken::new(),
         Arc::new(StatsSink(stats_holder.clone())),

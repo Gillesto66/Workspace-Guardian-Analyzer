@@ -28,6 +28,7 @@ struct RawHeuristics {
     sqlite: Option<RawMagicBytesOnly>,
     sql_dump: Option<RawSqlDump>,
     iso_image: Option<RawIsoImage>,
+    duplicate_detection: Option<RawDuplicateDetection>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -61,6 +62,12 @@ struct RawSqlDump {
 struct RawIsoImage {
     extensions: Option<Vec<String>>,
     enable_magic_bytes: Option<bool>,
+}
+
+#[derive(Debug, Deserialize)]
+struct RawDuplicateDetection {
+    enabled: Option<bool>,
+    min_size_mb: Option<u64>,
 }
 
 /// Charge `rules/heuristics/default.yaml` (bundled) comme base, en écrasant chaque valeur avec la
@@ -123,6 +130,15 @@ fn apply(thresholds: &mut HeuristicThresholds, raw: RawHeuristics) {
             thresholds.enable_magic_bytes_sniffing = enable_magic_bytes;
         }
     }
+    if let Some(duplicate_detection) = raw.duplicate_detection {
+        if let Some(enabled) = duplicate_detection.enabled {
+            thresholds.duplicate_detection.enabled = enabled;
+        }
+        if let Some(min_size_mb) = duplicate_detection.min_size_mb {
+            thresholds.duplicate_detection.min_size_bytes =
+                FileSize::bytes(min_size_mb * 1024 * 1024);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -138,6 +154,21 @@ mod tests {
         );
         assert_eq!(thresholds.old_log_min_age_days, 30);
         assert!(thresholds.enable_magic_bytes_sniffing);
+        // Désactivée par défaut (Phase 11, jalon "désactivé par défaut sur les gros volumes") : un scan
+        // classique ne doit jamais payer le coût du hash de contenu sans opt-in explicite.
+        assert!(!thresholds.duplicate_detection.enabled);
+    }
+
+    #[test]
+    fn duplicate_detection_can_be_enabled_and_tuned_via_user_override() {
+        let user_yaml = "duplicate_detection:\n  enabled: true\n  min_size_mb: 10\n";
+        let thresholds = load_heuristic_thresholds(Some(user_yaml)).expect("override must apply");
+
+        assert!(thresholds.duplicate_detection.enabled);
+        assert_eq!(
+            thresholds.duplicate_detection.min_size_bytes,
+            FileSize::bytes(10 * 1024 * 1024)
+        );
     }
 
     #[test]

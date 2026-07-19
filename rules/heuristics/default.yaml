@@ -25,3 +25,10 @@ sql_dump:
 iso_image:
   extensions: [iso]
   enable_magic_bytes: true
+
+# Détection de doublons par contenu (hash BLAKE3, Phase 11, docs/adr/0010). Désactivée par défaut : exige
+# de lire chaque fichier éligible dans son intégralité, un coût qui n'est acceptable que sur opt-in
+# explicite de l'utilisateur (jamais pendant un scan classique).
+duplicate_detection:
+  enabled: false
+  min_size_mb: 50

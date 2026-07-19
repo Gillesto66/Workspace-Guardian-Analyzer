@@ -49,6 +49,10 @@ path = "integration/plugin_tier2_detection.rs"
 name = "scan_profile_matches_manual_options"
 path = "integration/scan_profile_matches_manual_options.rs"
 
+[[test]]
+name = "duplicate_content_detection"
+path = "integration/duplicate_content_detection.rs"
+
 [dev-dependencies]
 wg-domain = { workspace = true }
 wg-application = { workspace = true }

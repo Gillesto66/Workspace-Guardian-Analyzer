@@ -99,6 +99,46 @@ Produit `dhat-heap.json` dans le répertoire courant, à inspecter via
 à la compilation (feature Cargo), jamais au runtime — c'est pourquoi `--dhat` exige ce build spécifique et
 refuse explicitement de démarrer sans lui plutôt que de mesurer silencieusement rien.
 
+## Détection de doublons par contenu (`--dedup-min-size-mb`, Phase 11)
+
+`duplicate_detection` (docs/adr/0010) est désactivée par défaut : un run `bench-scan` normal ne la mesure
+jamais. `--dedup-min-size-mb <N>` l'active pour ce run avec un seuil de taille de `N` Mio, pour comparer
+explicitement son coût CPU à la baseline — comme `--dhat`, un run avec ce flag n'alimente jamais
+`perf/baselines/*.json` (ce n'est pas une caractéristique du moteur que la baseline de régression doit
+surveiller, seulement un coût opt-in mesuré à la demande) :
+
+```sh
+cargo run -p xtask --release -- bench-scan --preset medium --dedup-min-size-mb 50
+```
+
+**Comparaison mesurée (poste de développement partagé, même mise en garde que ci-dessus — voir "Bruit de
+mesure")**, preset `medium` (98 980 entrées, fichiers de 0 à 5 Mio) :
+
+| Configuration | Durée | Débit | Écart vs baseline |
+|---|---|---|---|
+| Baseline (déduplication désactivée) | 4363.0 ms | 22 686 entrées/s | — |
+| Déduplication activée, seuil 50 Mio (défaut production) | 4424.6 ms | 22 371 entrées/s | +1.4 % |
+| Déduplication activée, seuil 1 Mio (agressif, ~80 % des fichiers éligibles) | 4555.1 ms | 21 729 entrées/s | +4.4 % |
+
+Au seuil par défaut (50 Mio), quasiment aucun fichier de ce preset synthétique n'est assez gros pour être
+hashé — l'écart mesuré est dans le bruit. Même au seuil agressif de 1 Mio (nettement en dessous du défaut,
+choisi ici spécifiquement pour stresser le mécanisme), le surcoût reste faible : la résolution de doublons
+elle-même (table de hashs, regroupement en fin de parcours) est bon marché, le vrai coût du jalon Phase 11
+("lire chaque fichier éligible dans son intégralité") est un coût d'E/S réel de `RealFileSystem` que ce
+benchmark en mémoire ne peut pas honnêtement mesurer — voir la note ci-dessous.
+
+**Ce que ce chiffre ne mesure pas.** `InMemoryFileSystem` (utilisé par ce benchmark, comme tous les presets
+`bench-scan`) simule un fichier sans contenu explicite par un hash dérivé de sa seule taille
+(`format!("implicit-zero-content:{{size}}")`), jamais par l'allocation et le hachage réel d'un tampon de la
+taille du fichier — un premier essai avec cette dernière approche, mesuré durant le développement de la
+Phase 11, a donné **425.5 secondes** au lieu de ~4.5 secondes au seuil de 1 Mio (allouer et hasher des
+dizaines de milliers de tampons de plusieurs Mio chacun a un coût réel, même en mémoire). Corrigé avant ce
+tableau : la version actuelle isole la mesure sur le coût de bookkeeping (table de hashs, résolution de fin
+de parcours), jamais sur un coût d'allocation artificiel qu'un vrai disque ne paierait pas de cette façon.
+Le coût d'E/S réel (lire chaque fichier candidat dans son intégralité depuis un disque réel, via
+`RealFileSystem`) reste, lui, non mesuré par ce banc synthétique — cohérent avec la portée déjà documentée
+de `peak_memory_bytes` ci-dessus : ce banc mesure le moteur et son overhead, pas la vitesse d'un disque réel.
+
 ## Simuler une charge de système de fichiers réseau (Phase 7)
 
 `InMemoryFileSystem` accepte une latence artificielle par entrée visitée (équivalent readdir/stat) :

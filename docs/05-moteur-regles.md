@@ -206,6 +206,10 @@ sql_dump:
 iso_image:
   extensions: [iso]
   enable_magic_bytes: true       # signature CD001 à l'offset 0x8001
+
+duplicate_detection:             # Phase 11 (docs/09-roadmap-v2.md, docs/adr/0010) — voir note ci-dessous
+  enabled: false                 # désactivé par défaut : coût de lecture intégrale, jamais payé sans opt-in
+  min_size_mb: 50
 ```
 
 Chaque détecteur (`wg-domain::services::heuristic_detectors::*`) implémente un trait commun :
@@ -228,6 +232,15 @@ contrairement aux écosystèmes (purement déclaratifs), les heuristiques néces
 (sniffing de magic bytes, calculs d'âge) et restent donc du code Rust — mais rester dans le domaine, testé
 unitairement sans I/O réel (les octets sont injectés en paramètre grâce à l'abstraction du système de
 fichiers, doc 02 §5), pas dans l'infrastructure.
+
+**Cas particulier : la détection de doublons par contenu (`duplicate_detection`, Phase 11) n'implémente pas
+`HeuristicDetector`.** Chaque détecteur ci-dessus décide seul, à partir d'un unique fichier et d'un
+échantillon borné — un doublon, lui, ne peut être identifié qu'en comparant un fichier à tous les autres,
+une fois le parcours entièrement terminé (voir docs/adr/0010 pour le mécanisme d'agrégation dédié, propre à
+chaque adaptateur `FileSystemPort`). Le principe "aucune I/O dans le domaine" reste respecté : `wg-domain`
+n'expose que la configuration (`DuplicateDetectionConfig`) et le type de résultat
+(`CandidateOrigin::DuplicateContent`), jamais la lecture de fichier ni le calcul de hash lui-même, qui
+restent confinés à `wg-infra-fs`/`wg-testkit`.
 
 ## 8. Écosystèmes couverts nativement en v1
 
