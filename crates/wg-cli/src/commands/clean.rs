@@ -37,10 +37,15 @@ pub struct CleanArgs {
     /// Inclut les candidats de risque "Manual" (jamais sélectionnés par défaut).
     #[arg(long, default_value_t = false)]
     pub include_manual: bool,
+
+    /// Active un plugin WASM Tier 2 par son identifiant (répétable, docs/adr/0009) — voir `wg scan
+    /// --enable-plugin`.
+    #[arg(long = "enable-plugin")]
+    pub enable_plugin: Vec<String>,
 }
 
 pub async fn run(args: CleanArgs) -> Result<()> {
-    let container = build_container(args.dry_run);
+    let container = build_container(args.dry_run, args.enable_plugin.clone());
 
     let options = ScanOptions {
         dry_run: args.dry_run,
