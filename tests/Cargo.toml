@@ -57,6 +57,10 @@ path = "integration/duplicate_content_detection.rs"
 name = "profile_sync_round_trip"
 path = "integration/profile_sync_round_trip.rs"
 
+[[test]]
+name = "workspace_dashboard_aggregation"
+path = "integration/workspace_dashboard_aggregation.rs"
+
 [dev-dependencies]
 wg-domain = { workspace = true }
 wg-application = { workspace = true }
@@ -64,6 +68,7 @@ wg-testkit = { workspace = true }
 wg-infra-checkpoint = { workspace = true }
 wg-infra-config = { workspace = true }
 wg-infra-fs = { workspace = true }
+wg-infra-history = { workspace = true }
 wg-infra-report = { workspace = true }
 wg-infra-rules = { workspace = true }
 wg-plugin-wasm = { workspace = true }
@@ -71,3 +76,5 @@ async-trait = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time"] }
 tempfile = { workspace = true }
 serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }

@@ -4,9 +4,11 @@
 mod aggregation;
 pub mod heuristic_detectors;
 pub mod rules_engine;
+mod workspace_dashboard;
 
 pub use aggregation::ScanAggregator;
 pub use heuristic_detectors::{
     default_registry, required_sample_size, HeuristicDetector, HeuristicMatch,
 };
 pub use rules_engine::{match_directory, EcosystemMatch, HARD_DENYLIST};
+pub use workspace_dashboard::{summarize_workspaces, TrendPoint, WorkspaceSummary};

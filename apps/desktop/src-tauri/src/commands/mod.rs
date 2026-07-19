@@ -1,4 +1,5 @@
 pub mod cleanup_commands;
+pub mod dashboard_commands;
 pub mod history_commands;
 pub mod report_commands;
 pub mod scan_commands;

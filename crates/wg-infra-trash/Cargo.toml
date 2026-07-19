@@ -11,6 +11,7 @@ description = "Adaptateur TrashPort : corbeille système par OS (docs/06-roadmap
 wg-domain = { workspace = true }
 async-trait = { workspace = true }
 chrono = { workspace = true }
+directories = { workspace = true }
 tokio = { workspace = true }
 trash = { workspace = true }
 

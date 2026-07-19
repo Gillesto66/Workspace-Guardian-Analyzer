@@ -15,7 +15,7 @@ use async_trait::async_trait;
 use chrono::Utc;
 
 use wg_domain::errors::DomainError;
-use wg_domain::ports::{TrashPort, TrashReceipt};
+use wg_domain::ports::{TrashLocation, TrashPort, TrashReceipt};
 
 pub struct SystemTrash;
 
@@ -69,6 +69,74 @@ impl TrashPort for SystemTrash {
         .await
         .map_err(|error| DomainError::Unexpected(error.to_string()))?
     }
+
+    /// Localise un élément dans la corbeille système à partir de son chemin d'origine (Phase 14,
+    /// docs/adr/0012) — vérification technique préalable documentée dans cette même ADR : le crate `trash`
+    /// n'expose une capacité de listing (`os_limited`) que sur Windows/Linux, jamais macOS.
+    async fn locate_in_trash(&self, original_path: &Path) -> Result<TrashLocation, DomainError> {
+        let original_path = original_path.to_path_buf();
+        tokio::task::spawn_blocking(move || locate_in_trash_sync(&original_path))
+            .await
+            .map_err(|error| DomainError::Unexpected(error.to_string()))?
+    }
+}
+
+/// Windows/Linux (BSD compris) : `trash::os_limited::list()` énumère les éléments réellement présents dans
+/// la corbeille, appariés à leur chemin d'origine via `TrashItem::original_path()` — la même méthode que
+/// les tests du crate `trash` lui-même utilisent pour valider `restore_all` (docs/adr/0012).
+#[cfg(any(windows, all(unix, not(target_os = "macos"))))]
+fn locate_in_trash_sync(original_path: &Path) -> Result<TrashLocation, DomainError> {
+    let items = trash::os_limited::list()
+        .map_err(|error| DomainError::Unexpected(format!("liste de la corbeille : {error}")))?;
+
+    let Some(item) = items
+        .iter()
+        .find(|item| item.original_path().as_path() == original_path)
+    else {
+        return Ok(TrashLocation::NotFound);
+    };
+
+    Ok(
+        match resolve_current_trash_path(item).filter(|path| path.exists()) {
+            Some(path) => TrashLocation::ExactItem(path),
+            None => TrashLocation::NotFound,
+        },
+    )
+}
+
+/// Sur Windows, `TrashItem.id` est directement un chemin réel (`SIGDN_DESKTOPABSOLUTEPARSING`, ex.
+/// `C:\$Recycle.Bin\<SID>\$R....ext`) — utilisable tel quel.
+#[cfg(windows)]
+fn resolve_current_trash_path(item: &trash::TrashItem) -> Option<PathBuf> {
+    Some(PathBuf::from(item.id.clone()))
+}
+
+/// Sur Linux (spécification XDG Trash), `TrashItem.id` est le chemin du fichier de métadonnées
+/// (`<dossier_corbeille>/info/<nom>.trashinfo`), pas celui du contenu réel — le crate `trash` ne l'expose
+/// jamais publiquement. Dérivation imposée par la spécification elle-même (`<dossier_corbeille>/files/<nom>`
+/// est le fichier jumeau garanti par le format), pas un contournement d'API privée — documenté explicitement
+/// dans docs/adr/0012 comme une reconstruction assumée, pas une garantie du crate.
+#[cfg(all(unix, not(target_os = "macos")))]
+fn resolve_current_trash_path(item: &trash::TrashItem) -> Option<PathBuf> {
+    let info_path = Path::new(&item.id);
+    let trash_folder = info_path.parent()?.parent()?;
+    let name_in_trash = info_path.file_stem()?;
+    Some(trash_folder.join("files").join(name_in_trash))
+}
+
+/// macOS : le crate `trash` 5.2.6 n'expose aucune capacité de listing pour cette cible (`os_limited`
+/// n'existe pas sur macOS) — repli documenté (docs/adr/0012), jamais un échec silencieux : seule la racine
+/// de la corbeille système peut être ouverte, jamais un élément précis.
+#[cfg(target_os = "macos")]
+fn locate_in_trash_sync(_original_path: &Path) -> Result<TrashLocation, DomainError> {
+    let trash_root = directories::BaseDirs::new()
+        .map(|dirs| dirs.home_dir().join(".Trash"))
+        .ok_or_else(|| {
+            DomainError::Unexpected(
+                "répertoire personnel introuvable pour localiser la corbeille".to_string(),
+            )
+        })?;
+    Ok(TrashLocation::TrashRootOnly(trash_root))
 }
 
 fn remove_permanently(path: &Path) -> Result<(), DomainError> {
@@ -183,5 +251,58 @@ mod tests {
     fn is_available_for_is_permissive_in_v1() {
         let trash_port = SystemTrash::new();
         assert!(trash_port.is_available_for(Path::new("/any/path")));
+    }
+
+    #[tokio::test]
+    async fn locating_a_path_never_moved_to_trash_reports_not_found() {
+        let trash_port = SystemTrash::new();
+        let result = trash_port
+            .locate_in_trash(Path::new("/definitely/never/trashed/by/this/test"))
+            .await
+            .expect("locate_in_trash must not error for an unknown path");
+
+        assert_eq!(result, TrashLocation::NotFound);
+    }
+
+    /// Windows/Linux (docs/adr/0012) : `trash::os_limited::list()` doit retrouver un fichier réellement
+    /// déplacé, avec un chemin qui existe encore réellement dans la corbeille.
+    #[cfg(any(windows, all(unix, not(target_os = "macos"))))]
+    #[tokio::test]
+    async fn locating_a_file_actually_moved_to_the_real_trash_finds_its_current_path() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let file_path = dir.path().join("locate_me.txt");
+        std::fs::write(&file_path, b"content").expect("write");
+
+        let trash_port = SystemTrash::new();
+        trash_port
+            .move_to_trash(std::slice::from_ref(&file_path))
+            .await
+            .expect("move_to_trash must succeed");
+
+        let result = trash_port
+            .locate_in_trash(&file_path)
+            .await
+            .expect("locate_in_trash must succeed");
+
+        match result {
+            TrashLocation::ExactItem(path) => {
+                assert!(path.exists(), "the resolved trash path must actually exist");
+            }
+            other => panic!("expected ExactItem, got {other:?}"),
+        }
+    }
+
+    /// macOS (docs/adr/0012) : le crate `trash` n'expose aucune capacité de listing sur cette cible — le
+    /// repli documenté doit toujours être retourné, jamais un échec silencieux.
+    #[cfg(target_os = "macos")]
+    #[tokio::test]
+    async fn locating_on_macos_always_falls_back_to_the_trash_root() {
+        let trash_port = SystemTrash::new();
+        let result = trash_port
+            .locate_in_trash(Path::new("/any/original/path"))
+            .await
+            .expect("locate_in_trash must succeed even without a precise match");
+
+        assert!(matches!(result, TrashLocation::TrashRootOnly(_)));
     }
 }
