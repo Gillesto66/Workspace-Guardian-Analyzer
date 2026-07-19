@@ -5,6 +5,7 @@ import { useLocale, type SupportedLocale } from "@/app/locale";
 const OPTIONS: Array<{ value: SupportedLocale; labelKey: string }> = [
     { value: "en", labelKey: "settings.languageEnglish" },
     { value: "fr", labelKey: "settings.languageFrench" },
+    { value: "es", labelKey: "settings.languageSpanish" },
 ];
 
 export function LocaleSection() {
