@@ -25,6 +25,20 @@ pub fn touches_denylisted_component(path: &Path) -> bool {
         .any(|component| is_denied_name(&component.as_os_str().to_string_lossy()))
 }
 
+/// Format d'identifiant partagé par les clés de fusion du moteur de règles : un id d'écosystème Tier 1
+/// (`wg-infra-rules::yaml_loader`) et un id de plugin Tier 2 (`wg-plugin-wasm`, docs/adr/0009) suivent la
+/// même contrainte (`^[a-z][a-z0-9_]*$`), centralisée ici pour éviter de dupliquer ce prédicat dans deux
+/// crates d'infrastructure.
+pub fn is_valid_identifier(value: &str) -> bool {
+    let mut chars = value.chars();
+    match chars.next() {
+        Some(first) if first.is_ascii_lowercase() => {
+            chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+        }
+        _ => false,
+    }
+}
+
 /// Correspondance d'un dossier avec un écosystème : le trigger a été trouvé, les cibles associées
 /// (déjà expurgées de tout `HARD_DENYLIST`) restent à résoudre par l'appelant contre les entrées
 /// réellement présentes sur le disque (un target ne devient un candidat que s'il existe réellement).

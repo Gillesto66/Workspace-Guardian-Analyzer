@@ -93,6 +93,7 @@ mod tests {
                 ..ScanOptions::default()
             },
             favorites: vec![PathBuf::from("/workspace/demo/important")],
+            ..AppConfig::default()
         };
 
         repo.save(&config).expect("save must succeed");
