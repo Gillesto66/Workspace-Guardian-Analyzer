@@ -41,6 +41,14 @@ path = "integration/heuristic_threshold_configuration.rs"
 name = "dry_run_pipeline_to_report"
 path = "integration/dry_run_pipeline_to_report.rs"
 
+[[test]]
+name = "plugin_tier2_detection"
+path = "integration/plugin_tier2_detection.rs"
+
+[[test]]
+name = "scan_profile_matches_manual_options"
+path = "integration/scan_profile_matches_manual_options.rs"
+
 [dev-dependencies]
 wg-domain = { workspace = true }
 wg-application = { workspace = true }
@@ -49,6 +57,7 @@ wg-infra-checkpoint = { workspace = true }
 wg-infra-fs = { workspace = true }
 wg-infra-report = { workspace = true }
 wg-infra-rules = { workspace = true }
+wg-plugin-wasm = { workspace = true }
 async-trait = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time"] }
 tempfile = { workspace = true }
