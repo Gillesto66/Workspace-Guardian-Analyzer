@@ -11,6 +11,7 @@ members = [
     "crates/wg-infra-trash",
     "crates/wg-infra-config",
     "crates/wg-infra-checkpoint",
+    "crates/wg-plugin-wasm",
     "crates/wg-cli",
     "apps/desktop/src-tauri",
     "xtask",
@@ -64,8 +65,23 @@ directories = "5"
 # Glob matching
 globset = "0.4"
 
+# Hash de contenu (Phase 11, docs/adr/0010) : `wg-infra-fs`/`wg-testkit` uniquement, pour la détection de
+# doublons par contenu. Choisi pour sa vitesse (SIMD) sur les gros fichiers visés (archives, binaires,
+# exports de base de données) et sa lecture incrémentale (`Hasher::update_reader`), qui borne la mémoire à
+# un tampon fixe plutôt que de charger chaque fichier entier — cohérent avec "ne jamais charger tout le
+# disque en mémoire" même pour ce détecteur, seul à devoir lire des fichiers dans leur intégralité.
+blake3 = "1"
+
 # Corbeille système multiplateforme (wg-infra-trash)
 trash = "5"
+
+# Runtime WASM sandboxé (wg-plugin-wasm uniquement, Tier 2 du moteur de règles, docs/adr/0009).
+# Features par défaut conservées à dessein : ce réseau n'a pas permis de vérifier par compilation qu'un
+# sous-ensemble restreint (ex. juste "runtime"+"cranelift") suffit pour ce cas d'usage (Store/Instance
+# synchrones, un appel `detect` par dossier) — retirer des features sans pouvoir compiler serait une
+# optimisation non mesurée (interdite, CLAUDE.md). À revisiter une fois `cargo tree`/la taille du binaire
+# mesurables (docs/08-dependances.md).
+wasmtime = "46"
 
 # Test-only, used by wg-testkit for deterministic synthetic trees
 fastrand = "2"
@@ -76,6 +92,10 @@ proptest = "1"
 criterion = "0.5"
 tempfile = "3"
 assert_fs = "1"
+# Test de bout en bout du binaire compilé (Phase 12, `wg audit` — codes de sortie), déjà anticipé comme
+# dépendance de test dans docs/08-dependances.md avant d'être réellement utilisé.
+assert_cmd = "2"
+predicates = "3"
 
 # Internal crates
 wg-domain = { path = "crates/wg-domain" }
@@ -88,6 +108,7 @@ wg-infra-history = { path = "crates/wg-infra-history" }
 wg-infra-trash = { path = "crates/wg-infra-trash" }
 wg-infra-config = { path = "crates/wg-infra-config" }
 wg-infra-checkpoint = { path = "crates/wg-infra-checkpoint" }
+wg-plugin-wasm = { path = "crates/wg-plugin-wasm" }
 
 [profile.release]
 lto = true
