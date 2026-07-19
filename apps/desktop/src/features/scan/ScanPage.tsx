@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { useKeyboardShortcut } from "@/app/useKeyboardShortcut";
 import { Button } from "@/components/ui/button";
 import { useScanProgress } from "@/features/scan/hooks/useScanProgress";
 import { openDirectoryDialog } from "@/lib/dialogClient";
@@ -58,6 +59,8 @@ export function ScanPage() {
         await start(selectedPath, { followSymlinks, dryRun });
         navigate("/scanner");
     }
+
+    useKeyboardShortcut("startScan", () => void handleStartScan(), Boolean(selectedPath));
 
     return (
         <div className="space-y-8">

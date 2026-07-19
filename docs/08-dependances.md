@@ -22,6 +22,7 @@
 | `walkdir` | Réexporté transitivement par `ignore` | Non ajouté explicitement en dépendance directe ; mentionné car imposé dans l'énoncé — couvert par le choix de `ignore`, qui l'utilise en interne (voir ADR 0001). |
 | `wasmtime` (Phase v2+, `wg-plugin-wasm` uniquement) | Runtime WASM sandboxé | Support futur des plugins Tier 2 (doc 05 §2) ; isolé dans une crate optionnelle non requise pour v1, n'alourdit pas le binaire tant que la fonctionnalité n'est pas activée. |
 | `askama` | Templates pour le rapport HTML | Génération d'un rapport HTML autonome (pas de dépendance JS runtime), templates vérifiés à la compilation (cohérent avec la philosophie Rust "erreurs détectées tôt"). |
+| `blake3` (Phase 11, `wg-infra-fs`/`wg-testkit` ; Phase 13, `wg-application`) | Hash de contenu | Détection de doublons par contenu (docs/adr/0010) : rapide (SIMD) sur les gros fichiers visés (archives, binaires, exports de base de données) et lisible en flux (`Hasher::update_reader`), ce qui borne la mémoire à un tampon fixe plutôt que de charger chaque fichier entier — seul détecteur du projet à devoir lire un fichier dans son intégralité. Réutilisé tel quel en Phase 13 pour la somme de contrôle d'intégrité de `SyncedProfile` (docs/adr/0011) — jamais une signature cryptographique PKI, seulement une détection de corruption accidentelle. |
 | `fastrand` (`wg-testkit` uniquement) | Génération pseudo-aléatoire déterministe (seedable) | Utilisé par `wg-testkit::synthetic_tree` pour produire des arbres de test reproductibles (mêmes noms/tailles/profondeurs pour une seed donnée) — essentiel pour que les benchmarks non-régressifs (doc 07 §4) soient comparables d'un run à l'autre. Choisi plutôt que `rand` pour son empreinte minimale, cette crate n'étant utilisée que dans l'outillage de test, jamais en production. |
 
 ### Dépendances de développement / outillage
@@ -32,6 +33,7 @@
 | `proptest` | Tests par propriétés (invariants de taille agrégée, idempotence des checkpoints) |
 | `criterion` | Benchmarks non-régressifs sur les points chauds du moteur |
 | `tempfile`, `assert_fs`, `predicates` | Fixtures de test sur vrai système de fichiers temporaire |
+| `assert_cmd` (Phase 12, `wg-cli` uniquement) | Test de bout en bout du binaire `wg` compilé (`wg audit`, codes de sortie) — exécute réellement le processus, sans TTY, la vérification la plus proche de "testé dans un conteneur minimal" disponible sans dépendre de Docker. |
 | `cargo-deny` | Audit de licences et de vulnérabilités en CI |
 | `cargo-llvm-cov` | Couverture de code (`wg-domain` en priorité) |
 | `dhat` (`xtask`, feature optionnelle `dhat-heap`) | Profilage mémoire portable (Phase 7, docs/06-roadmap.md) : mesure l'empreinte réellement allouée par le moteur, contrairement à `peak_memory_bytes` (spécifique par OS, mesure le processus entier). Isolé derrière une feature Cargo car changer d'allocateur global est un choix de compilation, jamais un choix runtime — voir `perf/README.md`. |

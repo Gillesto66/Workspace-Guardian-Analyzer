@@ -17,6 +17,7 @@ const CATEGORY_OPTIONS: Array<CleanupCategory | "all"> = [
     "sql-dump",
     "iso-image",
     "large-binary",
+    "duplicate-file",
     "other",
 ];
 

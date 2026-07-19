@@ -9,7 +9,7 @@ mod labels;
 
 use wg_domain::entities::{CleanupCandidate, ScanSession};
 use wg_domain::errors::DomainError;
-use wg_domain::ports::ReportGeneratorPort;
+use wg_domain::ports::{ReportBranding, ReportGeneratorPort};
 
 pub struct ReportGenerator;
 
@@ -44,5 +44,14 @@ impl ReportGeneratorPort for ReportGenerator {
         candidates: &[CleanupCandidate],
     ) -> Result<String, DomainError> {
         html_report::generate(session, candidates)
+    }
+
+    fn generate_html_with_branding(
+        &self,
+        session: &ScanSession,
+        candidates: &[CleanupCandidate],
+        branding: &ReportBranding,
+    ) -> Result<String, DomainError> {
+        html_report::generate_with_branding(session, candidates, branding)
     }
 }

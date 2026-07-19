@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { useKeyboardShortcut } from "@/app/useKeyboardShortcut";
 import { Button } from "@/components/ui/button";
 import { ScanEventLog } from "@/features/scan/components/ScanEventLog";
 import { useScanProgress } from "@/features/scan/hooks/useScanProgress";
@@ -26,6 +27,8 @@ export function ScannerPage() {
     const { status, stats, recentEvents, rootPath, errorMessage, cancel, startedAt } =
         useScanProgress();
     const elapsedSeconds = useElapsedSeconds(startedAt, status === "running");
+
+    useKeyboardShortcut("cancelScan", () => void cancel(), status === "running");
 
     const throughputPerSecond =
         stats && elapsedSeconds > 0 ? Math.round(stats.files_scanned / elapsedSeconds) : 0;

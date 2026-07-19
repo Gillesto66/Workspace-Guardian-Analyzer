@@ -32,6 +32,12 @@ pub struct ScanArgs {
     /// docs/01-risques-cas-limites.md §7) — sans effet la première fois qu'un chemin est scanné.
     #[arg(long, default_value_t = false)]
     pub resume: bool,
+
+    /// Active un plugin WASM Tier 2 par son identifiant (répétable, docs/adr/0009) — cherché dans
+    /// `~/.config/workspace-guardian/plugins/` (ou équivalent par OS). Jamais activé implicitement :
+    /// absent de cette liste, un plugin découvert reste inerte pour cette exécution.
+    #[arg(long = "enable-plugin")]
+    pub enable_plugin: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -65,6 +71,15 @@ enum OriginJson {
         expected_ecosystem_id: String,
     },
     RawSizeAggregate,
+    PluginRule {
+        plugin_id: String,
+        ecosystem_id: String,
+        rule_target_id: String,
+    },
+    DuplicateContent {
+        content_hash: String,
+        duplicate_of: PathBuf,
+    },
 }
 
 impl From<CandidateOrigin> for OriginJson {
@@ -91,12 +106,29 @@ impl From<CandidateOrigin> for OriginJson {
                 expected_ecosystem_id,
             },
             CandidateOrigin::RawSizeAggregate => OriginJson::RawSizeAggregate,
+            CandidateOrigin::PluginRule {
+                plugin_id,
+                ecosystem_id,
+                rule_target_id,
+                ..
+            } => OriginJson::PluginRule {
+                plugin_id,
+                ecosystem_id,
+                rule_target_id,
+            },
+            CandidateOrigin::DuplicateContent {
+                content_hash,
+                duplicate_of,
+            } => OriginJson::DuplicateContent {
+                content_hash,
+                duplicate_of,
+            },
         }
     }
 }
 
 pub async fn run(args: ScanArgs) -> Result<()> {
-    let container = build_container(args.dry_run);
+    let container = build_container(args.dry_run, args.enable_plugin.clone());
 
     let options = ScanOptions {
         follow_symlinks: args.follow_symlinks,

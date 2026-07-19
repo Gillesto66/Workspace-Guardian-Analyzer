@@ -33,7 +33,11 @@ workspace-guardian/
 │   │   └── 0006-performance-regression-benchmark-strategy.md
 │   └── guides/
 │       ├── authoring-ecosystem-rules.md   # guide "ajouter un écosystème sans toucher au core"
-│       └── authoring-wasm-plugins.md      # (v2+)
+│       └── authoring-wasm-plugins.md      # guide "écrire un plugin WASM Tier 2" (docs/adr/0009)
+│
+├── examples/
+│   └── wg-plugin-demo-monorepo/        # plugin WASM de démonstration (docs/adr/0009) — racine de
+│                                        # workspace indépendante, cible wasm32-unknown-unknown
 │
 ├── rules/                              # règles déclaratives embarquées par défaut (data, pas du code)
 │   ├── schema/
@@ -172,10 +176,14 @@ workspace-guardian/
 │   │       ├── csv_report.rs
 │   │       └── html_report.rs                  # template (askama) pour rapport HTML autonome
 │   │
-│   ├── wg-plugin-wasm/                 # (Phase v2+) Runtime de plugins WASM
+│   ├── wg-plugin-wasm/                 # Tier 2 du moteur de règles : PluginDetectorPort (docs/adr/0009)
 │   │   ├── Cargo.toml
 │   │   └── src/
-│   │       └── lib.rs
+│   │       ├── lib.rs
+│   │       ├── detector.rs             # WasmPluginDetector : sandbox wasmtime, ABI, chargement
+│   │       ├── null_detector.rs        # NullPluginDetector : dégradation propre si le chargement échoue
+│   │       ├── manifest.rs             # manifeste compagnon <nom>.json d'un plugin
+│   │       └── abi.rs                  # frontière hôte/invité (empaquetage pointeur/longueur)
 │   │
 │   └── wg-cli/                         # Binaire headless (tests d'intégration, scripting, CI)
 │       ├── Cargo.toml

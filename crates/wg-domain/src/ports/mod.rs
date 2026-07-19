@@ -6,6 +6,7 @@ mod checkpoint_repository_port;
 mod config_repository_port;
 mod file_system_port;
 mod history_repository_port;
+mod plugin_detector_port;
 mod report_generator_port;
 mod rules_repository_port;
 mod trash_port;
@@ -16,6 +17,7 @@ pub use file_system_port::{FileSystemPort, ScanEventSink};
 pub use history_repository_port::{
     CleanupHistoryEntry, CleanupHistoryItem, CleanupOutcome, HistoryFilter, HistoryRepositoryPort,
 };
-pub use report_generator_port::ReportGeneratorPort;
+pub use plugin_detector_port::{PluginDescriptor, PluginDetectorPort, PluginEcosystemMatch};
+pub use report_generator_port::{ReportBranding, ReportGeneratorPort};
 pub use rules_repository_port::RulesRepositoryPort;
-pub use trash_port::{TrashPort, TrashReceipt};
+pub use trash_port::{TrashLocation, TrashPort, TrashReceipt};

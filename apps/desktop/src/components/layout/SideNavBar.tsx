@@ -15,6 +15,7 @@ const NAV_ITEMS: NavItem[] = [
     { to: "/results", labelKey: "nav.results", icon: "analytics" },
     { to: "/history", labelKey: "nav.history", icon: "history" },
     { to: "/reports", labelKey: "nav.reports", icon: "bar_chart" },
+    { to: "/workspaces", labelKey: "nav.workspaces", icon: "workspaces" },
     { to: "/settings", labelKey: "nav.settings", icon: "settings" },
 ];
 

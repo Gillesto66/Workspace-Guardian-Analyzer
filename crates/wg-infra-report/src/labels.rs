@@ -31,6 +31,7 @@ pub(crate) fn category_label(category: CleanupCategory) -> &'static str {
         CleanupCategory::SqlDump => "sql-dump",
         CleanupCategory::IsoImage => "iso-image",
         CleanupCategory::LargeBinary => "large-binary",
+        CleanupCategory::DuplicateFile => "duplicate-file",
         CleanupCategory::Other => "other",
     }
 }
@@ -51,5 +52,22 @@ pub(crate) fn origin_label(origin: &CandidateOrigin) -> String {
             format!("orphan_heuristic:{expected_ecosystem_id}")
         }
         CandidateOrigin::RawSizeAggregate => "raw_size_aggregate".to_string(),
+        CandidateOrigin::PluginRule {
+            plugin_id,
+            ecosystem_id,
+            rule_target_id,
+            ..
+        } => {
+            format!("plugin_rule:{plugin_id}:{ecosystem_id}:{rule_target_id}")
+        }
+        CandidateOrigin::DuplicateContent {
+            content_hash,
+            duplicate_of,
+        } => {
+            format!(
+                "duplicate_content:{content_hash}:{}",
+                duplicate_of.display()
+            )
+        }
     }
 }

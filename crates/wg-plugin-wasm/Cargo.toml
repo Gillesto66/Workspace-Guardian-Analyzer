@@ -1,0 +1,22 @@
+[package]
+name = "wg-plugin-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Adaptateur PluginDetectorPort : Tier 2 du moteur de règles, plugins WASM sandboxés via wasmtime (docs/adr/0009)."
+
+[dependencies]
+wg-domain = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+wasmtime = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+# Assembleur texte -> binaire WASM, tests uniquement : construit de minuscules modules à la main (sandbox,
+# exports manquants, import hors-sandbox) sans dépendre de la cible wasm32-unknown-unknown ni d'un
+# véritable plugin compilé (réservé au plugin de démonstration, docs/adr/0009).
+wat = "1"

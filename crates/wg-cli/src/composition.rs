@@ -7,17 +7,20 @@ use std::sync::Arc;
 
 use wg_application::use_cases::{
     ExecuteCleanupUseCase, GenerateReportUseCase, ResumeScanUseCase, ScanWorkspaceUseCase,
+    SyncProfileUseCase,
 };
 use wg_domain::ports::{
-    FileSystemPort, HistoryRepositoryPort, ReportGeneratorPort, RulesRepositoryPort,
-    ScanCheckpointRepositoryPort, TrashPort,
+    ConfigRepositoryPort, FileSystemPort, HistoryRepositoryPort, PluginDetectorPort,
+    ReportGeneratorPort, RulesRepositoryPort, ScanCheckpointRepositoryPort, TrashPort,
 };
 use wg_infra_checkpoint::JsonCheckpointRepository;
+use wg_infra_config::JsonConfigRepository;
 use wg_infra_fs::{DryRunFileSystemDecorator, RealFileSystem};
 use wg_infra_history::JsonlHistoryRepository;
 use wg_infra_report::ReportGenerator;
 use wg_infra_rules::YamlRulesRepository;
 use wg_infra_trash::SystemTrash;
+use wg_plugin_wasm::{NullPluginDetector, WasmPluginDetector};
 
 /// `wg-cli` n'expose que scan/report/clean (docs/03-arborescence.md) : la gestion des favoris/exclusions/
 /// historique (`ManageFavoritesUseCase`, `ManageExclusionsUseCase`, `LoadHistoryUseCase`) n'a de commande
@@ -30,8 +33,24 @@ pub struct AppContainer {
     pub execute_cleanup: Arc<ExecuteCleanupUseCase>,
 }
 
-pub fn build_container(dry_run: bool) -> AppContainer {
-    let real_file_system: Arc<dyn FileSystemPort> = Arc::new(RealFileSystem::new());
+/// `enabled_plugins` : ids de plugins WASM Tier 2 explicitement activés pour cette invocation
+/// (`--enable-plugin`, docs/adr/0009) — `wg-cli` n'a pas de configuration persistée partagée avec l'app
+/// desktop (voir le commentaire sur `AppContainer` ci-dessus), donc pas d'`AppConfig.enabled_plugins` à
+/// lire ici : l'activation est explicite à chaque invocation, jamais un état caché entre deux exécutions.
+pub fn build_container(dry_run: bool, enabled_plugins: Vec<String>) -> AppContainer {
+    let plugin_detector: Arc<dyn PluginDetectorPort> =
+        match WasmPluginDetector::load_from_dir(&plugins_dir(), enabled_plugins) {
+            Ok(detector) => Arc::new(detector),
+            Err(error) => {
+                tracing::warn!(
+                    %error,
+                    "chargement des plugins WASM échoué, Tier 2 désactivé pour cette exécution"
+                );
+                Arc::new(NullPluginDetector)
+            }
+        };
+    let real_file_system: Arc<dyn FileSystemPort> =
+        Arc::new(RealFileSystem::new().with_plugin_detector(plugin_detector));
 
     // En dry-run, le même décorateur sert à la fois de `FileSystemPort` (lectures passthrough) et de
     // `TrashPort` (écritures simulées, jamais exécutées) — câblage, jamais une branche `if dry_run` dans
@@ -72,13 +91,36 @@ pub fn build_container(dry_run: bool) -> AppContainer {
     }
 }
 
+/// Répertoire de plugins WASM utilisateur (docs/adr/0009) — même convention que `user_rules_dir`.
+fn plugins_dir() -> PathBuf {
+    directories::ProjectDirs::from("dev", "workspace-guardian", "workspace-guardian")
+        .map(|dirs| dirs.config_dir().join("plugins"))
+        .unwrap_or_else(|| PathBuf::from("workspace-guardian-plugins"))
+}
+
 /// Répertoire de règles utilisateur (docs/05-moteur-regles.md §6) : `~/.config/workspace-guardian/rules/`
 /// sur Linux, `%APPDATA%/workspace-guardian/rules/` sur Windows, `~/Library/Application Support/...` sur
 /// macOS. `None` si le répertoire de configuration ne peut pas être résolu — `YamlRulesRepository` retombe
-/// alors silencieusement sur les règles bundled uniquement.
-fn user_rules_dir() -> Option<PathBuf> {
+/// alors silencieusement sur les règles bundled uniquement. `pub(crate)` : réutilisé par
+/// `commands::profile` (Phase 13) pour construire son propre `YamlRulesRepository`, sans passer par
+/// `build_container` qui construirait aussi le reste (plugins, `RealFileSystem`, historique...), inutile
+/// pour un simple export/import de profil.
+pub(crate) fn user_rules_dir() -> Option<PathBuf> {
     directories::ProjectDirs::from("dev", "workspace-guardian", "workspace-guardian")
         .map(|dirs| dirs.config_dir().join("rules"))
+}
+
+/// Composition légère dédiée à l'export/import de profil (docs/09-roadmap-v2.md Phase 13) : seul
+/// `ConfigRepositoryPort` est construit ici, jamais tout `AppContainer` (chargement de plugins WASM,
+/// `RealFileSystem`, historique, checkpoints) — inutile et risqué pour les 3 commandes existantes de le
+/// coupler à cette nouvelle capacité.
+pub fn build_profile_sync(
+    rules_repository: Arc<dyn RulesRepositoryPort>,
+) -> Arc<SyncProfileUseCase> {
+    let config_path = JsonConfigRepository::default_config_path()
+        .unwrap_or_else(|| PathBuf::from("workspace-guardian-config.json"));
+    let config: Arc<dyn ConfigRepositoryPort> = Arc::new(JsonConfigRepository::new(config_path));
+    Arc::new(SyncProfileUseCase::new(config, rules_repository))
 }
 
 /// Fichier JSONL d'historique (docs/06-roadmap.md Phase 4/6) : `~/.local/share/workspace-guardian/`

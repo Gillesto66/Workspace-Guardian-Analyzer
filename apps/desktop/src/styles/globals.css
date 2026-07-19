@@ -111,6 +111,40 @@
     --surface-variant: #26364a;
 }
 
+/*
+ * Couleurs d'accent personnalisables (docs/09-roadmap-v2.md Phase 10, docs/app/accentColors.ts) : ne
+ * remplacent que `--primary`/`--on-primary` (bouton d'action principal, focus, navigation active) — le
+ * reste de la hiérarchie de surfaces reste inchangé. `blue` (défaut v1) n'a pas besoin de surcouche : ces
+ * blocs ne s'appliquent que si `data-accent` vaut explicitement `green`/`purple`/`rose`. Valeurs mesurées
+ * dans `accentColors.ts`/`accentColors.test.ts` (ratio WCAG AA >= 4.5:1 dans les deux modes).
+ */
+[data-accent="green"] {
+    --primary: #00693c;
+    --on-primary: #ffffff;
+}
+.dark[data-accent="green"] {
+    --primary: #8fdbaa;
+    --on-primary: #00391c;
+}
+
+[data-accent="purple"] {
+    --primary: #54408e;
+    --on-primary: #ffffff;
+}
+.dark[data-accent="purple"] {
+    --primary: #cdbdff;
+    --on-primary: #2a1163;
+}
+
+[data-accent="rose"] {
+    --primary: #b3264d;
+    --on-primary: #ffffff;
+}
+.dark[data-accent="rose"] {
+    --primary: #ffb1c1;
+    --on-primary: #5e1130;
+}
+
 @theme inline {
     --color-surface: var(--surface);
     --color-surface-dim: var(--surface-dim);

@@ -5,6 +5,7 @@ use askama::Template;
 
 use wg_domain::entities::{CleanupCandidate, ScanSession};
 use wg_domain::errors::DomainError;
+use wg_domain::ports::ReportBranding;
 use wg_domain::value_objects::FileSize;
 
 use crate::labels::{category_label, kind_label, origin_label, risk_label};
@@ -28,9 +29,13 @@ use crate::labels::{category_label, kind_label, origin_label, risk_label};
   .risk-manual { color: #cf222e; font-weight: 600; }
   .summary { display: flex; gap: 2rem; margin: 1rem 0; }
   .summary div { background: #f6f8fa; padding: 0.6rem 1rem; border-radius: 6px; }
+  .custom-header, .custom-footer { margin-bottom: 1rem; }
 </style>
 </head>
 <body>
+{%- if let Some(header) = custom_header %}
+<div class="custom-header">{{ header|safe }}</div>
+{%- endif %}
 <h1>Rapport de scan — session {{ session_id }}</h1>
 <p>Racines : {{ roots }}</p>
 <div class="summary">
@@ -57,6 +62,9 @@ use crate::labels::{category_label, kind_label, origin_label, risk_label};
 {% endfor %}
 </tbody>
 </table>
+{%- if let Some(footer) = custom_footer %}
+<div class="custom-footer">{{ footer|safe }}</div>
+{%- endif %}
 </body>
 </html>"#
 )]
@@ -68,6 +76,8 @@ struct ReportTemplate {
     candidates_found: u64,
     reclaimable_human: String,
     rows: Vec<CandidateRow>,
+    custom_header: Option<String>,
+    custom_footer: Option<String>,
 }
 
 struct CandidateRow {
@@ -83,6 +93,17 @@ struct CandidateRow {
 pub fn generate(
     session: &ScanSession,
     candidates: &[CleanupCandidate],
+) -> Result<String, DomainError> {
+    generate_with_branding(session, candidates, &ReportBranding::default())
+}
+
+/// Additif (Phase 10, docs/09-roadmap-v2.md) : mêmes garanties que [`generate`], avec un en-tête/pied de
+/// page HTML injecté tel quel — contenu de confiance (l'utilisateur génère et ouvre son propre rapport
+/// localement), jamais assaini côté moteur : `|safe` désactive l'échappement HTML par défaut d'askama.
+pub fn generate_with_branding(
+    session: &ScanSession,
+    candidates: &[CleanupCandidate],
+    branding: &ReportBranding,
 ) -> Result<String, DomainError> {
     let rows = candidates
         .iter()
@@ -110,6 +131,8 @@ pub fn generate(
         candidates_found: session.stats.candidates_found,
         reclaimable_human: FileSize::bytes(session.stats.reclaimable_bytes).human_readable(),
         rows,
+        custom_header: branding.header_html.clone(),
+        custom_footer: branding.footer_html.clone(),
     };
 
     template

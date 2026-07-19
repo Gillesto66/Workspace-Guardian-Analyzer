@@ -10,6 +10,7 @@ description = "Adaptateur de test InMemoryFileSystem + générateurs de fixtures
 [dependencies]
 wg-domain = { workspace = true }
 async-trait = { workspace = true }
+blake3 = { workspace = true }
 chrono = { workspace = true }
 fastrand = { workspace = true }
 serde = { workspace = true }

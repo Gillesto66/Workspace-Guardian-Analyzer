@@ -19,13 +19,23 @@ export type CleanupCategory =
     | "sql-dump"
     | "iso-image"
     | "large-binary"
+    | "duplicate-file"
     | "other";
 
 export type CandidateOrigin =
     | { EcosystemRule: { ecosystem_id: string; trigger_file: string; rule_target_id: string } }
     | { Heuristic: { detector_id: string; matched_signal: string } }
     | { OrphanHeuristic: { expected_ecosystem_id: string } }
-    | "RawSizeAggregate";
+    | "RawSizeAggregate"
+    | {
+          PluginRule: {
+              plugin_id: string;
+              ecosystem_id: string;
+              trigger_file: string;
+              rule_target_id: string;
+          };
+      }
+    | { DuplicateContent: { content_hash: string; duplicate_of: string } };
 
 export interface SystemTimeDto {
     secs_since_epoch: number;
@@ -138,7 +148,49 @@ export interface CleanupHistoryEntry {
     disk_usage_after: number | null;
 }
 
+export interface PluginDescriptor {
+    id: string;
+    name: string;
+    version: string;
+    verified: boolean;
+}
+
+export interface ScanProfile {
+    name: string;
+    roots: string[];
+    options: ScanOptions;
+}
+
+export interface ReportBranding {
+    header_html: string | null;
+    footer_html: string | null;
+}
+
 export interface AppConfig {
     default_scan_options: ScanOptions;
     favorites: string[];
+    enabled_plugins: string[];
+    scan_profiles: ScanProfile[];
+    report_branding: ReportBranding | null;
+}
+
+/** Résultat de "Localiser dans la corbeille" (docs/09-roadmap-v2.md Phase 14, docs/adr/0012). */
+export type LocateInTrashResult =
+    | { kind: "located" }
+    | { kind: "trash_root_only" }
+    | { kind: "not_found" };
+
+/** Tableau de bord multi-workspace (docs/09-roadmap-v2.md Phase 15, docs/adr/0013). */
+export interface TrendPoint {
+    at: string;
+    detected_bytes: number;
+    reclaimed_bytes: number;
+}
+
+export interface WorkspaceSummary {
+    root: string;
+    last_activity_at: string | null;
+    detected_bytes: number;
+    reclaimed_bytes: number;
+    trend: TrendPoint[];
 }

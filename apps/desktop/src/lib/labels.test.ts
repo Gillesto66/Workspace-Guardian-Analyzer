@@ -6,6 +6,7 @@ describe("categoryLabel", () => {
     it("renders a human label for every category", () => {
         expect(categoryLabel("build-cache")).toBe("Build Cache");
         expect(categoryLabel("iso-image")).toBe("ISO Image");
+        expect(categoryLabel("duplicate-file")).toBe("Duplicate File");
     });
 });
 
@@ -34,9 +35,33 @@ describe("originLabel", () => {
         ).toBe("Heuristic · archive");
     });
 
+    it("renders a duplicate content origin with the kept copy's path", () => {
+        expect(
+            originLabel({
+                DuplicateContent: {
+                    content_hash: "abc123",
+                    duplicate_of: "/workspace/report_final.csv",
+                },
+            }),
+        ).toBe("Duplicate of /workspace/report_final.csv");
+    });
+
     it("renders an orphan heuristic origin", () => {
         expect(originLabel({ OrphanHeuristic: { expected_ecosystem_id: "python" } })).toBe(
             "Orphan · python",
         );
+    });
+
+    it("renders a plugin rule origin with its plugin, ecosystem and target", () => {
+        expect(
+            originLabel({
+                PluginRule: {
+                    plugin_id: "monorepo-lockfile-demo",
+                    ecosystem_id: "monorepo",
+                    trigger_file: "/workspace/lockfile.json",
+                    rule_target_id: "stale_cache",
+                },
+            }),
+        ).toBe("Plugin monorepo-lockfile-demo · monorepo · stale_cache");
     });
 });

@@ -205,6 +205,12 @@ struct WalkAccumulator {
     known_directory_buckets: HashSet<PathBuf>,
     resolved_targets: HashMap<PathBuf, ResolvedTarget>,
     bucket_sizes: HashMap<PathBuf, u64>,
+    /// Groupé par hash de contenu (Phase 11, docs/adr/0010) : un groupe de longueur 1 n'est pas un
+    /// doublon, résolu seulement une fois le parcours terminé — le bucket est capturé au moment du hash
+    /// (via le paramètre `top_level_bucket` déjà porté par la récursion), contrairement à
+    /// `RealFileSystem` qui le recalcule en fin de parcours via une fonction pure (`nearest_bucket`) sans
+    /// équivalent direct ici.
+    content_hashes: HashMap<String, Vec<(PathBuf, u64, SystemTime, PathBuf)>>,
 }
 
 #[async_trait]
@@ -231,6 +237,7 @@ impl FileSystemPort for InMemoryFileSystem {
             known_directory_buckets: HashSet::new(),
             resolved_targets: HashMap::new(),
             bucket_sizes: HashMap::new(),
+            content_hashes: HashMap::new(),
         };
         let mut cancelled = false;
         let registry = heuristic_detectors::default_registry();
@@ -330,6 +337,45 @@ impl FileSystemPort for InMemoryFileSystem {
                 })
                 .await?;
             return Ok(());
+        }
+
+        // Résolution des doublons (Phase 11, docs/adr/0010) — miroir de `RealFileSystem::scan` : la copie
+        // conservée (chemin trié en premier, choix déterministe) rejoint `bucket_sizes` comme un fichier
+        // ordinaire ; seules les copies redondantes deviennent des candidates, toujours risque `Manual`.
+        for (content_hash, mut entries) in accumulator.content_hashes.drain() {
+            entries.sort_by(|(path_a, ..), (path_b, ..)| path_a.cmp(path_b));
+            let mut entries = entries.into_iter();
+            let Some((original_path, original_size, _, original_bucket)) = entries.next() else {
+                continue;
+            };
+
+            *accumulator.bucket_sizes.entry(original_bucket).or_insert(0) += original_size;
+
+            for (duplicate_path, duplicate_size, duplicate_modified, _bucket) in entries {
+                accumulator.stats.candidates_found += 1;
+                accumulator.stats.reclaimable_bytes += duplicate_size;
+                let candidate = CleanupCandidate {
+                    id: CandidateId::new(),
+                    path: duplicate_path,
+                    kind: CandidateKind::File,
+                    size: FileSize::bytes(duplicate_size),
+                    origin: CandidateOrigin::DuplicateContent {
+                        content_hash: content_hash.clone(),
+                        duplicate_of: original_path.clone(),
+                    },
+                    risk: RiskLevel::Manual,
+                    confidence: Confidence::new(1.0),
+                    category: CleanupCategory::DuplicateFile,
+                    last_modified: duplicate_modified,
+                    description: format!(
+                        "Doublon de contenu identique à {}",
+                        original_path.display()
+                    ),
+                    is_excluded_permanently: false,
+                    is_favorite: false,
+                };
+                events.send(ScanEvent::CandidateFound(candidate)).await?;
+            }
         }
 
         for (path, size_bytes) in &accumulator.bucket_sizes {
@@ -612,7 +658,29 @@ impl InMemoryFileSystem {
                             let bucket =
                                 nearest_resolved_ancestor(path, &accumulator.resolved_targets)
                                     .unwrap_or_else(|| top_level_bucket.to_path_buf());
-                            *accumulator.bucket_sizes.entry(bucket).or_insert(0) += size;
+
+                            let content_hash = if pruned {
+                                None
+                            } else {
+                                self.duplicate_detection_hash(
+                                    path,
+                                    size,
+                                    &rule_set.heuristics.duplicate_detection,
+                                )
+                            };
+
+                            match content_hash {
+                                Some(content_hash) => {
+                                    accumulator
+                                        .content_hashes
+                                        .entry(content_hash)
+                                        .or_default()
+                                        .push((path.to_path_buf(), size, modified, bucket));
+                                }
+                                None => {
+                                    *accumulator.bucket_sizes.entry(bucket).or_insert(0) += size;
+                                }
+                            }
                         }
                     }
                 }
@@ -723,6 +791,38 @@ impl InMemoryFileSystem {
         };
 
         heuristic_detectors::detect_first_match(registry, &entry, sample.as_deref(), thresholds)
+    }
+
+    /// Miroir en mémoire de `wg-infra-fs::walk_parallel_fs::duplicate_detection_hash` (Phase 11,
+    /// docs/adr/0010) — aucune I/O réelle, le contenu explicite du nœud est hashé tel quel. Un nœud sans
+    /// contenu explicite (la grande majorité des fixtures synthétiques, `xtask bench-scan` compris)
+    /// simule un tampon de zéros de la taille du fichier (comme `read_sample`) — mais SANS jamais
+    /// matérialiser ce tampon : `xtask bench-scan --preset medium --dedup-min-size-mb 1` a mesuré un
+    /// premier essai à 425 s (contre ~5.6 s sans déduplication) en allouant réellement `vec![0u8; size]`
+    /// par fichier éligible avant de le hasher (perf/README.md). Deux fichiers implicitement-zéro de même
+    /// taille sont bien byte-identiques (un vrai doublon), donc une clé dérivée de la seule taille
+    /// (`format!("implicit-zero-content:{size}")`) est un remplacement correct et immédiat du hash réel
+    /// pour ce cas précis, sans jamais payer le coût d'allocation/hachage d'un tampon qui n'a par
+    /// construction aucun contenu réel à protéger.
+    fn duplicate_detection_hash(
+        &self,
+        path: &Path,
+        size: u64,
+        config: &wg_domain::rules::DuplicateDetectionConfig,
+    ) -> Option<String> {
+        if !config.enabled || size < config.min_size_bytes.0 {
+            return None;
+        }
+
+        let state = self.state.lock().expect("in-memory fs mutex poisoned");
+        match state.nodes.get(path) {
+            Some(Node::File {
+                content: Some(content),
+                ..
+            }) => Some(blake3::hash(content).to_hex().to_string()),
+            Some(Node::File { .. }) => Some(format!("implicit-zero-content:{size}")),
+            _ => None,
+        }
     }
 }
 
@@ -1101,6 +1201,109 @@ mod tests {
         assert_eq!(
             heuristic_candidates, 0,
             "files under a pruned ecosystem target must not be heuristically scanned"
+        );
+    }
+
+    /// Seuil bas volontaire : les fichiers de test sont minuscules, un seuil réaliste (50 Mio par défaut)
+    /// ne les rendrait jamais éligibles (docs/adr/0010, jalon Phase 11).
+    fn duplicate_detection_rule_set() -> RuleSet {
+        RuleSet {
+            heuristics: HeuristicThresholds {
+                duplicate_detection: wg_domain::rules::DuplicateDetectionConfig {
+                    enabled: true,
+                    min_size_bytes: FileSize::bytes(1),
+                },
+                ..HeuristicThresholds::default()
+            },
+            ..Default::default()
+        }
+    }
+
+    #[tokio::test]
+    async fn identical_content_under_different_names_is_flagged_as_a_manual_duplicate() {
+        let fs = InMemoryFileSystem::new();
+        let content = b"identical payload, different file names".to_vec();
+        fs.insert_file_with_content("root/report_final.csv", content.clone());
+        fs.insert_file_with_content("root/report_final_copy.csv", content);
+        fs.insert_file_with_content("root/unrelated.csv", b"different content entirely".to_vec());
+
+        let sink = Arc::new(CountingSink(AtomicUsize::new(0), Mutex::new(Vec::new())));
+        fs.scan(
+            &[PathBuf::from("root")],
+            &duplicate_detection_rule_set(),
+            &ScanOptions::default(),
+            CancellationToken::new(),
+            sink.clone(),
+        )
+        .await
+        .unwrap();
+
+        let events = sink.1.lock().unwrap();
+        let duplicate_candidates: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e {
+                ScanEvent::CandidateFound(candidate)
+                    if matches!(candidate.origin, CandidateOrigin::DuplicateContent { .. }) =>
+                {
+                    Some(candidate.clone())
+                }
+                _ => None,
+            })
+            .collect();
+
+        assert_eq!(
+            duplicate_candidates.len(),
+            1,
+            "exactly one of the two identical files must be flagged, never both, never zero"
+        );
+        let duplicate = &duplicate_candidates[0];
+        assert_eq!(
+            duplicate.risk,
+            RiskLevel::Manual,
+            "never Safe (docs/adr/0010)"
+        );
+        assert_eq!(duplicate.category, CleanupCategory::DuplicateFile);
+        assert_eq!(
+            duplicate.path,
+            PathBuf::from("root/report_final_copy.csv"),
+            "the alphabetically later path is the one flagged, the earlier one is kept"
+        );
+        assert!(matches!(
+            &duplicate.origin,
+            CandidateOrigin::DuplicateContent { duplicate_of, .. }
+                if duplicate_of == Path::new("root/report_final.csv")
+        ));
+    }
+
+    #[tokio::test]
+    async fn duplicate_detection_is_inert_when_disabled() {
+        let fs = InMemoryFileSystem::new();
+        let content = b"identical payload".to_vec();
+        fs.insert_file_with_content("root/a.bin", content.clone());
+        fs.insert_file_with_content("root/b.bin", content);
+
+        let sink = Arc::new(CountingSink(AtomicUsize::new(0), Mutex::new(Vec::new())));
+        fs.scan(
+            &[PathBuf::from("root")],
+            &RuleSet::default(),
+            &ScanOptions::default(),
+            CancellationToken::new(),
+            sink.clone(),
+        )
+        .await
+        .unwrap();
+
+        let events = sink.1.lock().unwrap();
+        let any_duplicate = events.iter().any(|e| {
+            matches!(
+                e,
+                ScanEvent::CandidateFound(candidate)
+                    if matches!(candidate.origin, CandidateOrigin::DuplicateContent { .. })
+            )
+        });
+        assert!(
+            !any_duplicate,
+            "disabled by default: identical files must not be flagged without opt-in"
         );
     }
 }

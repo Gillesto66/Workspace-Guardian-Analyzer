@@ -11,11 +11,12 @@ use tokio::sync::Mutex;
 
 use wg_application::use_cases::{
     ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase, ManageExclusionsUseCase,
-    ManageFavoritesUseCase, ResumeScanUseCase, ScanWorkspaceUseCase,
+    ManageFavoritesUseCase, ManagePluginsUseCase, ManageReportBrandingUseCase,
+    ManageScanProfilesUseCase, ResumeScanUseCase, ScanWorkspaceUseCase, WorkspaceDashboardUseCase,
 };
 use wg_domain::ports::{
-    FileSystemPort, HistoryRepositoryPort, ReportGeneratorPort, RulesRepositoryPort,
-    ScanCheckpointRepositoryPort, TrashPort,
+    ConfigRepositoryPort, FileSystemPort, HistoryRepositoryPort, PluginDetectorPort,
+    ReportGeneratorPort, RulesRepositoryPort, ScanCheckpointRepositoryPort, TrashPort,
 };
 use wg_infra_checkpoint::JsonCheckpointRepository;
 use wg_infra_fs::{DryRunFileSystemDecorator, RealFileSystem};
@@ -23,11 +24,27 @@ use wg_infra_history::JsonlHistoryRepository;
 use wg_infra_report::ReportGenerator;
 use wg_infra_rules::YamlRulesRepository;
 use wg_infra_trash::SystemTrash;
+use wg_plugin_wasm::{NullPluginDetector, WasmPluginDetector};
 
 use crate::state::AppState;
 
 pub fn build_state() -> AppState {
-    let real_file_system: Arc<dyn FileSystemPort> = Arc::new(RealFileSystem::new());
+    let config_dir = wg_infra_config::JsonConfigRepository::default_config_path()
+        .unwrap_or_else(|| PathBuf::from("workspace-guardian-config.json"));
+    let config: Arc<dyn ConfigRepositoryPort> =
+        Arc::new(wg_infra_config::JsonConfigRepository::new(config_dir));
+
+    // Tier 2 (docs/adr/0009) : chargé une fois au démarrage, à partir de l'ensemble de plugins activés
+    // persisté. Une bascule ultérieure depuis les Réglages (`ManagePluginsUseCase`) met à jour ce même
+    // détecteur partagé en mémoire (`set_enabled`), sans jamais reconstruire `RealFileSystem`.
+    let enabled_plugins = config
+        .load()
+        .map(|app_config| app_config.enabled_plugins)
+        .unwrap_or_default();
+    let plugin_detector: Arc<dyn PluginDetectorPort> = build_plugin_detector(enabled_plugins);
+
+    let real_file_system: Arc<dyn FileSystemPort> =
+        Arc::new(RealFileSystem::new().with_plugin_detector(plugin_detector.clone()));
     let dry_run_decorator = Arc::new(DryRunFileSystemDecorator::new(real_file_system.clone()));
     let dry_run_file_system: Arc<dyn FileSystemPort> = dry_run_decorator.clone();
     let dry_run_trash: Arc<dyn TrashPort> = dry_run_decorator;
@@ -40,11 +57,6 @@ pub fn build_state() -> AppState {
 
     let history: Arc<dyn HistoryRepositoryPort> =
         Arc::new(JsonlHistoryRepository::new(history_file_path()));
-
-    let config_dir = wg_infra_config::JsonConfigRepository::default_config_path()
-        .unwrap_or_else(|| PathBuf::from("workspace-guardian-config.json"));
-    let config: Arc<dyn wg_domain::ports::ConfigRepositoryPort> =
-        Arc::new(wg_infra_config::JsonConfigRepository::new(config_dir));
 
     // Partagé entre les deux variantes réelle/dry-run à dessein : le dry-run ne simule que les écritures
     // (`TrashPort`), jamais les lectures (`DryRunFileSystemDecorator` délègue intégralement le scan à
@@ -69,7 +81,7 @@ pub fn build_state() -> AppState {
         scan_workspace_dry_run,
         execute_cleanup: Arc::new(ExecuteCleanupUseCase::new(
             real_file_system,
-            real_trash,
+            real_trash.clone(),
             history.clone(),
             false,
         )),
@@ -81,10 +93,36 @@ pub fn build_state() -> AppState {
         )),
         generate_report: Arc::new(GenerateReportUseCase::new(report_generator)),
         manage_exclusions: Arc::new(ManageExclusionsUseCase::new(config.clone())),
-        manage_favorites: Arc::new(ManageFavoritesUseCase::new(config)),
+        manage_favorites: Arc::new(ManageFavoritesUseCase::new(config.clone())),
+        manage_plugins: Arc::new(ManagePluginsUseCase::new(config.clone(), plugin_detector)),
+        manage_scan_profiles: Arc::new(ManageScanProfilesUseCase::new(config.clone())),
+        manage_report_branding: Arc::new(ManageReportBrandingUseCase::new(config.clone())),
+        workspace_dashboard: Arc::new(WorkspaceDashboardUseCase::new(config, history.clone())),
         load_history: Arc::new(LoadHistoryUseCase::new(history)),
+        trash: real_trash,
         active_scans: Mutex::new(HashMap::new()),
     }
+}
+
+/// Charge les plugins WASM Tier 2 depuis le répertoire utilisateur (docs/adr/0009). Une erreur de
+/// chargement (répertoire illisible, moteur wasmtime indisponible) ne doit jamais empêcher le démarrage de
+/// l'application : dégradation vers `NullPluginDetector` (aucun plugin), journalisée, exactement comme un
+/// fichier de règles ou de configuration absent/invalide ailleurs dans cette composition root.
+fn build_plugin_detector(enabled_plugins: Vec<String>) -> Arc<dyn PluginDetectorPort> {
+    match WasmPluginDetector::load_from_dir(&plugins_dir(), enabled_plugins) {
+        Ok(detector) => Arc::new(detector),
+        Err(error) => {
+            tracing::warn!(%error, "chargement des plugins WASM échoué, Tier 2 désactivé pour cette session");
+            Arc::new(NullPluginDetector)
+        }
+    }
+}
+
+/// Répertoire de plugins WASM utilisateur (docs/adr/0009) — même convention que `user_rules_dir`.
+fn plugins_dir() -> PathBuf {
+    directories::ProjectDirs::from("dev", "workspace-guardian", "workspace-guardian")
+        .map(|dirs| dirs.config_dir().join("plugins"))
+        .unwrap_or_else(|| PathBuf::from("workspace-guardian-plugins"))
 }
 
 /// Répertoire de règles utilisateur (docs/05-moteur-regles.md §6) — voir `wg-cli/src/composition.rs`.

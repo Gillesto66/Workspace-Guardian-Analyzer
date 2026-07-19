@@ -1,0 +1,25 @@
+[package]
+name = "wg-plugin-demo-monorepo"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Plugin WASM de démonstration (docs/adr/0009, docs/guides/authoring-wasm-plugins.md) : détecte un monorepo Node+Rust (deux triggers simultanés), un cas que le Tier 1 (règles YAML indépendantes par écosystème) ne peut pas exprimer."
+
+# Racine de workspace indépendante à dessein : ce crate cible `wasm32-unknown-unknown`, un tiers
+# authoring un plugin n'a et ne doit avoir aucune dépendance sur le workspace Cargo principal
+# (docs/guides/authoring-wasm-plugins.md) — voir aussi le commentaire `[lib]` ci-dessous.
+[workspace]
+
+[lib]
+# `cdylib` : requis pour que les fonctions `#[no_mangle] extern "C"` soient exportées dans le binaire
+# `.wasm` final (docs/guides/authoring-wasm-plugins.md §5).
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+# Un plugin de démonstration n'a aucun besoin de débogage embarqué ; taille minimale par cohérence avec
+# l'esprit "sandbox légère" du Tier 2.
+opt-level = "s"

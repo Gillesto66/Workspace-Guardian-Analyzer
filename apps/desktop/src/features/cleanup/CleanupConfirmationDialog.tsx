@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useKeyboardShortcut } from "@/app/useKeyboardShortcut";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -31,6 +32,8 @@ export function CleanupConfirmationDialog({ candidates, onClose }: CleanupConfir
 
     const totalSize = candidates.reduce((sum, c) => sum + c.size, 0);
     const allReviewed = needsReview.every((c) => reviewedIds.has(c.id));
+
+    useKeyboardShortcut("confirmCleanup", () => void handleConfirm(), phase === "confirm");
 
     async function handleConfirm() {
         if (!sessionId) return;

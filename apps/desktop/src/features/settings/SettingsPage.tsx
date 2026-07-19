@@ -1,8 +1,14 @@
 import { useTranslation } from "react-i18next";
 
+import { AccentColorSection } from "@/features/settings/components/AccentColorSection";
 import { ExclusionsList } from "@/features/settings/components/ExclusionsList";
 import { FavoritesList } from "@/features/settings/components/FavoritesList";
 import { LocaleSection } from "@/features/settings/components/LocaleSection";
+import { NotificationsSection } from "@/features/settings/components/NotificationsSection";
+import { PluginsSection } from "@/features/settings/components/PluginsSection";
+import { ReportTemplateSection } from "@/features/settings/components/ReportTemplateSection";
+import { ScanProfilesSection } from "@/features/settings/components/ScanProfilesSection";
+import { ShortcutsSection } from "@/features/settings/components/ShortcutsSection";
 import { ThemeSection } from "@/features/settings/components/ThemeSection";
 
 export function SettingsPage() {
@@ -19,9 +25,15 @@ export function SettingsPage() {
                 </p>
             </div>
             <ThemeSection />
+            <AccentColorSection />
             <LocaleSection />
             <ExclusionsList />
             <FavoritesList />
+            <ScanProfilesSection />
+            <ShortcutsSection />
+            <ReportTemplateSection />
+            <NotificationsSection />
+            <PluginsSection />
         </div>
     );
 }

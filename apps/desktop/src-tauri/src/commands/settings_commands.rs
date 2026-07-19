@@ -7,6 +7,8 @@
 use std::path::PathBuf;
 
 use tauri::State;
+use wg_domain::entities::ScanProfile;
+use wg_domain::ports::PluginDescriptor;
 
 use crate::state::AppState;
 
@@ -83,5 +85,75 @@ pub async fn remove_exclusion(
         .await
         .map_err(|error| error.to_string())?
         .map(paths_to_strings)
+        .map_err(|error| error.to_string())
+}
+
+/// Plugins WASM Tier 2 découverts (docs/adr/0009), activés ou non — l'écran Réglages affiche un bandeau
+/// "non vérifié" pour chacun avant toute activation.
+#[tauri::command]
+pub async fn list_available_plugins(
+    state: State<'_, AppState>,
+) -> Result<Vec<PluginDescriptor>, String> {
+    let use_case = state.manage_plugins.clone();
+    tokio::task::spawn_blocking(move || use_case.list_available())
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn list_enabled_plugins(state: State<'_, AppState>) -> Result<Vec<String>, String> {
+    let use_case = state.manage_plugins.clone();
+    tokio::task::spawn_blocking(move || use_case.list_enabled())
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())
+}
+
+/// Remplace l'ensemble des plugins activés (effet immédiat, docs/adr/0009) — jamais un plugin actif sans
+/// action explicite de l'utilisateur sur cet écran.
+#[tauri::command]
+pub async fn set_enabled_plugins(
+    state: State<'_, AppState>,
+    ids: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let use_case = state.manage_plugins.clone();
+    tokio::task::spawn_blocking(move || use_case.set_enabled(ids))
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())
+}
+
+/// Profils de scan nommés et réutilisables (docs/09-roadmap-v2.md Phase 10).
+#[tauri::command]
+pub async fn list_scan_profiles(state: State<'_, AppState>) -> Result<Vec<ScanProfile>, String> {
+    let use_case = state.manage_scan_profiles.clone();
+    tokio::task::spawn_blocking(move || use_case.list())
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn save_scan_profile(
+    state: State<'_, AppState>,
+    profile: ScanProfile,
+) -> Result<Vec<ScanProfile>, String> {
+    let use_case = state.manage_scan_profiles.clone();
+    tokio::task::spawn_blocking(move || use_case.save(profile))
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn delete_scan_profile(
+    state: State<'_, AppState>,
+    name: String,
+) -> Result<Vec<ScanProfile>, String> {
+    let use_case = state.manage_scan_profiles.clone();
+    tokio::task::spawn_blocking(move || use_case.delete(&name))
+        .await
+        .map_err(|error| error.to_string())?
         .map_err(|error| error.to_string())
 }

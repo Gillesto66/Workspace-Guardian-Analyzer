@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { notifyScanCompleted } from "@/app/notifications";
 import {
     cancelScan,
     onScanError,
@@ -7,6 +8,7 @@ import {
     onScanResult,
     startScan,
 } from "@/lib/tauriClient";
+import { formatBytes } from "@/lib/formatters";
 import { useScanStore } from "@/stores/scanStore";
 
 export interface StartScanOptions {
@@ -34,7 +36,13 @@ export function useScanProgress() {
         useScanStore.getState().setScanHandle(scanHandle);
 
         await onScanProgress(scanHandle, (events) => useScanStore.getState().appendEvents(events));
-        await onScanResult(scanHandle, (outcome) => useScanStore.getState().setOutcome(outcome));
+        await onScanResult(scanHandle, (outcome) => {
+            useScanStore.getState().setOutcome(outcome);
+            void notifyScanCompleted(
+                "Workspace Guardian",
+                `Scan complete — ${formatBytes(outcome.session.stats.reclaimable_bytes)} reclaimable`,
+            );
+        });
         await onScanError(scanHandle, (message) => useScanStore.getState().setError(message));
     }, []);
 

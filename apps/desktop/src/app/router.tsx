@@ -17,6 +17,9 @@ const ReportsPage = lazy(() =>
 const SettingsPage = lazy(() =>
     import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })),
 );
+const WorkspacesPage = lazy(() =>
+    import("@/features/workspaces/WorkspacesPage").then((m) => ({ default: m.WorkspacesPage })),
+);
 
 function withShell(page: ReactNode) {
     return (
@@ -36,5 +39,6 @@ export const router = createHashRouter([
     { path: "/results", element: withShell(<ResultsPage />) },
     { path: "/history", element: withShell(<HistoryPage />) },
     { path: "/reports", element: withShell(<ReportsPage />) },
+    { path: "/workspaces", element: withShell(<WorkspacesPage />) },
     { path: "/settings", element: withShell(<SettingsPage />) },
 ]);

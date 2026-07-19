@@ -24,6 +24,23 @@ pub enum CandidateOrigin {
     /// Agrégat de taille brut (Phase 1) : sous-répertoire de premier niveau signalé par le pipeline de
     /// scan MVP, avant l'arrivée du moteur de règles contextuelles (Phase 2).
     RawSizeAggregate,
+    /// Détecté par un plugin WASM Tier 2 (docs/adr/0009), jamais par le Tier 1 déclaratif — distingué de
+    /// `EcosystemRule` pour que l'historique et l'UI puissent toujours indiquer qu'une exécution de code
+    /// tiers (sandboxée) est à l'origine du candidat, pas une simple règle de données.
+    PluginRule {
+        plugin_id: String,
+        ecosystem_id: String,
+        trigger_file: PathBuf,
+        rule_target_id: String,
+    },
+    /// Doublon de contenu détecté par hash (Phase 11, docs/adr/0010) : `duplicate_of` pointe vers la
+    /// copie conservée (jamais candidate elle-même, voir la même ADR sur le choix "conserver la
+    /// première par ordre de chemin") — jamais émis pour cette copie conservée, seulement pour les
+    /// copies redondantes.
+    DuplicateContent {
+        content_hash: String,
+        duplicate_of: PathBuf,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -46,6 +63,7 @@ pub enum CleanupCategory {
     SqlDump,
     IsoImage,
     LargeBinary,
+    DuplicateFile,
     Other,
 }
 

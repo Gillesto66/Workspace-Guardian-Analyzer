@@ -12,6 +12,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .manage(composition::build_state())
         .invoke_handler(tauri::generate_handler![
             commands::scan_commands::start_scan,
@@ -23,9 +24,19 @@ pub fn run() {
             commands::settings_commands::list_exclusions,
             commands::settings_commands::add_exclusion,
             commands::settings_commands::remove_exclusion,
+            commands::settings_commands::list_available_plugins,
+            commands::settings_commands::list_enabled_plugins,
+            commands::settings_commands::set_enabled_plugins,
+            commands::settings_commands::list_scan_profiles,
+            commands::settings_commands::save_scan_profile,
+            commands::settings_commands::delete_scan_profile,
             commands::history_commands::list_history,
+            commands::history_commands::locate_in_trash,
+            commands::dashboard_commands::get_workspace_dashboard,
             commands::report_commands::generate_report,
             commands::report_commands::write_text_file,
+            commands::report_commands::get_report_branding,
+            commands::report_commands::set_report_branding,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

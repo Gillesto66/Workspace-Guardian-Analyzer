@@ -10,8 +10,10 @@ use tokio::sync::Mutex;
 
 use wg_application::use_cases::{
     ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase, ManageExclusionsUseCase,
-    ManageFavoritesUseCase, ResumeScanUseCase, ScanWorkspaceUseCase,
+    ManageFavoritesUseCase, ManagePluginsUseCase, ManageReportBrandingUseCase,
+    ManageScanProfilesUseCase, ResumeScanUseCase, ScanWorkspaceUseCase, WorkspaceDashboardUseCase,
 };
+use wg_domain::ports::TrashPort;
 use wg_domain::CancellationToken;
 
 /// Deux variantes de chaque Use Case sensible à l'écriture disque (réelle / dry-run), câblées une fois au
@@ -27,6 +29,14 @@ pub struct AppState {
     pub generate_report: Arc<GenerateReportUseCase>,
     pub manage_exclusions: Arc<ManageExclusionsUseCase>,
     pub manage_favorites: Arc<ManageFavoritesUseCase>,
+    pub manage_plugins: Arc<ManagePluginsUseCase>,
+    pub manage_scan_profiles: Arc<ManageScanProfilesUseCase>,
+    pub manage_report_branding: Arc<ManageReportBrandingUseCase>,
     pub load_history: Arc<LoadHistoryUseCase>,
+    /// Corbeille réelle uniquement (Phase 14, docs/adr/0012) : localiser un élément n'a de sens que pour
+    /// une suppression qui a réellement eu lieu — jamais la variante dry-run, qui ne déplace rien pour de
+    /// vrai.
+    pub trash: Arc<dyn TrashPort>,
+    pub workspace_dashboard: Arc<WorkspaceDashboardUseCase>,
     pub active_scans: Mutex<HashMap<String, CancellationToken>>,
 }

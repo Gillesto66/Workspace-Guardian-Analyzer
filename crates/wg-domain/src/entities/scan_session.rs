@@ -38,7 +38,7 @@ pub struct ScanCheckpoint {
     pub saved_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ScanOptions {
     pub follow_symlinks: bool,

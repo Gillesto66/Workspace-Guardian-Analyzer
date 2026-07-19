@@ -32,8 +32,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          # Le plugin de démonstration (examples/wg-plugin-demo-monorepo) est une racine de workspace
+          # indépendante (docs/adr/0009) : son propre répertoire target/ doit aussi être mis en cache.
+          workspaces: |
+            .
+            examples/wg-plugin-demo-monorepo
 
       - name: cargo fmt --check
         run: cargo fmt --all -- --check

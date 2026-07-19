@@ -19,7 +19,7 @@ use wg_domain::entities::{
     EntryMetadata, ScanCheckpoint, ScanOptions, ScanStats,
 };
 use wg_domain::events::{ScanEvent, ScanWarning};
-use wg_domain::ports::{FileSystemPort, ScanEventSink};
+use wg_domain::ports::{FileSystemPort, PluginDetectorPort, ScanEventSink};
 use wg_domain::rules::{CleanupTarget, RuleSet};
 use wg_domain::services::heuristic_detectors::{self, HeuristicDetector, HeuristicMatch};
 use wg_domain::services::rules_engine;
@@ -37,17 +37,25 @@ const PROGRESS_BATCH: u64 = 4096;
 /// (docs/01-risques-cas-limites.md §3/§6).
 const REDUCED_PARALLELISM: usize = 2;
 
-pub struct RealFileSystem;
-
-impl Default for RealFileSystem {
-    fn default() -> Self {
-        Self::new()
-    }
+#[derive(Default)]
+pub struct RealFileSystem {
+    /// Tier 2 du moteur de règles (docs/adr/0009) : collaborateur optionnel, absent par défaut. Ajouté
+    /// via une méthode additive (`with_plugin_detector`) plutôt qu'un paramètre de `new()` — même pattern
+    /// que `ScanWorkspaceUseCase::with_checkpoint_repository` (docs/adr/0008) : les sites d'appel
+    /// existants de `RealFileSystem::new()` restent inchangés.
+    plugin_detector: Option<Arc<dyn PluginDetectorPort>>,
 }
 
 impl RealFileSystem {
     pub fn new() -> Self {
-        Self
+        Self::default()
+    }
+
+    /// Active le Tier 2 pour cette instance (docs/adr/0009). Sans cet appel, `plugin_detector` reste
+    /// `None` et le parcours n'exécute jamais aucun plugin — coût nul par défaut.
+    pub fn with_plugin_detector(mut self, detector: Arc<dyn PluginDetectorPort>) -> Self {
+        self.plugin_detector = Some(detector);
+        self
     }
 
     fn effective_parallelism(&self, roots: &[PathBuf], options: &ScanOptions) -> usize {
@@ -73,12 +81,32 @@ impl RealFileSystem {
 }
 
 /// Métadonnées d'une cible de règle résolue, suffisantes pour construire un `CleanupCandidate` classifié
-/// une fois sa taille agrégée connue.
+/// une fois sa taille agrégée connue. `plugin_id` distingue une cible résolue par le Tier 1 (`None`,
+/// `EcosystemRule`) d'une cible résolue par un plugin Tier 2 (`Some(id)`, `PluginRule` — docs/adr/0009).
 #[derive(Clone)]
 struct ResolvedTarget {
     ecosystem_id: String,
     trigger_file: PathBuf,
     target: CleanupTarget,
+    plugin_id: Option<String>,
+}
+
+impl ResolvedTarget {
+    fn origin(&self) -> CandidateOrigin {
+        match &self.plugin_id {
+            Some(plugin_id) => CandidateOrigin::PluginRule {
+                plugin_id: plugin_id.clone(),
+                ecosystem_id: self.ecosystem_id.clone(),
+                trigger_file: self.trigger_file.clone(),
+                rule_target_id: self.target.id.clone(),
+            },
+            None => CandidateOrigin::EcosystemRule {
+                ecosystem_id: self.ecosystem_id.clone(),
+                trigger_file: self.trigger_file.clone(),
+                rule_target_id: self.target.id.clone(),
+            },
+        }
+    }
 }
 
 enum InternalUpdate {
@@ -106,6 +134,16 @@ enum InternalUpdate {
         modified: SystemTime,
         detector_id: &'static str,
         matched: HeuristicMatch,
+    },
+    /// Fichier non pruné, non classifié par le Tier 1/2, mais éligible au hash de contenu (Phase 11,
+    /// docs/adr/0010) : contrairement à `HeuristicMatched`, on ne sait pas encore s'il s'agit d'un
+    /// doublon — seule la résolution de fin de scan (une fois tous les fichiers hashés) peut le dire, une
+    /// fois `content_hash` comparé à celui des autres fichiers du même groupe.
+    FileHashed {
+        path: PathBuf,
+        size: u64,
+        modified: SystemTime,
+        content_hash: String,
     },
     /// Un sous-arbre de premier niveau vient d'être intégralement traité (Phase 7, opt-in via
     /// `ScanOptions.enable_checkpointing`, docs/adr/0008) — n'est jamais émis par le parcours fusionné
@@ -151,6 +189,7 @@ impl FileSystemPort for RealFileSystem {
 
         let roots_for_walk = roots.to_vec();
         let rule_set_for_walk = Arc::new(rule_set.clone());
+        let plugin_detector_for_walk = self.plugin_detector.clone();
         let follow_symlinks = options.follow_symlinks;
         let respect_gitignore = options.respect_gitignore;
         let enable_checkpointing = options.enable_checkpointing;
@@ -161,6 +200,7 @@ impl FileSystemPort for RealFileSystem {
             run_parallel_walk(
                 &roots_for_walk,
                 &rule_set_for_walk,
+                &plugin_detector_for_walk,
                 follow_symlinks,
                 respect_gitignore,
                 parallelism,
@@ -174,6 +214,10 @@ impl FileSystemPort for RealFileSystem {
         let mut known_directory_buckets: HashSet<PathBuf> = HashSet::new();
         let mut resolved_targets: HashMap<PathBuf, ResolvedTarget> = HashMap::new();
         let mut bucket_sizes: HashMap<PathBuf, u64> = HashMap::new();
+        // Groupé par hash de contenu (Phase 11) : un groupe de longueur 1 n'est pas un doublon (résolu
+        // comme un fichier non classifié ordinaire), résolu seulement une fois le parcours terminé, tous
+        // les fichiers éligibles hashés (docs/adr/0010).
+        let mut content_hashes: HashMap<String, Vec<(PathBuf, u64, SystemTime)>> = HashMap::new();
         let mut cancelled = false;
 
         while let Some(update) = rx.recv().await {
@@ -270,6 +314,23 @@ impl FileSystemPort for RealFileSystem {
                     };
                     events.send(ScanEvent::CandidateFound(candidate)).await?;
                 }
+                InternalUpdate::FileHashed {
+                    path,
+                    size,
+                    modified,
+                    content_hash,
+                } => {
+                    stats.files_scanned += 1;
+                    stats.bytes_scanned += size;
+                    content_hashes
+                        .entry(content_hash)
+                        .or_default()
+                        .push((path, size, modified));
+
+                    if stats.files_scanned.is_multiple_of(PROGRESS_BATCH) {
+                        events.send(ScanEvent::Progress(stats.clone())).await?;
+                    }
+                }
             }
 
             if cancellation.is_cancelled() {
@@ -291,6 +352,52 @@ impl FileSystemPort for RealFileSystem {
             return Ok(());
         }
 
+        // Résolution des doublons (Phase 11, docs/adr/0010) : exécutée une fois tous les fichiers
+        // éligibles hashés (le parcours est terminé, `walk_handle` a rejoint ci-dessus) — un groupe ne
+        // peut être classé "doublon" qu'une fois tous ses membres potentiels connus. La copie conservée
+        // est celle dont le chemin trie en premier (choix déterministe, jamais basé sur `mtime` qui peut
+        // être manipulé ou peu fiable selon le filesystem) ; elle rejoint `bucket_sizes` exactement comme
+        // si elle n'avait jamais été hashée, jamais promue elle-même en candidate — seules les copies
+        // redondantes le sont, avec un risque toujours `Manual` (une des deux copies peut être
+        // intentionnelle, jamais un nettoyage `Safe`).
+        for (content_hash, mut entries) in content_hashes {
+            entries.sort_by(|(path_a, ..), (path_b, ..)| path_a.cmp(path_b));
+            let mut entries = entries.into_iter();
+            let Some((original_path, original_size, _)) = entries.next() else {
+                continue;
+            };
+
+            if let Some(bucket) = nearest_bucket(&original_path, &resolved_targets, roots) {
+                *bucket_sizes.entry(bucket).or_insert(0) += original_size;
+            }
+
+            for (duplicate_path, duplicate_size, duplicate_modified) in entries {
+                stats.candidates_found += 1;
+                stats.reclaimable_bytes += duplicate_size;
+                let candidate = CleanupCandidate {
+                    id: CandidateId::new(),
+                    path: duplicate_path,
+                    kind: CandidateKind::File,
+                    size: FileSize::bytes(duplicate_size),
+                    origin: CandidateOrigin::DuplicateContent {
+                        content_hash: content_hash.clone(),
+                        duplicate_of: original_path.clone(),
+                    },
+                    risk: RiskLevel::Manual,
+                    confidence: Confidence::new(1.0),
+                    category: CleanupCategory::DuplicateFile,
+                    last_modified: duplicate_modified,
+                    description: format!(
+                        "Doublon de contenu identique à {}",
+                        original_path.display()
+                    ),
+                    is_excluded_permanently: false,
+                    is_favorite: false,
+                };
+                events.send(ScanEvent::CandidateFound(candidate)).await?;
+            }
+        }
+
         for (path, size_bytes) in &bucket_sizes {
             let candidate = if let Some(resolved) = resolved_targets.get(path) {
                 CleanupCandidate {
@@ -298,11 +405,7 @@ impl FileSystemPort for RealFileSystem {
                     path: path.clone(),
                     kind: resolved.target.kind,
                     size: FileSize::bytes(*size_bytes),
-                    origin: CandidateOrigin::EcosystemRule {
-                        ecosystem_id: resolved.ecosystem_id.clone(),
-                        trigger_file: resolved.trigger_file.clone(),
-                        rule_target_id: resolved.target.id.clone(),
-                    },
+                    origin: resolved.origin(),
                     risk: resolved.target.risk,
                     confidence: Confidence::new(1.0),
                     category: resolved.target.category,
@@ -389,6 +492,7 @@ fn nearest_bucket(
 fn run_parallel_walk(
     roots: &[PathBuf],
     rule_set: &Arc<RuleSet>,
+    plugin_detector: &Option<Arc<dyn PluginDetectorPort>>,
     follow_symlinks: bool,
     respect_gitignore: bool,
     parallelism: usize,
@@ -401,6 +505,7 @@ fn run_parallel_walk(
         run_merged_walk(
             roots,
             rule_set,
+            plugin_detector,
             follow_symlinks,
             respect_gitignore,
             parallelism,
@@ -413,6 +518,7 @@ fn run_parallel_walk(
     run_checkpointed_walk(
         roots,
         rule_set,
+        plugin_detector,
         follow_symlinks,
         respect_gitignore,
         parallelism,
@@ -426,9 +532,11 @@ fn run_parallel_walk(
 /// au grain fichier sur l'ensemble de l'arbre. Chemin par défaut (`enable_checkpointing: false`, jamais
 /// modifié depuis la Phase 1) — aucune régression possible sur les baselines déjà mesurés
 /// (`perf/baselines/*.json`), puisque ce code n'est plus jamais atteint que par ce même chemin qu'avant.
+#[allow(clippy::too_many_arguments)]
 fn run_merged_walk(
     roots: &[PathBuf],
     rule_set: &Arc<RuleSet>,
+    plugin_detector: &Option<Arc<dyn PluginDetectorPort>>,
     follow_symlinks: bool,
     respect_gitignore: bool,
     parallelism: usize,
@@ -466,6 +574,7 @@ fn run_merged_walk(
         make_visitor(
             Arc::clone(&roots_owned),
             Arc::clone(rule_set),
+            plugin_detector.clone(),
             tx.clone(),
             cancellation.clone(),
             Arc::clone(&pruned_roots),
@@ -489,6 +598,7 @@ fn run_merged_walk(
 fn run_checkpointed_walk(
     roots: &[PathBuf],
     rule_set: &Arc<RuleSet>,
+    plugin_detector: &Option<Arc<dyn PluginDetectorPort>>,
     follow_symlinks: bool,
     respect_gitignore: bool,
     parallelism: usize,
@@ -576,6 +686,7 @@ fn run_checkpointed_walk(
                 make_visitor(
                     Arc::clone(&roots_owned),
                     Arc::clone(rule_set),
+                    plugin_detector.clone(),
                     tx.clone(),
                     cancellation.clone(),
                     Arc::clone(&pruned_roots),
@@ -599,6 +710,7 @@ fn run_checkpointed_walk(
 fn make_visitor(
     roots: Arc<Vec<PathBuf>>,
     rule_set: Arc<RuleSet>,
+    plugin_detector: Option<Arc<dyn PluginDetectorPort>>,
     tx: mpsc::Sender<InternalUpdate>,
     cancellation: CancellationToken,
     pruned_roots: Arc<Mutex<Vec<PathBuf>>>,
@@ -639,11 +751,19 @@ fn make_visitor(
                             top_level_bucket(&roots, path).filter(|bucket| bucket == path);
                         let _ = tx.blocking_send(InternalUpdate::Directory { top_level });
 
-                        // Court-circuit : un `RuleSet` vide (aucune règle chargée, ex. bench/outillage)
-                        // ne peut produire aucun match — inutile de payer un `readdir` supplémentaire
-                        // par dossier pour le vérifier.
-                        if !rule_set.ecosystems.is_empty() && !already_pruned {
-                            check_rules_for_directory(path, &rule_set, &tx, &pruned_roots);
+                        // Court-circuit : ni règle Tier 1 chargée (ex. bench/outillage) ni détecteur de
+                        // plugin Tier 2 configuré ne peut produire aucun match — inutile de payer un
+                        // `readdir` supplémentaire par dossier pour le vérifier.
+                        let tier1_active = !rule_set.ecosystems.is_empty();
+                        let tier2_active = plugin_detector.is_some();
+                        if !already_pruned && (tier1_active || tier2_active) {
+                            check_rules_for_directory(
+                                path,
+                                &rule_set,
+                                plugin_detector.as_deref(),
+                                &tx,
+                                &pruned_roots,
+                            );
                         }
                     }
                     Some(file_type) if file_type.is_symlink() => {
@@ -676,10 +796,30 @@ fn make_visitor(
                                 detector_id,
                                 matched,
                             },
-                            None => InternalUpdate::File {
-                                path: path.to_path_buf(),
-                                size,
-                            },
+                            None => {
+                                let content_hash = if already_pruned {
+                                    None
+                                } else {
+                                    duplicate_detection_hash(
+                                        path,
+                                        size,
+                                        &rule_set.heuristics.duplicate_detection,
+                                    )
+                                };
+
+                                match content_hash {
+                                    Some(content_hash) => InternalUpdate::FileHashed {
+                                        path: path.to_path_buf(),
+                                        size,
+                                        modified,
+                                        content_hash,
+                                    },
+                                    None => InternalUpdate::File {
+                                        path: path.to_path_buf(),
+                                        size,
+                                    },
+                                }
+                            }
                         };
                         let _ = tx.blocking_send(update);
                     }
@@ -697,9 +837,12 @@ fn make_visitor(
 
 /// Vérifie les triggers d'écosystème pour un dossier (une passe `readdir` dédiée, indépendante du
 /// walker principal) et enregistre toute cible résolue comme racine "prunée" pour le reste du parcours.
+/// Le Tier 2 (`plugin_detector`, docs/adr/0009), quand configuré, réutilise la même passe `entries` —
+/// aucune I/O supplémentaire pour lui donner ce qu'il lui faut.
 fn check_rules_for_directory(
     dir: &Path,
     rule_set: &RuleSet,
+    plugin_detector: Option<&dyn PluginDetectorPort>,
     tx: &mpsc::Sender<InternalUpdate>,
     pruned_roots: &Arc<Mutex<Vec<PathBuf>>>,
 ) {
@@ -729,26 +872,78 @@ fn check_rules_for_directory(
         });
 
         for target in &ecosystem_match.targets {
-            let target_path = dir.join(&target.pattern);
-            if !target_path.exists() {
-                continue;
-            }
-
-            {
-                let mut guard = pruned_roots.lock().expect("pruned_roots mutex poisoned");
-                guard.push(target_path.clone());
-            }
-
-            let _ = tx.blocking_send(InternalUpdate::RuleTargetMatched {
-                path: target_path,
-                resolved: ResolvedTarget {
+            emit_rule_target_matched(
+                dir,
+                target,
+                ResolvedTarget {
                     ecosystem_id: ecosystem_match.ecosystem_id.clone(),
                     trigger_file: ecosystem_match.trigger_file.clone(),
                     target: target.clone(),
+                    plugin_id: None,
                 },
-            });
+                tx,
+                pruned_roots,
+            );
         }
     }
+
+    let Some(plugin_detector) = plugin_detector else {
+        return;
+    };
+
+    // Une erreur de plugin (trap, sandbox refusée) est déjà journalisée par l'adaptateur lui-même
+    // (`wg-plugin-wasm`) — ici, elle ne fait que produire zéro correspondance pour ce dossier, jamais
+    // interrompre le reste du scan (docs/adr/0009, jalon mesurable Phase 9).
+    let plugin_matches = plugin_detector.detect(dir, &entries).unwrap_or_default();
+
+    for plugin_match in plugin_matches {
+        let _ = tx.blocking_send(InternalUpdate::EcosystemDetected {
+            root: plugin_match.root.clone(),
+            ecosystem_id: plugin_match.ecosystem_id.clone(),
+            trigger_file: plugin_match.trigger_file.clone(),
+        });
+
+        for target in &plugin_match.targets {
+            emit_rule_target_matched(
+                dir,
+                target,
+                ResolvedTarget {
+                    ecosystem_id: plugin_match.ecosystem_id.clone(),
+                    trigger_file: plugin_match.trigger_file.clone(),
+                    target: target.clone(),
+                    plugin_id: Some(plugin_match.plugin_id.clone()),
+                },
+                tx,
+                pruned_roots,
+            );
+        }
+    }
+}
+
+/// Résout une cible en chemin réel, l'enregistre comme prunée et notifie l'agrégateur — factorisé pour
+/// rester identique entre le Tier 1 (règles YAML) et le Tier 2 (plugins WASM, docs/adr/0009), qui ne
+/// diffèrent que par la provenance (`ResolvedTarget::plugin_id`), jamais par ce traitement.
+fn emit_rule_target_matched(
+    dir: &Path,
+    target: &CleanupTarget,
+    resolved: ResolvedTarget,
+    tx: &mpsc::Sender<InternalUpdate>,
+    pruned_roots: &Arc<Mutex<Vec<PathBuf>>>,
+) {
+    let target_path = dir.join(&target.pattern);
+    if !target_path.exists() {
+        return;
+    }
+
+    {
+        let mut guard = pruned_roots.lock().expect("pruned_roots mutex poisoned");
+        guard.push(target_path.clone());
+    }
+
+    let _ = tx.blocking_send(InternalUpdate::RuleTargetMatched {
+        path: target_path,
+        resolved,
+    });
 }
 
 /// Détection heuristique d'un fichier non pruné (docs/02-architecture.md §4.3) : calcule la taille
@@ -778,6 +973,35 @@ fn detect_heuristic_match(
     };
 
     heuristic_detectors::detect_first_match(registry, &entry, sample.as_deref(), thresholds)
+}
+
+/// Calcule le hash de contenu d'un fichier éligible à la détection de doublons (Phase 11, docs/adr/0010) —
+/// `None` si la détection est désactivée, si le fichier est sous le seuil de taille configuré, ou si la
+/// lecture échoue (fichier supprimé/verrouillé entre le `stat` et cette lecture, permissions insuffisantes
+/// : dégradation silencieuse vers "non hashé", jamais une erreur qui interromprait le reste du scan,
+/// cohérent avec le traitement des erreurs de sniffing heuristique ci-dessus).
+fn duplicate_detection_hash(
+    path: &Path,
+    size: u64,
+    config: &wg_domain::rules::DuplicateDetectionConfig,
+) -> Option<String> {
+    if !config.enabled || size < config.min_size_bytes.0 {
+        return None;
+    }
+    hash_file_streaming(path).ok()
+}
+
+/// Lit le fichier entier en flux (tampon fixe de 1 Mio, jamais le fichier entier en mémoire — seul
+/// détecteur du projet à devoir lire un fichier dans son intégralité, d'où ce soin particulier) et calcule
+/// son hash BLAKE3. Le parallélisme vient du parcours lui-même (`ignore::WalkParallel` répartit déjà
+/// chaque fichier sur son propre thread de travail Rayon) : pas de parallélisme supplémentaire à
+/// l'intérieur d'un seul hash, qui ajouterait de la complexité sans bénéfice mesuré à ce grain.
+fn hash_file_streaming(path: &Path) -> std::io::Result<String> {
+    let file = std::fs::File::open(path)?;
+    let mut reader = std::io::BufReader::with_capacity(1024 * 1024, file);
+    let mut hasher = blake3::Hasher::new();
+    hasher.update_reader(&mut reader)?;
+    Ok(hasher.finalize().to_hex().to_string())
 }
 
 /// Détermine à quel sous-dossier de premier niveau (sous l'une des racines de scan) appartient un
@@ -1154,6 +1378,113 @@ mod tests {
             .expect("archive must be classified");
         assert!(
             matches!(candidate.origin, CandidateOrigin::Heuristic { ref detector_id, .. } if detector_id == "archive")
+        );
+    }
+
+    /// Seuil bas volontaire : les fichiers de test sont minuscules, un seuil réaliste (50 Mio par défaut)
+    /// ne les rendrait jamais éligibles (docs/adr/0010, jalon Phase 11).
+    fn duplicate_detection_rule_set() -> RuleSet {
+        let mut rule_set = RuleSet::default();
+        rule_set.heuristics.duplicate_detection = wg_domain::rules::DuplicateDetectionConfig {
+            enabled: true,
+            min_size_bytes: FileSize::bytes(1),
+        };
+        rule_set
+    }
+
+    #[tokio::test]
+    async fn identical_content_under_different_names_is_flagged_as_a_manual_duplicate() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let content = b"identical payload, different file names".to_vec();
+        std::fs::write(temp.path().join("report_final.csv"), &content).unwrap();
+        std::fs::write(temp.path().join("report_final_copy.csv"), &content).unwrap();
+        std::fs::write(
+            temp.path().join("unrelated.csv"),
+            b"different content entirely",
+        )
+        .unwrap();
+
+        let fs = RealFileSystem::new();
+        let sink = Arc::new(CollectingSink(Mutex::new(Vec::new())));
+
+        fs.scan(
+            &[temp.path().to_path_buf()],
+            &duplicate_detection_rule_set(),
+            &ScanOptions::default(),
+            CancellationToken::new(),
+            sink.clone(),
+        )
+        .await
+        .unwrap();
+
+        let events = sink.0.lock().unwrap();
+        let duplicate_candidates: Vec<_> = events
+            .iter()
+            .filter_map(|event| match event {
+                ScanEvent::CandidateFound(candidate)
+                    if matches!(candidate.origin, CandidateOrigin::DuplicateContent { .. }) =>
+                {
+                    Some(candidate.clone())
+                }
+                _ => None,
+            })
+            .collect();
+
+        assert_eq!(
+            duplicate_candidates.len(),
+            1,
+            "exactly one of the two identical files must be flagged, never both, never zero"
+        );
+        let duplicate = &duplicate_candidates[0];
+        assert_eq!(
+            duplicate.risk,
+            RiskLevel::Manual,
+            "never Safe (docs/adr/0010)"
+        );
+        assert_eq!(duplicate.category, CleanupCategory::DuplicateFile);
+        assert_eq!(
+            duplicate.path,
+            temp.path().join("report_final_copy.csv"),
+            "the alphabetically later path is the one flagged, the earlier one is kept"
+        );
+        assert!(matches!(
+            &duplicate.origin,
+            CandidateOrigin::DuplicateContent { duplicate_of, .. }
+                if *duplicate_of == temp.path().join("report_final.csv")
+        ));
+    }
+
+    #[tokio::test]
+    async fn duplicate_detection_is_inert_when_disabled() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let content = b"identical payload".to_vec();
+        std::fs::write(temp.path().join("a.bin"), &content).unwrap();
+        std::fs::write(temp.path().join("b.bin"), &content).unwrap();
+
+        let fs = RealFileSystem::new();
+        let sink = Arc::new(CollectingSink(Mutex::new(Vec::new())));
+
+        fs.scan(
+            &[temp.path().to_path_buf()],
+            &RuleSet::default(),
+            &ScanOptions::default(),
+            CancellationToken::new(),
+            sink.clone(),
+        )
+        .await
+        .unwrap();
+
+        let events = sink.0.lock().unwrap();
+        let any_duplicate = events.iter().any(|event| {
+            matches!(
+                event,
+                ScanEvent::CandidateFound(candidate)
+                    if matches!(candidate.origin, CandidateOrigin::DuplicateContent { .. })
+            )
+        });
+        assert!(
+            !any_duplicate,
+            "disabled by default: identical files must not be flagged without opt-in"
         );
     }
 }

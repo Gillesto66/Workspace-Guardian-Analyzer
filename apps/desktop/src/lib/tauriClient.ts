@@ -14,9 +14,14 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
     CleanupCandidate,
     CleanupHistoryEntry,
+    LocateInTrashResult,
+    PluginDescriptor,
+    ReportBranding,
     ScanEvent,
     ScanOutcome,
+    ScanProfile,
     ScanSession,
+    WorkspaceSummary,
 } from "@/lib/types";
 
 export interface E2eMocks {
@@ -114,6 +119,32 @@ export async function removeExclusion(path: string): Promise<string[]> {
     return callCommand<string[]>("remove_exclusion", { path });
 }
 
+/** Plugins WASM Tier 2 découverts (docs/adr/0009), activés ou non. */
+export async function listAvailablePlugins(): Promise<PluginDescriptor[]> {
+    return callCommand<PluginDescriptor[]>("list_available_plugins");
+}
+
+export async function listEnabledPlugins(): Promise<string[]> {
+    return callCommand<string[]>("list_enabled_plugins");
+}
+
+export async function setEnabledPlugins(ids: string[]): Promise<string[]> {
+    return callCommand<string[]>("set_enabled_plugins", { ids });
+}
+
+/** Profils de scan nommés et réutilisables (docs/09-roadmap-v2.md Phase 10). */
+export async function listScanProfiles(): Promise<ScanProfile[]> {
+    return callCommand<ScanProfile[]>("list_scan_profiles");
+}
+
+export async function saveScanProfile(profile: ScanProfile): Promise<ScanProfile[]> {
+    return callCommand<ScanProfile[]>("save_scan_profile", { profile });
+}
+
+export async function deleteScanProfile(name: string): Promise<ScanProfile[]> {
+    return callCommand<ScanProfile[]>("delete_scan_profile", { name });
+}
+
 export interface ExecuteCleanupRequest {
     sessionId: string;
     items: CleanupCandidate[];
@@ -131,6 +162,13 @@ export async function listHistory(sessionId?: string): Promise<CleanupHistoryEnt
     });
 }
 
+/** Localise un élément d'historique dans la corbeille système et ouvre l'explorateur de fichiers
+ * (docs/09-roadmap-v2.md Phase 14, docs/adr/0012) — `path` est le chemin d'origine (`CleanupHistoryItem.path`),
+ * jamais un chemin dans la corbeille elle-même (résolu côté backend). */
+export async function locateInTrash(path: string): Promise<LocateInTrashResult> {
+    return callCommand<LocateInTrashResult>("locate_in_trash", { path });
+}
+
 export type ReportFormat = "json" | "csv" | "html";
 
 export interface GenerateReportRequest {
@@ -145,4 +183,20 @@ export async function generateReport(request: GenerateReportRequest): Promise<st
 
 export async function writeTextFile(path: string, content: string): Promise<void> {
     await callCommand("write_text_file", { path, content });
+}
+
+/** Modèle de rapport personnalisé (docs/09-roadmap-v2.md Phase 10) — appliqué automatiquement par
+ * `generate_report` côté backend, jamais besoin de le repasser explicitement à chaque génération. */
+export async function getReportBranding(): Promise<ReportBranding> {
+    return callCommand<ReportBranding>("get_report_branding");
+}
+
+export async function setReportBranding(branding: ReportBranding): Promise<ReportBranding> {
+    return callCommand<ReportBranding>("set_report_branding", { branding });
+}
+
+/** Tableau de bord multi-workspace (docs/09-roadmap-v2.md Phase 15, docs/adr/0013) — construit uniquement
+ * depuis l'historique et les favoris déjà persistés, ne déclenche jamais de scan. */
+export async function getWorkspaceDashboard(): Promise<WorkspaceSummary[]> {
+    return callCommand<WorkspaceSummary[]>("get_workspace_dashboard");
 }

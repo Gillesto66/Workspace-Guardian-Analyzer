@@ -17,6 +17,7 @@ const CATEGORY_LABEL: Record<CleanupCategory, string> = {
     "sql-dump": "SQL Dump",
     "iso-image": "ISO Image",
     "large-binary": "Large Binary",
+    "duplicate-file": "Duplicate File",
     other: "Other",
 };
 
@@ -33,6 +34,12 @@ export function originLabel(origin: CandidateOrigin): string {
     }
     if ("Heuristic" in origin) {
         return `Heuristic · ${origin.Heuristic.detector_id}`;
+    }
+    if ("PluginRule" in origin) {
+        return `Plugin ${origin.PluginRule.plugin_id} · ${origin.PluginRule.ecosystem_id} · ${origin.PluginRule.rule_target_id}`;
+    }
+    if ("DuplicateContent" in origin) {
+        return `Duplicate of ${origin.DuplicateContent.duplicate_of}`;
     }
     return `Orphan · ${origin.OrphanHeuristic.expected_ecosystem_id}`;
 }

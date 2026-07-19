@@ -10,6 +10,7 @@ use clap::{Args, ValueEnum};
 
 use wg_application::use_cases::ReportFormat;
 use wg_domain::entities::ScanOptions;
+use wg_domain::ports::ReportBranding;
 use wg_domain::CancellationToken;
 
 use crate::composition::build_container;
@@ -52,10 +53,24 @@ pub struct ReportArgs {
     /// Suit les liens symboliques (défaut : non, docs/01-risques-cas-limites.md §1).
     #[arg(long, default_value_t = false)]
     pub follow_symlinks: bool,
+
+    /// Active un plugin WASM Tier 2 par son identifiant (répétable, docs/adr/0009) — voir `wg scan
+    /// --enable-plugin`.
+    #[arg(long = "enable-plugin")]
+    pub enable_plugin: Vec<String>,
+
+    /// Fichier HTML injecté en en-tête du rapport (format `html` uniquement, docs/09-roadmap-v2.md
+    /// Phase 10) — usage professionnel (rapport d'équipe/CI). Sans effet sur les formats json/csv.
+    #[arg(long = "report-header")]
+    pub report_header: Option<PathBuf>,
+
+    /// Fichier HTML injecté en pied de page du rapport — voir `--report-header`.
+    #[arg(long = "report-footer")]
+    pub report_footer: Option<PathBuf>,
 }
 
 pub async fn run(args: ReportArgs) -> Result<()> {
-    let container = build_container(args.dry_run);
+    let container = build_container(args.dry_run, args.enable_plugin.clone());
 
     let options = ScanOptions {
         follow_symlinks: args.follow_symlinks,
@@ -68,10 +83,16 @@ pub async fn run(args: ReportArgs) -> Result<()> {
         .execute(vec![args.path.clone()], options, CancellationToken::new())
         .await?;
 
-    let report = container.generate_report.execute(
+    let branding = ReportBranding {
+        header_html: read_optional_file(args.report_header.as_deref())?,
+        footer_html: read_optional_file(args.report_footer.as_deref())?,
+    };
+
+    let report = container.generate_report.execute_with_branding(
         args.format.into(),
         &outcome.session,
         &outcome.top_candidates,
+        &branding,
     )?;
 
     match args.output {
@@ -81,4 +102,15 @@ pub async fn run(args: ReportArgs) -> Result<()> {
     }
 
     Ok(())
+}
+
+fn read_optional_file(path: Option<&std::path::Path>) -> Result<Option<String>> {
+    match path {
+        Some(path) => {
+            let contents = std::fs::read_to_string(path)
+                .with_context(|| format!("lecture de {}", path.display()))?;
+            Ok(Some(contents))
+        }
+        None => Ok(None),
+    }
 }

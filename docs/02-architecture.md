@@ -24,7 +24,7 @@ flowchart TB
 
     subgraph Domain["Domain (Entities + Ports)"]
         Entities["Entités & Value Objects\nCleanupCandidate, ScanSession, RuleSet, RiskLevel..."]
-        Ports["Ports (traits)\nFileSystemPort, RulesRepositoryPort, TrashPort,\nHistoryRepositoryPort, ConfigRepositoryPort, ReportPort"]
+        Ports["Ports (traits)\nFileSystemPort, RulesRepositoryPort, TrashPort,\nHistoryRepositoryPort, ConfigRepositoryPort, ReportPort,\nPluginDetectorPort (docs/adr/0009)"]
     end
 
     subgraph Infra["Infrastructure (Adapters)"]
@@ -34,7 +34,7 @@ flowchart TB
         InfraConfig["wg-infra-config\n(serde + directories)"]
         InfraHistory["wg-infra-history\n(JSONL append-only)"]
         InfraReport["wg-infra-report\n(JSON/CSV/HTML renderers)"]
-        InfraWasm["wg-plugin-wasm (v2+)\n(wasmtime sandbox)"]
+        InfraWasm["wg-plugin-wasm\n(wasmtime sandbox, docs/adr/0009)"]
         InfraTestkit["wg-testkit\n(InMemoryFileSystem, fixtures synthétiques)"]
     end
 
@@ -324,7 +324,7 @@ flowchart TD
 | `wg-infra-config` | Adaptateur `ConfigRepositoryPort` (serde + directories) | `wg-domain` |
 | `wg-infra-history` | Adaptateur `HistoryRepositoryPort` (JSONL) | `wg-domain` |
 | `wg-infra-report` | Adaptateur `ReportGeneratorPort` (JSON/CSV/HTML) | `wg-domain` |
-| `wg-plugin-wasm` | (v2+) Runtime de plugins WASM pour détecteurs avancés | `wg-domain`, `wasmtime` |
+| `wg-plugin-wasm` | Adaptateur `PluginDetectorPort` : Tier 2 du moteur de règles, plugins WASM sandboxés (docs/adr/0009) | `wg-domain`, `wasmtime` |
 | `wg-cli` | Binaire headless, composition root alternative | `wg-application`, tous les `wg-infra-*` |
 | `apps/desktop/src-tauri` | Commandes Tauri, composition root desktop | `wg-application`, tous les `wg-infra-*` |
 | `apps/desktop` (frontend) | React/TS/Tailwind/shadcn UI | `@tauri-apps/api` |

@@ -13,7 +13,7 @@ use wg_domain::entities::{
     CandidateKind, CandidateOrigin, CleanupCandidate, CleanupCategory, ScanOptions, ScanSession,
     ScanStats, ScanStatus,
 };
-use wg_domain::ports::ReportGeneratorPort;
+use wg_domain::ports::{ReportBranding, ReportGeneratorPort};
 use wg_domain::value_objects::{CandidateId, Confidence, FileSize, RiskLevel, ScanSessionId};
 use wg_infra_report::ReportGenerator;
 
@@ -126,6 +126,61 @@ fn html_export_matches_golden_file() {
         html.replace("\r\n", "\n").trim(),
         golden.replace("\r\n", "\n").trim()
     );
+}
+
+#[test]
+fn html_export_with_branding_injects_header_and_footer_around_the_unchanged_report_body() {
+    let (session, candidates) = fixture_session_and_candidates();
+    let generator = ReportGenerator::new();
+    let branding = ReportBranding {
+        header_html: Some("<p>Rapport interne — Équipe Plateforme</p>".to_string()),
+        footer_html: Some("<p>Confidentiel — ne pas diffuser</p>".to_string()),
+    };
+
+    let html = generator
+        .generate_html_with_branding(&session, &candidates, &branding)
+        .expect("html generation with branding must succeed");
+
+    assert!(html.contains(
+        r#"<div class="custom-header"><p>Rapport interne — Équipe Plateforme</p></div>"#
+    ));
+    assert!(
+        html.contains(r#"<div class="custom-footer"><p>Confidentiel — ne pas diffuser</p></div>"#)
+    );
+
+    // Le reste du rapport (hors en-tête/pied de page) reste identique au cas par défaut : la
+    // personnalisation n'altère jamais le contenu des candidats eux-mêmes.
+    let default_html = generator
+        .generate_html(&session, &candidates)
+        .expect("default html generation must succeed");
+    let body_without_header_footer = html
+        .replace(
+            r#"<div class="custom-header"><p>Rapport interne — Équipe Plateforme</p></div>
+"#,
+            "",
+        )
+        .replace(
+            r#"<div class="custom-footer"><p>Confidentiel — ne pas diffuser</p></div>
+"#,
+            "",
+        );
+    assert_eq!(
+        body_without_header_footer.replace("\r\n", "\n").trim(),
+        default_html.replace("\r\n", "\n").trim()
+    );
+}
+
+#[test]
+fn html_export_without_branding_never_renders_custom_header_or_footer_markup() {
+    let (session, candidates) = fixture_session_and_candidates();
+    let generator = ReportGenerator::new();
+
+    let html = generator
+        .generate_html_with_branding(&session, &candidates, &ReportBranding::default())
+        .expect("html generation must succeed");
+
+    assert!(!html.contains("custom-header\">"));
+    assert!(!html.contains("custom-footer\">"));
 }
 
 #[test]
