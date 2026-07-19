@@ -144,11 +144,88 @@ de vrais retours d'usage avant d'être engagée.
 - Un fichier de profil corrompu ou d'une version future incompatible est rejeté avec un message clair,
   jamais silencieusement partiellement appliqué.
 
+## Phase 14 — Restauration guidée depuis l'historique
+
+**Contenu**
+- Nouvelle action "Localiser dans la corbeille" sur chaque `CleanupHistoryItem` dont `outcome ==
+  MovedToTrash` (docs/04 §8) : ouvre l'explorateur de fichiers du système à l'emplacement de l'élément dans
+  la corbeille — jamais une restauration programmatique déclenchée par l'application, qui ne réimplémente
+  pas la corbeille elle-même (ADR 0004, cohérent avec le principe déjà posé en v1).
+- Extension du port `TrashPort` (docs/04 §7, ADR 0004) avec une capacité de localisation d'un élément
+  précis à partir de son chemin d'origine. **À vérifier avant de démarrer l'implémentation** : la crate
+  `trash` (ADR 0004) expose-t-elle cette capacité de façon fiable sur les trois OS cibles ? Si non sur une
+  plateforme donnée, fallback explicite : ouvrir la corbeille système dans son ensemble plutôt qu'un chemin
+  précis, avec un message UI indiquant que la localisation exacte n'a pas pu être garantie — jamais un
+  échec silencieux. Cette vérification technique doit être tranchée et documentée (note technique ou ADR
+  complémentaire) avant le début du développement, conformément à la règle "si une ambiguïté existe" du
+  projet.
+- L'action n'est proposée que pour les entrées `MovedToTrash` — jamais pour `DeletedPermanently` (aucune
+  corbeille n'existe pour ces éléments) ni `Failed`/`SkippedStateChanged`. Ce filtrage reste un détail de
+  présentation, pas une règle de domaine.
+- Aucune restauration automatique de fichier : l'utilisateur reste seul décideur de restaurer depuis la
+  corbeille système, l'application se contente de l'y amener (cohérent avec "aucune suppression automatique"
+  élevé ici en "aucune opération de fichiers automatique").
+
+**Jalon mesurable**
+- Depuis l'écran d'historique, "Localiser dans la corbeille" sur une entrée `MovedToTrash` ouvre
+  l'explorateur système au bon emplacement, validé par la même procédure QA manuelle par OS déjà documentée
+  pour ADR 0004 (doc 06 Phase 6).
+- Pour une entrée `DeletedPermanently`, `Failed` ou `SkippedStateChanged`, l'action n'est jamais proposée
+  (test de rendu conditionnel du composant).
+- Si la localisation précise n'est pas garantie sur l'OS courant, l'utilisateur voit un message explicite au
+  lieu d'un échec silencieux ou d'un comportement incohérent.
+
+## Phase 15 — Tableau de bord multi-workspace
+
+**Contenu**
+- Nouvel écran "Tableau de bord" agrégeant, pour plusieurs racines suivies dans le temps, l'évolution de
+  l'espace récupérable — construit exclusivement à partir de `HistoryRepositoryPort::list` (docs/04 §7) et
+  des `ScanSession` déjà persistées (docs/04 §5), sans nouveau moteur de suivi ni service d'arrière-plan.
+- Une "racine suivie" réutilise la liste `favorites` déjà livrée en v1 (doc 06 Phase 6) plutôt que
+  d'introduire un nouveau concept de workspace à maintenir.
+- Vue par racine : date du dernier scan, espace récupérable détecté, espace effectivement réclamé
+  (`CleanupHistoryEntry.total_reclaimed`), tendance calculée sur les N derniers scans de cette racine.
+- Vue agrégée : tri des racines par espace récupérable, pour prioriser où lancer un scan complet.
+- Le tableau de bord n'effectue et ne déclenche jamais de scan lui-même : il affiche l'historique existant,
+  jamais une opération d'E/S disque en arrière-plan (cohérent avec l'UX "calme" déjà exigée en doc 00 et
+  "jamais de popup inutile").
+- Décomposition en composants réutilisables sous la limite de 300 lignes (CLAUDE.md) : carte de racine,
+  graphique de tendance, état vide dédié pour une racine favorite sans historique.
+
+**Jalon mesurable**
+- Avec au moins 3 racines favorites ayant chacune plusieurs sessions historisées, le tableau de bord affiche
+  une tendance par racine cohérente avec les données de `HistoryRepositoryPort::list`, vérifié par un test
+  d'intégration sur des fixtures d'historique.
+- Une racine favorite sans historique affiche un état vide explicite, jamais une erreur ni un `unwrap`.
+- Un test d'intégration confirme qu'afficher le tableau de bord ne déclenche aucun accès filesystem au-delà
+  de la lecture de l'historique et de la configuration (aucun scan implicite).
+
+## Phase 16 — Ajout de l'espagnol (es)
+
+**Contenu**
+- Nouveau dictionnaire `apps/desktop/src/app/locales/es.json`, calqué clé pour clé sur `en.json` (référence)
+  et `fr.json` — aucune clé manquante ni orpheline.
+- Extension de `SupportedLocale` (`apps/desktop/src/app/i18n.ts`) à `"en" | "fr" | "es"`, ajout à
+  `SUPPORTED_LOCALES`, et mise à jour de `storedLocale()` pour reconnaître `"es"` comme valeur stockée
+  valide (la logique actuelle ne distingue que `"fr"` d'un défaut `"en"`).
+- Import statique du dictionnaire, dans la continuité du choix déjà fait pour FR/EN : pas de chargement HTTP
+  ni de détection navigateur, une app desktop doit rester utilisable hors ligne (docs/08).
+- Mise à jour du sélecteur de langue des Réglages pour proposer l'espagnol, avec les composants du Design
+  System existants uniquement.
+- Vérification de non-régression de mise en page avec des chaînes plus longues qu'en anglais (risque déjà
+  rencontré avec le français, cf. le récent correctif de débordement de navigation FR).
+
+**Jalon mesurable**
+- Un test automatisé compare les clés de `es.json` à celles de `en.json` et échoue si une clé manque ou est
+  en trop — même garde-fou que celui qui protège déjà FR contre EN.
+- Changer la langue vers l'espagnol dans les Réglages met à jour l'intégralité de l'UI immédiatement, sans
+  rechargement, testé par un test de composant.
+- Revue visuelle sans texte espagnol tronqué ou débordant sur les écrans critiques (Scan, Résultats,
+  Réglages), en particulier ceux déjà identifiés sensibles au débordement de texte.
+
 ## Au-delà de la V2 (idées non engageantes)
 
-- Restauration guidée depuis l'application (ouvrir directement l'emplacement de la corbeille système
-  correspondant à une entrée d'historique, sans réimplémenter la corbeille elle-même).
-- Tableau de bord multi-workspace : vue agrégée de plusieurs racines suivies dans le temps, en s'appuyant
-  sur l'historique déjà persistant plutôt que sur un nouveau moteur de suivi.
-- Traductions FR/EN étendues à d'autres langues, contribuables par la communauté une fois le projet public
-  (structure `app/locales/*.json` déjà prête à accueillir un fichier supplémentaire par langue).
+Les trois idées précédemment listées ici (restauration guidée, tableau de bord multi-workspace, espagnol)
+ont été précisées et promues en Phases 14 à 16 ci-dessus, à la demande explicite du produit. Aucune autre
+idée non engageante n'est identifiée pour le moment ; cette section reste le point d'entrée pour toute
+proposition future qui ne justifie pas encore un jalon mesurable.
