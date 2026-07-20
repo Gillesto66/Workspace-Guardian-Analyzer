@@ -23,21 +23,23 @@ export function WorkspacesPage() {
             <div>
                 <h2 className="font-headline-lg text-headline-lg text-on-surface">Workspaces</h2>
                 <p className="font-body-md text-body-md mt-1 text-on-surface-variant">
-                    Recoverable space over time for your favorite roots, from cleanup history alone —
-                    never triggers a scan.
+                    Recoverable space over time for your favorite roots, from cleanup history alone
+                    — never triggers a scan.
                 </p>
             </div>
 
             {isLoading && (
-                <p className="font-body-md text-body-md text-on-surface-variant">Loading workspaces…</p>
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                    Loading workspaces…
+                </p>
             )}
             {error && <p className="text-error">{String(error)}</p>}
 
             {sorted && sorted.length === 0 && (
                 <div className="rounded-xl border border-dashed border-outline-variant p-16 text-center">
                     <p className="font-body-md text-body-md text-on-surface-variant">
-                        No favorite roots yet — mark a root as a favorite from the Results screen to track
-                        it here.
+                        No favorite roots yet — mark a root as a favorite from the Results screen to
+                        track it here.
                     </p>
                 </div>
             )}

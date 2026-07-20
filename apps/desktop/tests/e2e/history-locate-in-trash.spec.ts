@@ -13,7 +13,12 @@ const HISTORY_ENTRY = {
     executed_at: "2026-01-01T08:00:00Z",
     dry_run: false,
     items: [
-        { path: "/mock/workspace/moved.bin", size: 1024, origin: "RawSizeAggregate", outcome: "MovedToTrash" },
+        {
+            path: "/mock/workspace/moved.bin",
+            size: 1024,
+            origin: "RawSizeAggregate",
+            outcome: "MovedToTrash",
+        },
         {
             path: "/mock/workspace/deleted.bin",
             size: 2048,
@@ -74,7 +79,9 @@ test("Locate in trash is shown only for the item actually moved to trash", async
     await expect(movedRow.getByRole("button", { name: "Locate in trash" })).toBeVisible();
 });
 
-test("clicking Locate in trash calls the backend with the item's original path", async ({ page }) => {
+test("clicking Locate in trash calls the backend with the item's original path", async ({
+    page,
+}) => {
     await page.addInitScript((entry) => {
         window.__E2E_MOCKS__ = {
             invoke: async (command, args) => {

@@ -13,7 +13,10 @@ export function WorkspaceCard({ summary }: { summary: WorkspaceSummary }) {
         <div className="rounded-lg border border-outline-variant bg-surface-container-low p-6">
             <div className="mb-4 flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                    <h3 className="font-code-sm text-code-sm truncate text-on-surface" title={summary.root}>
+                    <h3
+                        className="font-code-sm text-code-sm truncate text-on-surface"
+                        title={summary.root}
+                    >
                         {summary.root}
                     </h3>
                     <p className="font-body-md text-body-md mt-1 text-on-surface-variant">

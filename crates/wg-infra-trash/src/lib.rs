@@ -89,10 +89,11 @@ fn locate_in_trash_sync(original_path: &Path) -> Result<TrashLocation, DomainErr
     let items = trash::os_limited::list()
         .map_err(|error| DomainError::Unexpected(format!("liste de la corbeille : {error}")))?;
 
-    let Some(item) = items
-        .iter()
-        .find(|item| item.original_path().as_path() == original_path)
-    else {
+    let normalized_query = normalize_for_lookup(original_path);
+    let Some(item) = items.iter().find(|item| {
+        let candidate = item.original_path();
+        candidate.as_path() == original_path || normalize_for_lookup(&candidate) == normalized_query
+    }) else {
         return Ok(TrashLocation::NotFound);
     };
 
@@ -102,6 +103,40 @@ fn locate_in_trash_sync(original_path: &Path) -> Result<TrashLocation, DomainErr
             None => TrashLocation::NotFound,
         },
     )
+}
+
+/// Comparaison stricte de secours : sur Windows, `%TEMP%` peut résoudre vers un nom court 8.3 (ex.
+/// `RUNNER~1` pour le compte `runneradmin` des runners GitHub Actions, dont le nom dépasse 8 caractères),
+/// alors que le Shell Windows enregistre le chemin d'origine de la corbeille sous sa forme longue —
+/// une comparaison stricte des deux échouerait pour le même fichier. Le dossier parent existe toujours
+/// (seul le fichier a été déplacé) : on le résout vers sa forme canonique avant de comparer, et on
+/// met les deux côtés en minuscules (NTFS est insensible à la casse). Sans effet sur `resolve_current_trash_path`,
+/// qui continue d'utiliser le chemin réel de la corbeille (`item.id`), jamais cette forme normalisée.
+#[cfg(windows)]
+fn normalize_for_lookup(path: &Path) -> PathBuf {
+    let resolved = match (path.parent(), path.file_name()) {
+        (Some(parent), Some(file_name)) => match std::fs::canonicalize(parent) {
+            Ok(canonical_parent) => strip_verbatim_prefix(canonical_parent).join(file_name),
+            Err(_) => path.to_path_buf(),
+        },
+        _ => path.to_path_buf(),
+    };
+    PathBuf::from(resolved.to_string_lossy().to_ascii_lowercase())
+}
+
+#[cfg(windows)]
+fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
+    match path.to_str() {
+        Some(text) => PathBuf::from(text.strip_prefix(r"\\?\").unwrap_or(text)),
+        None => path,
+    }
+}
+
+/// Linux/BSD : la spécification XDG Trash n'a pas d'équivalent au nommage court 8.3 de Windows — la
+/// comparaison stricte suffit déjà, cette fonction ne fait qu'harmoniser la forme de l'appel.
+#[cfg(all(unix, not(target_os = "macos")))]
+fn normalize_for_lookup(path: &Path) -> PathBuf {
+    path.to_path_buf()
 }
 
 /// Sur Windows, `TrashItem.id` est directement un chemin réel (`SIGDN_DESKTOPABSOLUTEPARSING`, ex.
@@ -253,6 +288,11 @@ mod tests {
         assert!(trash_port.is_available_for(Path::new("/any/path")));
     }
 
+    /// Windows/Linux uniquement (docs/adr/0012) : sur macOS, `locate_in_trash` ne peut par construction
+    /// jamais distinguer un chemin réellement passé par la corbeille d'un chemin qui n'y a jamais été —
+    /// il retombe toujours sur `TrashRootOnly`, contrat déjà couvert par
+    /// `locating_on_macos_always_falls_back_to_the_trash_root` ci-dessous.
+    #[cfg(any(windows, all(unix, not(target_os = "macos"))))]
     #[tokio::test]
     async fn locating_a_path_never_moved_to_trash_reports_not_found() {
         let trash_port = SystemTrash::new();

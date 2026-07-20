@@ -176,9 +176,7 @@ export interface AppConfig {
 
 /** Résultat de "Localiser dans la corbeille" (docs/09-roadmap-v2.md Phase 14, docs/adr/0012). */
 export type LocateInTrashResult =
-    | { kind: "located" }
-    | { kind: "trash_root_only" }
-    | { kind: "not_found" };
+    { kind: "located" } | { kind: "trash_root_only" } | { kind: "not_found" };
 
 /** Tableau de bord multi-workspace (docs/09-roadmap-v2.md Phase 15, docs/adr/0013). */
 export interface TrendPoint {

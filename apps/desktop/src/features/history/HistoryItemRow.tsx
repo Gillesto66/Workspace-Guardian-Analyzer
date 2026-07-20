@@ -61,7 +61,9 @@ export function HistoryItemRow({ item }: { item: CleanupHistoryItem }) {
                             disabled={busy}
                             onClick={() => void handleLocate()}
                         >
-                            <span className="material-symbols-outlined text-[16px]">folder_open</span>
+                            <span className="material-symbols-outlined text-[16px]">
+                                folder_open
+                            </span>
                             Locate in trash
                         </Button>
                     )}
