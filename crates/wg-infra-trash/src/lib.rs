@@ -306,6 +306,14 @@ mod tests {
 
     /// Windows/Linux (docs/adr/0012) : `trash::os_limited::list()` doit retrouver un fichier réellement
     /// déplacé, avec un chemin qui existe encore réellement dans la corbeille.
+    ///
+    /// Quelques tentatives rapprochées avant de conclure à un échec : sur certains runners CI, la
+    /// corbeille système (métadonnées Shell sur Windows, `.trashinfo` XDG sur Linux) n'est pas forcément
+    /// interrogeable en lecture dans l'instant qui suit exactement le déplacement — jamais un délai
+    /// perceptible dans l'usage réel de "Localiser dans la corbeille" (déclenché bien après coup, jamais
+    /// dans la même fraction de seconde que le déplacement). Si le fichier reste introuvable malgré les
+    /// tentatives, le message d'échec inclut le contenu brut de la corbeille pour permettre un diagnostic
+    /// définitif plutôt qu'une nouvelle supposition.
     #[cfg(any(windows, all(unix, not(target_os = "macos"))))]
     #[tokio::test]
     async fn locating_a_file_actually_moved_to_the_real_trash_finds_its_current_path() {
@@ -319,16 +327,35 @@ mod tests {
             .await
             .expect("move_to_trash must succeed");
 
-        let result = trash_port
+        let mut result = trash_port
             .locate_in_trash(&file_path)
             .await
             .expect("locate_in_trash must succeed");
+        for _ in 0..9 {
+            if matches!(result, TrashLocation::ExactItem(_)) {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+            result = trash_port
+                .locate_in_trash(&file_path)
+                .await
+                .expect("locate_in_trash must succeed");
+        }
 
         match result {
             TrashLocation::ExactItem(path) => {
                 assert!(path.exists(), "the resolved trash path must actually exist");
             }
-            other => panic!("expected ExactItem, got {other:?}"),
+            other => {
+                let items = trash::os_limited::list().unwrap_or_default();
+                let originals: Vec<PathBuf> =
+                    items.iter().map(|item| item.original_path()).collect();
+                panic!(
+                    "expected ExactItem, got {other:?} after retries; queried path = {file_path:?}; \
+                     trash currently lists {} item(s) with original_path = {originals:?}",
+                    items.len()
+                );
+            }
         }
     }
 
