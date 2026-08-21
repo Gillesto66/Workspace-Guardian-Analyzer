@@ -4,7 +4,15 @@
  * la forme JSON exacte (enums à tag externe par défaut, `SystemTime`/`Duration` en `{secs, nanos}`).
  */
 
-export type RiskLevel = "safe" | "caution" | "manual";
+/** 4 niveaux depuis la V3 (docs/adr/0014-risk-level-four-tiers.md) — anciennement "safe" | "caution" |
+ * "manual" en V1/V2. */
+export type RiskLevel = "safe" | "review-recommended" | "advanced" | "high-risk";
+
+/** Préférence globale de suppression (V3 Axe 4, `AppConfig.default_deletion_behavior`). */
+export type DeletionBehavior = "move-to-trash" | "ask-every-time" | "permanent-delete";
+
+/** Choix explicite Trash/Permanent pour un nettoyage donné (V3 Axe 4, `CleanupRequest.deletion_strategy`). */
+export type DeletionStrategy = "move-to-trash" | "permanent-delete";
 
 export type CandidateKind = "directory" | "file";
 
@@ -20,7 +28,11 @@ export type CleanupCategory =
     | "iso-image"
     | "large-binary"
     | "duplicate-file"
+    | "app-residue"
     | "other";
+
+/** V3 — dérivé de `CandidateOrigin`, jamais un champ séparé côté backend (voir `CandidateOrigin::mode`). */
+export type CleanupMode = "developer" | "system-plus" | "custom";
 
 export type CandidateOrigin =
     | { EcosystemRule: { ecosystem_id: string; trigger_file: string; rule_target_id: string } }
@@ -35,7 +47,9 @@ export type CandidateOrigin =
               rule_target_id: string;
           };
       }
-    | { DuplicateContent: { content_hash: string; duplicate_of: string } };
+    | { DuplicateContent: { content_hash: string; duplicate_of: string } }
+    | { SystemResidue: { associated_app_name: string | null; evidence: string } }
+    | { CustomRule: { rule_id: string; rule_name: string } };
 
 export interface SystemTimeDto {
     secs_since_epoch: number;
@@ -166,12 +180,24 @@ export interface ReportBranding {
     footer_html: string | null;
 }
 
+/** Règle Custom Cleanup définie par l'utilisateur (V3, docs/11-roadmap-v3.md Phase 7). */
+export interface CustomRule {
+    id: string;
+    name: string;
+    extensions: string[];
+    min_size_bytes: number | null;
+    min_age_days: number | null;
+    locations: string[];
+}
+
 export interface AppConfig {
     default_scan_options: ScanOptions;
     favorites: string[];
     enabled_plugins: string[];
     scan_profiles: ScanProfile[];
     report_branding: ReportBranding | null;
+    default_deletion_behavior: DeletionBehavior;
+    custom_rules: CustomRule[];
 }
 
 /** Résultat de "Localiser dans la corbeille" (docs/09-roadmap-v2.md Phase 14, docs/adr/0012). */

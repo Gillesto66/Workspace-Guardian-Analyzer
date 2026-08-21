@@ -1,5 +1,6 @@
 //! Jalon Phase 11 (docs/09-roadmap-v2.md, docs/adr/0010) : "Deux fichiers identiques par contenu mais de
-//! noms différents sont signalés comme doublons, avec le niveau de risque Manual." Contrairement aux tests
+//! noms différents sont signalés comme doublons, avec le niveau de risque HighRisk (anciennement Manual,
+//! voir docs/adr/0014-risk-level-four-tiers.md)." Contrairement aux tests
 //! unitaires de `wg-infra-fs`/`wg-testkit` (qui construisent un `RuleSet` directement en code), ce test
 //! passe par le chemin de configuration réel — un `heuristics.yaml` utilisateur, chargé par
 //! `YamlRulesRepository` — pour prouver que la détection est bien activable sans recompilation, comme pour
@@ -27,7 +28,7 @@ impl ScanEventSink for CollectingSink {
 }
 
 #[tokio::test]
-async fn duplicate_detection_enabled_via_user_config_flags_identical_files_as_manual() {
+async fn duplicate_detection_enabled_via_user_config_flags_identical_files_as_high_risk() {
     let workspace = tempfile::tempdir().expect("workspace tempdir");
     let content = vec![b'x'; 4096];
     std::fs::write(workspace.path().join("invoice_2026.pdf"), &content).unwrap();
@@ -109,7 +110,7 @@ async fn duplicate_detection_enabled_via_user_config_flags_identical_files_as_ma
     let duplicate = &duplicate_candidates[0];
     assert_eq!(
         duplicate.risk,
-        RiskLevel::Manual,
+        RiskLevel::HighRisk,
         "a content duplicate must never be Safe — one of the two copies may be intentional"
     );
     assert_eq!(duplicate.category, CleanupCategory::DuplicateFile);

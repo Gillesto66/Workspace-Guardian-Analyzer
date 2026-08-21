@@ -40,6 +40,6 @@ targets:
   - id: env
     pattern: env
     kind: directory
-    risk: caution
+    risk: review-recommended
     category: virtual-env
     description: "Nom générique 'env' — peut être un environnement virtuel ou un dossier de configuration ; vérifier avant suppression"

@@ -57,7 +57,7 @@ pub extern "C" fn alloc(len: i32) -> i32 {
 }
 
 /// Détecte la co-présence de `package.json` et `Cargo.toml` dans le même dossier (monorepo Node+Rust) et
-/// propose un cache combiné hypothétique (`.monorepo-cache`) comme cible `Manual` — jamais `Safe`, une
+/// propose un cache combiné hypothétique (`.monorepo-cache`) comme cible `Advanced` — jamais `Safe`, une
 /// détection Tier 2 reste moins éprouvée qu'une règle Tier 1 dédiée et validée (docs/adr/0009).
 #[no_mangle]
 pub extern "C" fn detect(ptr: i32, len: i32) -> i64 {
@@ -75,7 +75,7 @@ pub extern "C" fn detect(ptr: i32, len: i32) -> i64 {
                 id: "monorepo_combined_cache",
                 pattern: ".monorepo-cache",
                 kind: "directory",
-                risk: "manual",
+                risk: "advanced",
                 category: "other",
                 description: "Cache combiné Node+Rust détecté par un plugin Tier 2 : le Tier 1 ne peut pas exprimer une condition sur la co-présence de deux triggers indépendants.",
             }],

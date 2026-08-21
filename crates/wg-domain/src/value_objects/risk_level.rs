@@ -1,15 +1,24 @@
 use serde::{Deserialize, Serialize};
 
-/// Niveau de risque associé à un candidat de nettoyage (docs/04-modele-donnees.md §2).
+/// Niveau de risque associé à un candidat de nettoyage (docs/04-modele-donnees.md §2,
+/// docs/adr/0014-risk-level-four-tiers.md). Quatre niveaux, du moins au plus restrictif — l'ordre de
+/// déclaration porte l'ordre `Ord` dérivé, utilisé par [`RiskLevel::most_restrictive`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "kebab-case")]
 pub enum RiskLevel {
-    /// Régénérable de façon quasi certaine (ex. `node_modules`, `target`, `.venv`).
+    /// Régénérable de façon quasi certaine (ex. `node_modules`, `target`, `.venv`). Pré-sélectionné par
+    /// défaut, jamais de revue individuelle requise.
     Safe,
-    /// Généralement régénérable mais nécessite une vérification humaine (ex. `dist/`).
-    Caution,
-    /// Ne doit jamais être proposé en sélection groupée automatique.
-    Manual,
+    /// Généralement régénérable mais nécessite une vérification humaine (ex. `dist/`, une archive détectée
+    /// par extension). Jamais pré-sélectionné, revue individuelle obligatoire avant suppression.
+    ReviewRecommended,
+    /// Correspond à une règle personnalisée (Tier 2 WASM ou Custom Cleanup, docs/adr/0009) ou nécessite une
+    /// compréhension technique du candidat — jamais assigné par une règle d'écosystème Tier 1 bundlée.
+    /// Jamais pré-sélectionné, revue individuelle obligatoire.
+    Advanced,
+    /// Ne doit jamais être proposé en sélection groupée automatique. Jamais pré-sélectionné, revue
+    /// individuelle obligatoire.
+    HighRisk,
 }
 
 impl RiskLevel {
@@ -25,22 +34,38 @@ mod tests {
     use super::*;
 
     #[test]
-    fn manual_wins_over_caution_and_safe() {
+    fn high_risk_wins_over_every_other_level() {
         assert_eq!(
-            RiskLevel::Manual.most_restrictive(RiskLevel::Safe),
-            RiskLevel::Manual
+            RiskLevel::HighRisk.most_restrictive(RiskLevel::Safe),
+            RiskLevel::HighRisk
         );
         assert_eq!(
-            RiskLevel::Caution.most_restrictive(RiskLevel::Manual),
-            RiskLevel::Manual
+            RiskLevel::ReviewRecommended.most_restrictive(RiskLevel::HighRisk),
+            RiskLevel::HighRisk
+        );
+        assert_eq!(
+            RiskLevel::Advanced.most_restrictive(RiskLevel::HighRisk),
+            RiskLevel::HighRisk
         );
     }
 
     #[test]
-    fn caution_wins_over_safe() {
+    fn advanced_wins_over_review_recommended_and_safe() {
         assert_eq!(
-            RiskLevel::Safe.most_restrictive(RiskLevel::Caution),
-            RiskLevel::Caution
+            RiskLevel::ReviewRecommended.most_restrictive(RiskLevel::Advanced),
+            RiskLevel::Advanced
+        );
+        assert_eq!(
+            RiskLevel::Safe.most_restrictive(RiskLevel::Advanced),
+            RiskLevel::Advanced
+        );
+    }
+
+    #[test]
+    fn review_recommended_wins_over_safe() {
+        assert_eq!(
+            RiskLevel::Safe.most_restrictive(RiskLevel::ReviewRecommended),
+            RiskLevel::ReviewRecommended
         );
     }
 

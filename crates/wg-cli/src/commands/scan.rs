@@ -80,6 +80,14 @@ enum OriginJson {
         content_hash: String,
         duplicate_of: PathBuf,
     },
+    SystemResidue {
+        associated_app_name: Option<String>,
+        evidence: String,
+    },
+    CustomRule {
+        rule_id: String,
+        rule_name: String,
+    },
 }
 
 impl From<CandidateOrigin> for OriginJson {
@@ -123,6 +131,16 @@ impl From<CandidateOrigin> for OriginJson {
                 content_hash,
                 duplicate_of,
             },
+            CandidateOrigin::SystemResidue {
+                associated_app_name,
+                evidence,
+            } => OriginJson::SystemResidue {
+                associated_app_name,
+                evidence,
+            },
+            CandidateOrigin::CustomRule { rule_id, rule_name } => {
+                OriginJson::CustomRule { rule_id, rule_name }
+            }
         }
     }
 }

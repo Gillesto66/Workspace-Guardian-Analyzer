@@ -24,7 +24,7 @@ impl HeuristicDetector for LargeBinaryDetector {
         Some(HeuristicMatch {
             matched_signal: format!("size:{}", entry.size.human_readable()),
             category: CleanupCategory::LargeBinary,
-            risk: RiskLevel::Manual,
+            risk: RiskLevel::HighRisk,
             confidence: Confidence::new(0.5),
             description: "Fichier volumineux inhabituel, à vérifier manuellement".to_string(),
         })

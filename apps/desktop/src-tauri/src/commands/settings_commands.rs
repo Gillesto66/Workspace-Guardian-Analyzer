@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use tauri::State;
 use wg_domain::entities::ScanProfile;
 use wg_domain::ports::PluginDescriptor;
+use wg_domain::value_objects::DeletionBehavior;
 
 use crate::state::AppState;
 
@@ -153,6 +154,30 @@ pub async fn delete_scan_profile(
 ) -> Result<Vec<ScanProfile>, String> {
     let use_case = state.manage_scan_profiles.clone();
     tokio::task::spawn_blocking(move || use_case.delete(&name))
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())
+}
+
+/// Préférence globale de suppression (V3 Axe 4, docs/11-roadmap-v3.md Phase 5).
+#[tauri::command]
+pub async fn get_deletion_behavior(
+    state: State<'_, AppState>,
+) -> Result<DeletionBehavior, String> {
+    let use_case = state.manage_deletion_behavior.clone();
+    tokio::task::spawn_blocking(move || use_case.get())
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn set_deletion_behavior(
+    state: State<'_, AppState>,
+    behavior: DeletionBehavior,
+) -> Result<DeletionBehavior, String> {
+    let use_case = state.manage_deletion_behavior.clone();
+    tokio::task::spawn_blocking(move || use_case.set(behavior))
         .await
         .map_err(|error| error.to_string())?
         .map_err(|error| error.to_string())

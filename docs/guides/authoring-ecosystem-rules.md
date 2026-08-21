@@ -29,7 +29,7 @@ targets:
   - id: cache_build            # snake_case, ^[a-z][a-z0-9_]*$ — unique au sein de cette règle
     pattern: .mon-cache        # chemin relatif au dossier où le trigger a été trouvé
     kind: directory             # "directory" ou "file"
-    risk: safe                  # "safe" | "caution" | "manual" (docs/04 §2)
+    risk: safe                  # "safe" | "review-recommended" | "high-risk" (docs/04 §2) — "advanced" existe aussi mais n'est jamais assigné par une règle d'écosystème
     category: build-cache       # voir §3 pour la liste complète
     description: "Cache de build, régénérable via `mon-outil build`"
 ```
@@ -45,7 +45,7 @@ targets:
 | `targets[].id` | oui | `^[a-z][a-z0-9_]*$`, unique dans cette règle |
 | `targets[].pattern` | oui | chemin relatif au dossier du trigger (peut être imbriqué, ex. `vendor/bundle`) |
 | `targets[].kind` | oui | `directory` ou `file` — un target `compile_commands.json` (C/C++) est `file` |
-| `targets[].risk` | oui | `safe` (régénérable quasi certain), `caution` (à vérifier), `manual` (jamais en sélection groupée) |
+| `targets[].risk` | oui | `safe` (régénérable quasi certain), `review-recommended` (à vérifier), `high-risk` (jamais en sélection groupée) — `advanced` existe au niveau domaine mais est réservé aux plugins/Custom Cleanup, jamais à une règle d'écosystème |
 | `targets[].category` | oui | `dependencies`, `build-cache`, `virtual-env`, `logs`, `archive`, `video-media`, `database-file`, `sql-dump`, `iso-image`, `large-binary`, `other` |
 | `targets[].description` | oui | non vide, affichée à l'utilisateur |
 
@@ -103,8 +103,9 @@ cargo test -p wg-integration-tests --test ecosystem_fixtures_golden
 
 - **Oublier `kind: file` pour une cible qui n'est pas un dossier** (ex. un fichier de métadonnées généré) —
   le moteur ne fera pas d'erreur, mais l'UI (Phase 5) affichera la mauvaise icône/action.
-- **Cibler un nom trop générique** (ex. `env`, `build`) sans réfléchir au risque — préférez `caution` à
-  `safe` si le dossier peut légitimement contenir des artefacts commités intentionnellement
+- **Cibler un nom trop générique** (ex. `env`, `build`) sans réfléchir au risque — préférez
+  `review-recommended` à `safe` si le dossier peut légitimement contenir des artefacts commités
+  intentionnellement
   (docs/01-risques-cas-limites.md §5, cf. la règle `dist` de Node.js).
 - **Pattern imbriqué mal résolu** : `pattern` est toujours relatif au dossier où le *trigger* a été trouvé,
   jamais à un sous-dossier découvert entre-temps.

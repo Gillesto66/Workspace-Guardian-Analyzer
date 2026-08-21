@@ -25,8 +25,9 @@ use crate::labels::{category_label, kind_label, origin_label, risk_label};
   th, td { border: 1px solid #ddd; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
   th { background: #f2f2f2; }
   .risk-safe { color: #1a7f37; font-weight: 600; }
-  .risk-caution { color: #9a6700; font-weight: 600; }
-  .risk-manual { color: #cf222e; font-weight: 600; }
+  .risk-review-recommended { color: #9a6700; font-weight: 600; }
+  .risk-advanced { color: #005ac2; font-weight: 600; }
+  .risk-high-risk { color: #cf222e; font-weight: 600; }
   .summary { display: flex; gap: 2rem; margin: 1rem 0; }
   .summary div { background: #f6f8fa; padding: 0.6rem 1rem; border-radius: 6px; }
   .custom-header, .custom-footer { margin-bottom: 1rem; }

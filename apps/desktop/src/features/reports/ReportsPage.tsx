@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { CategoryBreakdownChart } from "@/features/reports/components/CategoryBreakdownChart";
@@ -15,6 +16,7 @@ const FORMAT_EXTENSIONS: Record<ReportFormat, string> = {
 };
 
 export function ReportsPage() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const outcome = useScanStore((state) => state.outcome);
     const [format, setFormat] = useState<ReportFormat>("json");
@@ -26,13 +28,13 @@ export function ReportsPage() {
         return (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-outline-variant p-16 text-center">
                 <h2 className="font-headline-md text-headline-md text-on-surface">
-                    No report available
+                    {t("reports.noReportTitle")}
                 </h2>
                 <p className="font-body-md text-body-md mt-2 text-on-surface-variant">
-                    Run a scan first to generate a report from its results.
+                    {t("reports.noReportSubtitle")}
                 </p>
                 <Button className="mt-6" onClick={() => navigate("/")}>
-                    Start a scan
+                    {t("results.startAScan")}
                 </Button>
             </div>
         );
@@ -80,23 +82,26 @@ export function ReportsPage() {
     return (
         <div className="space-y-gutter">
             <div>
-                <h2 className="font-headline-lg text-headline-lg text-on-surface">Reports</h2>
+                <h2 className="font-headline-lg text-headline-lg text-on-surface">
+                    {t("reports.title")}
+                </h2>
                 <p className="font-body-md text-body-md mt-1 text-on-surface-variant">
-                    Export scan results and review the reclaimable space breakdown.
+                    {t("reports.subtitle")}
                 </p>
             </div>
 
             <div className="rounded-lg border border-outline-variant bg-surface-container-low p-6">
                 <h3 className="font-label-caps text-label-caps mb-4 uppercase tracking-wider text-on-surface-variant">
-                    Reclaimable Space by Category (
-                    {formatBytes(outcome.session.stats.reclaimable_bytes)} total)
+                    {t("reports.categoryBreakdown", {
+                        total: formatBytes(outcome.session.stats.reclaimable_bytes),
+                    })}
                 </h3>
                 <CategoryBreakdownChart candidates={outcome.top_candidates} />
             </div>
 
             <div className="rounded-lg border border-outline-variant bg-surface-container-low p-6">
                 <h3 className="font-label-caps text-label-caps mb-4 uppercase tracking-wider text-on-surface-variant">
-                    Export
+                    {t("reports.export")}
                 </h3>
                 <div className="mb-4 flex gap-3">
                     {(["json", "csv", "html"] as ReportFormat[]).map((option) => (
@@ -121,11 +126,11 @@ export function ReportsPage() {
                         disabled={isBusy}
                         onClick={() => void handlePreview()}
                     >
-                        Preview
+                        {t("reports.preview")}
                     </Button>
                     <Button disabled={isBusy} onClick={() => void handleExport()}>
                         <span className="material-symbols-outlined text-sm">download</span>
-                        Export to file
+                        {t("reports.exportToFile")}
                     </Button>
                 </div>
                 {preview && (

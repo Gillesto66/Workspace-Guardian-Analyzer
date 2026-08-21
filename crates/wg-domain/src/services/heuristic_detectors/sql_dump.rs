@@ -29,7 +29,7 @@ impl HeuristicDetector for SqlDumpDetector {
         Some(HeuristicMatch {
             matched_signal: format!("content:{matched}"),
             category: CleanupCategory::SqlDump,
-            risk: RiskLevel::Manual,
+            risk: RiskLevel::HighRisk,
             confidence: Confidence::new(0.9),
             description:
                 "Dump SQL détecté par extension et contenu — jamais supprimé automatiquement"

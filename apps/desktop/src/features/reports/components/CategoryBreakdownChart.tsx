@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useTranslation } from "react-i18next";
 
 import { formatBytes } from "@/lib/formatters";
 import { categoryLabel } from "@/lib/labels";
@@ -10,6 +11,7 @@ interface CategoryBreakdownChartProps {
 }
 
 export function CategoryBreakdownChart({ candidates }: CategoryBreakdownChartProps) {
+    const { t } = useTranslation();
     const data = useMemo(() => {
         const totals = new Map<string, number>();
         for (const candidate of candidates) {
@@ -24,7 +26,7 @@ export function CategoryBreakdownChart({ candidates }: CategoryBreakdownChartPro
     if (data.length === 0) {
         return (
             <p className="font-body-md text-body-md text-on-surface-variant">
-                No candidates to visualize yet.
+                {t("reports.noCandidatesToVisualize")}
             </p>
         );
     }

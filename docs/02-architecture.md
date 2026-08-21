@@ -295,7 +295,7 @@ flowchart TD
     A[Sélection des candidats] --> B{Mode dry-run ?}
     B -- Oui --> C[Simulation complète, aucun accès disque en écriture, rapport généré]
     B -- Non --> D[Écran de validation explicite\nliste + tailles + niveaux de risque]
-    D --> E{Candidats Caution/Manual présents ?}
+    D --> E{Candidats ReviewRecommended/Advanced/HighRisk présents ?}
     E -- Oui --> F[Revue individuelle obligatoire]
     E -- Non --> G[Confirmation globale]
     F --> G

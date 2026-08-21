@@ -11,7 +11,7 @@ use tauri::State;
 use wg_application::use_cases::CleanupRequest;
 use wg_domain::entities::CleanupCandidate;
 use wg_domain::ports::CleanupHistoryEntry;
-use wg_domain::value_objects::{CandidateId, ScanSessionId};
+use wg_domain::value_objects::{CandidateId, DeletionStrategy, ScanSessionId};
 
 use crate::state::AppState;
 
@@ -22,6 +22,10 @@ pub struct ExecuteCleanupRequest {
     pub items: Vec<CleanupCandidate>,
     pub reviewed_candidate_ids: Vec<String>,
     pub dry_run: bool,
+    /// Choix explicite Trash/Permanent pour ce nettoyage (V3 Axe 4) — `None`/absent conserve le
+    /// comportement historique (repli automatique trash→permanent).
+    #[serde(default)]
+    pub deletion_strategy: Option<DeletionStrategy>,
 }
 
 #[tauri::command]
@@ -53,6 +57,7 @@ pub async fn execute_cleanup(
             session_id,
             items: request.items,
             reviewed_candidate_ids,
+            deletion_strategy: request.deletion_strategy,
         })
         .await
         .map_err(|error| error.to_string())

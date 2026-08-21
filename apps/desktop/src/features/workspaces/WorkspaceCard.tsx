@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { formatBytes, formatDate } from "@/lib/formatters";
 import type { WorkspaceSummary } from "@/lib/types";
 
@@ -9,6 +11,7 @@ import { WorkspaceTrendChart } from "./WorkspaceTrendChart";
  * un affichage de `HistoryRepositoryPort::list` déjà chargé par la page.
  */
 export function WorkspaceCard({ summary }: { summary: WorkspaceSummary }) {
+    const { t } = useTranslation();
     return (
         <div className="rounded-lg border border-outline-variant bg-surface-container-low p-6">
             <div className="mb-4 flex items-start justify-between gap-4">
@@ -21,8 +24,10 @@ export function WorkspaceCard({ summary }: { summary: WorkspaceSummary }) {
                     </h3>
                     <p className="font-body-md text-body-md mt-1 text-on-surface-variant">
                         {summary.last_activity_at
-                            ? `Last cleanup: ${formatDate(summary.last_activity_at)}`
-                            : "No cleanup executed yet"}
+                            ? t("workspaces.lastCleanup", {
+                                  date: formatDate(summary.last_activity_at),
+                              })
+                            : t("workspaces.noCleanupYet")}
                     </p>
                 </div>
             </div>
@@ -30,7 +35,7 @@ export function WorkspaceCard({ summary }: { summary: WorkspaceSummary }) {
             <div className="mb-4 grid grid-cols-2 gap-4">
                 <div>
                     <p className="font-label-caps text-label-caps uppercase text-on-surface-variant">
-                        Detected
+                        {t("workspaces.detected")}
                     </p>
                     <p className="font-display-lg text-display-lg text-on-surface">
                         {formatBytes(summary.detected_bytes)}
@@ -38,7 +43,7 @@ export function WorkspaceCard({ summary }: { summary: WorkspaceSummary }) {
                 </div>
                 <div>
                     <p className="font-label-caps text-label-caps uppercase text-on-surface-variant">
-                        Reclaimed
+                        {t("workspaces.reclaimed")}
                     </p>
                     <p className="font-display-lg text-display-lg text-secondary">
                         {formatBytes(summary.reclaimed_bytes)}

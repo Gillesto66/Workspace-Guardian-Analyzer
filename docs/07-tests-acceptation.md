@@ -117,8 +117,8 @@ nominal.
 - Parcours critiques couverts :
   1. Lancer un scan sur un dossier de test → voir la progression → voir les candidats classés.
   2. Filtrer/rechercher/trier les résultats → ajouter un favori → ajouter une exclusion permanente.
-  3. Sélectionner des candidats `Safe` et `Caution` → écran de validation → refus d'une validation groupée
-     tant que la revue individuelle des `Caution` n'est pas faite.
+  3. Sélectionner des candidats `Safe` et `ReviewRecommended` → écran de validation → refus d'une
+     validation groupée tant que la revue individuelle des `ReviewRecommended` n'est pas faite.
   4. Exécuter en mode dry-run → vérifier qu'aucun fichier n'a été touché → consulter le rapport généré.
   5. Exécuter une suppression réelle sur un candidat de test → vérifier son apparition dans l'historique et
      la comparaison avant/après.

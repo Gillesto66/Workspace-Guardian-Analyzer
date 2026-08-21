@@ -1,6 +1,7 @@
 //! Use Case de suppression sécurisée (Phase 6, docs/06-roadmap.md). Dernier maillon du flux de sécurité
 //! détaillé en docs/02-architecture.md §9 : re-vérification d'état juste avant l'action, jamais de
-//! suppression d'un chemin `HARD_DENYLIST`, jamais de candidat Caution/Manual non individuellement revu,
+//! suppression d'un chemin `HARD_DENYLIST`, jamais de candidat ReviewRecommended/Advanced/HighRisk non
+//! individuellement revu,
 //! journalisation systématique.
 //!
 //! Le mode dry-run n'est jamais une branche `if` ici (ADR 0005) : `trash` est injecté par la composition
@@ -20,19 +21,23 @@ use wg_domain::ports::{
     TrashPort,
 };
 use wg_domain::services::rules_engine::touches_denylisted_component;
-use wg_domain::value_objects::{CandidateId, FileSize, RiskLevel, ScanSessionId};
+use wg_domain::value_objects::{CandidateId, DeletionStrategy, FileSize, RiskLevel, ScanSessionId};
 use wg_domain::DomainError;
 
 use crate::errors::ApplicationResult;
 
 /// Requête de suppression : `items` est le sous-ensemble de candidats sélectionnés par l'utilisateur (état
 /// capté au moment du scan — sert de référence pour la re-vérification). `reviewed_candidate_ids` porte les
-/// candidats Caution/Manual explicitement passés par la revue individuelle obligatoire côté UI ; tout
-/// candidat Caution/Manual absent de cet ensemble est refusé, jamais traité en silence.
+/// candidats ReviewRecommended/Advanced/HighRisk explicitement passés par la revue individuelle obligatoire
+/// côté UI ; tout candidat ReviewRecommended/Advanced/HighRisk absent de cet ensemble est refusé, jamais
+/// traité en silence.
 pub struct CleanupRequest {
     pub session_id: ScanSessionId,
     pub items: Vec<CleanupCandidate>,
     pub reviewed_candidate_ids: HashSet<CandidateId>,
+    /// Choix explicite Trash/Permanent pour ce nettoyage (V3 Axe 4, docs/11-roadmap-v3.md Phase 5) —
+    /// `None` préserve le comportement historique V1/V2 (repli automatique trash→permanent).
+    pub deletion_strategy: Option<DeletionStrategy>,
 }
 
 pub struct ExecuteCleanupUseCase {
@@ -67,7 +72,11 @@ impl ExecuteCleanupUseCase {
 
         for candidate in &request.items {
             let outcome = self
-                .process_one(candidate, &request.reviewed_candidate_ids)
+                .process_one(
+                    candidate,
+                    &request.reviewed_candidate_ids,
+                    request.deletion_strategy,
+                )
                 .await;
             if matches!(
                 outcome,
@@ -104,6 +113,7 @@ impl ExecuteCleanupUseCase {
         &self,
         candidate: &CleanupCandidate,
         reviewed_candidate_ids: &HashSet<CandidateId>,
+        deletion_strategy: Option<DeletionStrategy>,
     ) -> CleanupOutcome {
         if touches_denylisted_component(&candidate.path) {
             return CleanupOutcome::Failed {
@@ -113,7 +123,7 @@ impl ExecuteCleanupUseCase {
 
         if candidate.risk != RiskLevel::Safe && !reviewed_candidate_ids.contains(&candidate.id) {
             return CleanupOutcome::Failed {
-                reason: "revue individuelle requise avant suppression (risque Caution/Manual)"
+                reason: "revue individuelle requise avant suppression (risque ReviewRecommended/Advanced/HighRisk)"
                     .to_string(),
             };
         }
@@ -151,19 +161,51 @@ impl ExecuteCleanupUseCase {
         }
 
         let path = std::slice::from_ref(&candidate.path);
-        if self.trash.is_available_for(&candidate.path) {
-            match self.trash.move_to_trash(path).await {
-                Ok(_) => CleanupOutcome::MovedToTrash,
-                Err(error) => CleanupOutcome::Failed {
-                    reason: error.to_string(),
-                },
+        match deletion_strategy {
+            Some(DeletionStrategy::PermanentDelete) => {
+                match self.trash.delete_permanently(path).await {
+                    Ok(()) => CleanupOutcome::DeletedPermanently,
+                    Err(error) => CleanupOutcome::Failed {
+                        reason: error.to_string(),
+                    },
+                }
             }
-        } else {
-            match self.trash.delete_permanently(path).await {
-                Ok(()) => CleanupOutcome::DeletedPermanently,
-                Err(error) => CleanupOutcome::Failed {
-                    reason: error.to_string(),
-                },
+            Some(DeletionStrategy::MoveToTrash) => {
+                if self.trash.is_available_for(&candidate.path) {
+                    match self.trash.move_to_trash(path).await {
+                        Ok(_) => CleanupOutcome::MovedToTrash,
+                        Err(error) => CleanupOutcome::Failed {
+                            reason: error.to_string(),
+                        },
+                    }
+                } else {
+                    // Corbeille explicitement demandée mais indisponible : jamais un repli silencieux
+                    // vers la suppression définitive quand l'utilisateur a exigé la corbeille (V3 Axe 4).
+                    CleanupOutcome::Failed {
+                        reason: "corbeille indisponible pour ce chemin — suppression annulée (Move to \
+                                 Trash exigé explicitement)"
+                            .to_string(),
+                    }
+                }
+            }
+            None => {
+                // Comportement historique V1/V2, préservé : corbeille si disponible, repli automatique
+                // vers la suppression définitive sinon (aucun choix explicite transmis par l'appelant).
+                if self.trash.is_available_for(&candidate.path) {
+                    match self.trash.move_to_trash(path).await {
+                        Ok(_) => CleanupOutcome::MovedToTrash,
+                        Err(error) => CleanupOutcome::Failed {
+                            reason: error.to_string(),
+                        },
+                    }
+                } else {
+                    match self.trash.delete_permanently(path).await {
+                        Ok(()) => CleanupOutcome::DeletedPermanently,
+                        Err(error) => CleanupOutcome::Failed {
+                            reason: error.to_string(),
+                        },
+                    }
+                }
             }
         }
     }
@@ -175,7 +217,8 @@ mod tests {
     use std::sync::Mutex as StdMutex;
 
     use wg_domain::entities::{CandidateKind, CandidateOrigin, CleanupCategory};
-    use wg_domain::value_objects::{CandidateId, Confidence, FileSize};
+    use wg_domain::ports::TrashReceipt;
+    use wg_domain::value_objects::{CandidateId, Confidence, DeletionStrategy, FileSize};
     use wg_testkit::in_memory_fs::InMemoryFileSystem;
 
     use super::*;
@@ -255,6 +298,7 @@ mod tests {
                 session_id: ScanSessionId::new(),
                 items: vec![candidate.clone()],
                 reviewed_candidate_ids: HashSet::new(),
+                deletion_strategy: None,
             })
             .await
             .expect("execute must succeed");
@@ -283,6 +327,7 @@ mod tests {
                 session_id: ScanSessionId::new(),
                 items: vec![candidate],
                 reviewed_candidate_ids: HashSet::new(),
+                deletion_strategy: None,
             })
             .await
             .expect("execute must succeed");
@@ -311,6 +356,7 @@ mod tests {
                 session_id: ScanSessionId::new(),
                 items: vec![candidate],
                 reviewed_candidate_ids: HashSet::new(),
+                deletion_strategy: None,
             })
             .await
             .expect("execute must succeed");
@@ -325,7 +371,7 @@ mod tests {
     async fn a_caution_candidate_without_individual_review_is_refused() {
         let fs = Arc::new(InMemoryFileSystem::new());
         fs.insert_file("root/dist/bundle.js", 2_000);
-        let candidate = candidate_for(&fs, "root/dist/bundle.js", RiskLevel::Caution).await;
+        let candidate = candidate_for(&fs, "root/dist/bundle.js", RiskLevel::ReviewRecommended).await;
 
         let use_case = use_case(fs, Arc::new(InMemoryHistory::default()));
         let entry = use_case
@@ -333,6 +379,7 @@ mod tests {
                 session_id: ScanSessionId::new(),
                 items: vec![candidate],
                 reviewed_candidate_ids: HashSet::new(),
+                deletion_strategy: None,
             })
             .await
             .expect("execute must succeed");
@@ -347,7 +394,7 @@ mod tests {
     async fn a_caution_candidate_with_individual_review_is_deleted() {
         let fs = Arc::new(InMemoryFileSystem::new());
         fs.insert_file("root/dist/bundle.js", 2_000);
-        let candidate = candidate_for(&fs, "root/dist/bundle.js", RiskLevel::Caution).await;
+        let candidate = candidate_for(&fs, "root/dist/bundle.js", RiskLevel::ReviewRecommended).await;
         let mut reviewed = HashSet::new();
         reviewed.insert(candidate.id);
 
@@ -357,6 +404,7 @@ mod tests {
                 session_id: ScanSessionId::new(),
                 items: vec![candidate],
                 reviewed_candidate_ids: reviewed,
+                deletion_strategy: None,
             })
             .await
             .expect("execute must succeed");
@@ -379,6 +427,7 @@ mod tests {
                 session_id: ScanSessionId::new(),
                 items: vec![candidate],
                 reviewed_candidate_ids: HashSet::new(),
+                deletion_strategy: None,
             })
             .await
             .expect("execute must succeed");
@@ -403,6 +452,7 @@ mod tests {
                 session_id: ScanSessionId::new(),
                 items: vec![denylisted, safe.clone()],
                 reviewed_candidate_ids: HashSet::new(),
+                deletion_strategy: None,
             })
             .await
             .expect("execute must succeed");
@@ -416,5 +466,81 @@ mod tests {
             CleanupOutcome::MovedToTrash
         ));
         assert_eq!(entry.total_reclaimed, safe.size);
+    }
+
+    /// Double de test dont la corbeille n'est jamais disponible (V3 Axe 4) — `move_to_trash`/
+    /// `delete_permanently` paniquent si jamais appelés, pour prouver qu'un `MoveToTrash` explicite ne
+    /// retombe jamais silencieusement sur l'un ou l'autre quand la corbeille est indisponible.
+    struct UnavailableTrash;
+
+    #[async_trait::async_trait]
+    impl TrashPort for UnavailableTrash {
+        fn is_available_for(&self, _path: &std::path::Path) -> bool {
+            false
+        }
+
+        async fn move_to_trash(&self, _paths: &[PathBuf]) -> Result<TrashReceipt, DomainError> {
+            panic!("move_to_trash must never be called when is_available_for is false");
+        }
+
+        async fn delete_permanently(&self, _paths: &[PathBuf]) -> Result<(), DomainError> {
+            panic!("delete_permanently must never be called for an explicit MoveToTrash strategy");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_explicit_permanent_delete_strategy_bypasses_the_trash_even_when_available() {
+        let fs = Arc::new(InMemoryFileSystem::new());
+        fs.insert_file("root/node_modules/pkg/index.js", 1_000);
+        let candidate = candidate_for(&fs, "root/node_modules", RiskLevel::Safe).await;
+
+        let use_case = ExecuteCleanupUseCase::new(
+            fs.clone(),
+            fs,
+            Arc::new(InMemoryHistory::default()),
+            false,
+        );
+        let entry = use_case
+            .execute(CleanupRequest {
+                session_id: ScanSessionId::new(),
+                items: vec![candidate],
+                reviewed_candidate_ids: HashSet::new(),
+                deletion_strategy: Some(DeletionStrategy::PermanentDelete),
+            })
+            .await
+            .expect("execute must succeed");
+
+        assert!(matches!(
+            entry.items[0].outcome,
+            CleanupOutcome::DeletedPermanently
+        ));
+    }
+
+    #[tokio::test]
+    async fn an_explicit_move_to_trash_strategy_fails_cleanly_when_trash_is_unavailable() {
+        let fs = Arc::new(InMemoryFileSystem::new());
+        fs.insert_file("root/node_modules/pkg/index.js", 1_000);
+        let candidate = candidate_for(&fs, "root/node_modules", RiskLevel::Safe).await;
+
+        let use_case = ExecuteCleanupUseCase::new(
+            fs,
+            Arc::new(UnavailableTrash),
+            Arc::new(InMemoryHistory::default()),
+            false,
+        );
+        let entry = use_case
+            .execute(CleanupRequest {
+                session_id: ScanSessionId::new(),
+                items: vec![candidate],
+                reviewed_candidate_ids: HashSet::new(),
+                deletion_strategy: Some(DeletionStrategy::MoveToTrash),
+            })
+            .await
+            .expect("execute must succeed");
+
+        assert!(matches!(
+            &entry.items[0].outcome,
+            CleanupOutcome::Failed { .. }
+        ));
     }
 }

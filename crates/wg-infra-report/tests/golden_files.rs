@@ -73,7 +73,7 @@ fn fixture_session_and_candidates() -> (ScanSession, Vec<CleanupCandidate>) {
                 detector_id: "archive".to_string(),
                 matched_signal: "extension:.zip".to_string(),
             },
-            risk: RiskLevel::Caution,
+            risk: RiskLevel::ReviewRecommended,
             confidence: Confidence::new(0.6),
             category: CleanupCategory::Archive,
             last_modified: fixed_time(1_690_000_000),

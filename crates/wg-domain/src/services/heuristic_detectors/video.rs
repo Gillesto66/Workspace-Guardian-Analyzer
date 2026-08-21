@@ -21,7 +21,7 @@ impl HeuristicDetector for VideoDetector {
         Some(HeuristicMatch {
             matched_signal: format!("extension:.{extension}"),
             category: CleanupCategory::VideoMedia,
-            risk: RiskLevel::Caution,
+            risk: RiskLevel::ReviewRecommended,
             confidence: Confidence::new(0.6),
             description: "Fichier vidéo détecté par extension — vérifier avant suppression"
                 .to_string(),

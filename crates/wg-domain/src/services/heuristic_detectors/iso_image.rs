@@ -28,7 +28,7 @@ impl HeuristicDetector for IsoImageDetector {
                     return Some(HeuristicMatch {
                         matched_signal: "magic-bytes:CD001".to_string(),
                         category: CleanupCategory::IsoImage,
-                        risk: RiskLevel::Caution,
+                        risk: RiskLevel::ReviewRecommended,
                         confidence: Confidence::new(0.95),
                         description: "Image disque ISO détectée par signature".to_string(),
                     });
@@ -40,7 +40,7 @@ impl HeuristicDetector for IsoImageDetector {
         Some(HeuristicMatch {
             matched_signal: format!("extension:.{extension}"),
             category: CleanupCategory::IsoImage,
-            risk: RiskLevel::Caution,
+            risk: RiskLevel::ReviewRecommended,
             confidence: Confidence::new(0.6),
             description: "Image disque ISO détectée par extension (non confirmée par signature)"
                 .to_string(),

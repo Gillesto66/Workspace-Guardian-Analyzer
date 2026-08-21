@@ -77,7 +77,7 @@ targets:
   - id: dist
     pattern: dist
     kind: directory
-    risk: caution          # peut contenir des artefacts livrés intentionnellement
+    risk: review-recommended  # peut contenir des artefacts livrés intentionnellement
     category: build-cache
     description: "Répertoire de build — vérifier avant suppression, parfois commité intentionnellement"
 ```
@@ -90,7 +90,7 @@ targets:
 | `ecosystem.version` | u32 | oui | Permet une migration de schéma future sans casser les règles existantes |
 | `triggers[].file` | string | au moins un trigger requis | Nom de fichier exact ou pattern glob simple (`*.csproj`) |
 | `targets[].pattern` | string (glob relatif) | oui | Résolu relativement au dossier contenant le trigger |
-| `targets[].risk` | `safe` \| `caution` \| `manual` | oui | Voir doc 04 §2 pour la sémantique |
+| `targets[].risk` | `safe` \| `review-recommended` \| `high-risk` | oui | Voir doc 04 §2 pour la sémantique — `advanced` existe aussi au niveau domaine mais n'est jamais assigné par une règle d'écosystème Tier 1 bundlée (réservé aux plugins/Custom Cleanup) |
 | `targets[].category` | enum `CleanupCategory` | oui | Utilisé pour le regroupement/filtrage UI |
 
 ## 4. Garde-fous non désactivables (deny-list codée en dur)
@@ -142,7 +142,7 @@ Points clés :
   Node+Rust) — voir doc 01 §5. Chaque `EcosystemMatch` est traité indépendamment.
 - **Résolution de conflit "prudence maximale"** : si deux cibles résolues (de la même règle ou de règles
   différentes) pointent vers un chemin strictement identique avec des niveaux de risque différents, le
-  niveau le plus restrictif l'emporte (`Manual` > `Caution` > `Safe`).
+  niveau le plus restrictif l'emporte (`HighRisk` > `Advanced` > `ReviewRecommended` > `Safe`).
 
 ## 6. Chargement et fusion des règles (`wg-infra-rules`)
 
@@ -246,12 +246,12 @@ restent confinés à `wg-infra-fs`/`wg-testkit`.
 
 | Écosystème | Trigger(s) | Cibles principales |
 |---|---|---|
-| Node.js / JS / TS | `package.json`, `pnpm-lock.yaml` | `node_modules`, `.next`, `.nuxt`, `dist` (caution) |
+| Node.js / JS / TS | `package.json`, `pnpm-lock.yaml` | `node_modules`, `.next`, `.nuxt`, `dist` (review-recommended) |
 | Rust | `Cargo.toml` | `target` |
 | Python | `requirements.txt`, `pyproject.toml`, `Pipfile` | `__pycache__`, `.pytest_cache`, `venv`, `.venv`, `env` |
 | PHP | `composer.json` | `vendor` |
 | Dart / Flutter | `pubspec.yaml` | `build`, `.dart_tool` |
-| Go | `go.mod` | `bin` (caution), `vendor` (caution) |
+| Go | `go.mod` | `bin` (review-recommended), `vendor` (review-recommended) |
 | Java (Maven) | `pom.xml` | `target` |
 | Java (Gradle) | `build.gradle`, `build.gradle.kts` | `build`, `.gradle` |
 | .NET | `*.csproj`, `*.sln` | `bin`, `obj` |

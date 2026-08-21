@@ -59,7 +59,7 @@ YAML Tier 1 (`docs/guides/authoring-ecosystem-rules.md` §2) :
     "trigger_file": "/workspace/app/lockfile.json",
     "targets": [
       { "id": "cache_obsolete", "pattern": "cache", "kind": "directory",
-        "risk": "manual", "category": "other", "description": "Cache invalidé par une version de lockfile obsolète" }
+        "risk": "advanced", "category": "other", "description": "Cache invalidé par une version de lockfile obsolète" }
     ]
   }
 ]

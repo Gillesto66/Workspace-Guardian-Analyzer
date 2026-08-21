@@ -1,0 +1,28 @@
+[package]
+name = "wg-infra-system-residues"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Adaptateur SystemResidueDetectorPort (mode System Plus, V3, docs/adr/0015) : énumération de dossiers candidats et d'applications installées, par OS."
+
+[dependencies]
+wg-domain = { workspace = true }
+async-trait = { workspace = true }
+directories = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+# Lecture de la clé de registre Uninstall (mission V3 §9 — preuve d'installation/désinstallation). Un
+# wrapper sûr est préféré à un appel direct des API Win32 brutes (contrairement à `windows-sys` déjà utilisé
+# dans `wg-infra-fs` pour la détection de montage/disque rotatif) : l'énumération de sous-clés et de valeurs
+# de longueur variable exige une gestion manuelle non triviale (`ERROR_MORE_DATA`, redimensionnement de
+# tampon) que ce crate encapsule déjà de façon éprouvée, pour un risque de sécurité proportionné (lecture
+# seule d'une ruche registre standard, jamais d'écriture).
+winreg = "0.52"
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

@@ -4,7 +4,18 @@
  * enum -> texte affiché.
  */
 
-import type { CandidateOrigin, CleanupCategory } from "@/lib/types";
+import type { CandidateOrigin, CleanupCategory, CleanupMode, RiskLevel } from "@/lib/types";
+
+const RISK_LABEL: Record<RiskLevel, string> = {
+    safe: "Safe",
+    "review-recommended": "Review Recommended",
+    advanced: "Advanced",
+    "high-risk": "High Risk",
+};
+
+export function riskLabel(risk: RiskLevel): string {
+    return RISK_LABEL[risk];
+}
 
 const CATEGORY_LABEL: Record<CleanupCategory, string> = {
     dependencies: "Dependencies",
@@ -18,6 +29,7 @@ const CATEGORY_LABEL: Record<CleanupCategory, string> = {
     "iso-image": "ISO Image",
     "large-binary": "Large Binary",
     "duplicate-file": "Duplicate File",
+    "app-residue": "App Residue",
     other: "Other",
 };
 
@@ -41,5 +53,22 @@ export function originLabel(origin: CandidateOrigin): string {
     if ("DuplicateContent" in origin) {
         return `Duplicate of ${origin.DuplicateContent.duplicate_of}`;
     }
+    if ("SystemResidue" in origin) {
+        return `System Plus · ${origin.SystemResidue.associated_app_name ?? "unknown"}`;
+    }
+    if ("CustomRule" in origin) {
+        return `Custom · ${origin.CustomRule.rule_name}`;
+    }
     return `Orphan · ${origin.OrphanHeuristic.expected_ecosystem_id}`;
+}
+
+/** Mode de nettoyage dérivé de l'origine (V3) — miroir de `CandidateOrigin::mode` côté Rust. */
+export function candidateMode(origin: CandidateOrigin): CleanupMode {
+    if ("SystemResidue" in origin) {
+        return "system-plus";
+    }
+    if ("CustomRule" in origin) {
+        return "custom";
+    }
+    return "developer";
 }

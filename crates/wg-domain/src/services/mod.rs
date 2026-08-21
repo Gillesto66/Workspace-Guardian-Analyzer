@@ -2,13 +2,17 @@
 //! règles contextuelles (Phase 2), détecteurs heuristiques (Phase 3).
 
 mod aggregation;
+pub mod custom_rules;
 pub mod heuristic_detectors;
 pub mod rules_engine;
+pub mod system_residues;
 mod workspace_dashboard;
 
 pub use aggregation::ScanAggregator;
+pub use custom_rules::{is_system_critical_path, matches as matches_custom_rule};
 pub use heuristic_detectors::{
     default_registry, required_sample_size, HeuristicDetector, HeuristicMatch,
 };
 pub use rules_engine::{match_directory, EcosystemMatch, HARD_DENYLIST};
+pub use system_residues::cross_reference as cross_reference_system_residues;
 pub use workspace_dashboard::{summarize_workspaces, TrendPoint, WorkspaceSummary};

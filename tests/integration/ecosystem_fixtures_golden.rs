@@ -111,7 +111,7 @@ async fn scan_nodejs_project() {
             },
             ExpectedTarget {
                 rule_target_id: "dist",
-                risk: RiskLevel::Caution,
+                risk: RiskLevel::ReviewRecommended,
             },
         ],
     )
@@ -190,11 +190,11 @@ async fn scan_go_project() {
         &[
             ExpectedTarget {
                 rule_target_id: "bin",
-                risk: RiskLevel::Caution,
+                risk: RiskLevel::ReviewRecommended,
             },
             ExpectedTarget {
                 rule_target_id: "vendor",
-                risk: RiskLevel::Caution,
+                risk: RiskLevel::ReviewRecommended,
             },
         ],
     )

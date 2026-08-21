@@ -1,8 +1,10 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useFavoritesStore } from "@/stores/favoritesStore";
 
 export function FavoritesList() {
+    const { t } = useTranslation();
     const { favorites, load, toggle } = useFavoritesStore();
 
     useEffect(() => {
@@ -14,11 +16,11 @@ export function FavoritesList() {
     return (
         <section className="rounded-lg border border-outline-variant bg-surface-container-low p-6">
             <h3 className="font-label-caps text-label-caps mb-4 uppercase tracking-wider text-on-surface-variant">
-                Favorites
+                {t("settings.favoritesTitle")}
             </h3>
             {paths.length === 0 ? (
                 <p className="font-body-md text-body-md text-on-surface-variant">
-                    Mark candidates as favorites from the Results screen to see them here.
+                    {t("settings.favoritesEmpty")}
                 </p>
             ) : (
                 <ul className="space-y-2">
@@ -33,7 +35,7 @@ export function FavoritesList() {
                             <button
                                 type="button"
                                 onClick={() => void toggle(path)}
-                                aria-label="Remove favorite"
+                                aria-label={t("settings.favoritesRemove")}
                                 className="text-outline hover:text-error"
                             >
                                 <span className="material-symbols-outlined text-[18px]">close</span>

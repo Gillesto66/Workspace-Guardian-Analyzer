@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { listHistory } from "@/lib/tauriClient";
 
 import { HistoryEntryRow } from "./HistoryEntryRow";
 
 export function HistoryPage() {
+    const { t } = useTranslation();
     const { data, isLoading, error } = useQuery({
         queryKey: ["history"],
         queryFn: () => listHistory(),
@@ -14,16 +16,16 @@ export function HistoryPage() {
         <div className="space-y-gutter">
             <div>
                 <h2 className="font-headline-lg text-headline-lg text-on-surface">
-                    Cleanup History
+                    {t("history.title")}
                 </h2>
                 <p className="font-body-md text-body-md mt-1 text-on-surface-variant">
-                    Every cleanup executed, real or simulated, with before/after reclaimed space.
+                    {t("history.subtitle")}
                 </p>
             </div>
 
             {isLoading && (
                 <p className="font-body-md text-body-md text-on-surface-variant">
-                    Loading history…
+                    {t("history.loading")}
                 </p>
             )}
             {error && <p className="text-error">{String(error)}</p>}
@@ -31,7 +33,7 @@ export function HistoryPage() {
             {data && data.length === 0 && (
                 <div className="rounded-xl border border-dashed border-outline-variant p-16 text-center">
                     <p className="font-body-md text-body-md text-on-surface-variant">
-                        No cleanups recorded yet.
+                        {t("history.empty")}
                     </p>
                 </div>
             )}
@@ -40,16 +42,16 @@ export function HistoryPage() {
                 <div className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">
                     <div className="grid grid-cols-12 gap-4 border-b border-outline-variant bg-surface-container px-4 py-3">
                         <div className="font-label-caps text-label-caps col-span-3 uppercase text-on-surface-variant">
-                            Date
+                            {t("history.columnDate")}
                         </div>
                         <div className="font-label-caps text-label-caps col-span-3 uppercase text-on-surface-variant">
-                            Mode
+                            {t("history.columnMode")}
                         </div>
                         <div className="font-label-caps text-label-caps col-span-3 uppercase text-on-surface-variant">
-                            Items
+                            {t("history.columnItems")}
                         </div>
                         <div className="font-label-caps text-label-caps col-span-3 text-right uppercase text-on-surface-variant">
-                            Reclaimed
+                            {t("history.columnReclaimed")}
                         </div>
                     </div>
                     <div className="divide-y divide-outline-variant/30">

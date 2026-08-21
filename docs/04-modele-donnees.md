@@ -45,17 +45,21 @@ impl Confidence {
     }
 }
 
-/// Niveau de risque associé à un candidat de nettoyage.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Niveau de risque associé à un candidat de nettoyage (4 niveaux depuis la V3, voir
+/// docs/adr/0014-risk-level-four-tiers.md ; anciennement 3 niveaux Safe/Caution/Manual en V1/V2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum RiskLevel {
     /// Régénérable de façon quasi certaine (ex. node_modules, target, .venv).
     Safe,
     /// Généralement régénérable mais nécessite une vérification humaine (ex. dist/, build/ pouvant
-    /// contenir des artefacts commités intentionnellement dans certains projets).
-    Caution,
+    /// contenir des artefacts commités intentionnellement dans certains projets). Anciennement `Caution`.
+    ReviewRecommended,
+    /// Correspond à une règle personnalisée (plugin Tier 2 ou Custom Cleanup) ou nécessite une
+    /// compréhension technique du candidat — jamais assigné par une règle d'écosystème Tier 1 bundlée.
+    Advanced,
     /// Ne doit jamais être proposé en sélection groupée automatique (ex. dumps de base de données,
-    /// fichiers détectés par heuristique seule sans règle contextuelle validée).
-    Manual,
+    /// fichiers détectés par heuristique seule sans règle contextuelle validée). Anciennement `Manual`.
+    HighRisk,
 }
 
 /// Identifiant unique et stable d'un candidat (persisté dans l'historique).

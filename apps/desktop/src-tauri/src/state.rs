@@ -9,9 +9,11 @@ use std::sync::Arc;
 use tokio::sync::Mutex;
 
 use wg_application::use_cases::{
-    ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase, ManageExclusionsUseCase,
+    EvaluateCustomRuleUseCase, ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase,
+    ManageCustomRulesUseCase, ManageDeletionBehaviorUseCase, ManageExclusionsUseCase,
     ManageFavoritesUseCase, ManagePluginsUseCase, ManageReportBrandingUseCase,
-    ManageScanProfilesUseCase, ResumeScanUseCase, ScanWorkspaceUseCase, WorkspaceDashboardUseCase,
+    ManageScanProfilesUseCase, ResumeScanUseCase, ScanSystemResiduesUseCase, ScanWorkspaceUseCase,
+    WorkspaceDashboardUseCase,
 };
 use wg_domain::ports::TrashPort;
 use wg_domain::CancellationToken;
@@ -32,6 +34,10 @@ pub struct AppState {
     pub manage_plugins: Arc<ManagePluginsUseCase>,
     pub manage_scan_profiles: Arc<ManageScanProfilesUseCase>,
     pub manage_report_branding: Arc<ManageReportBrandingUseCase>,
+    pub manage_deletion_behavior: Arc<ManageDeletionBehaviorUseCase>,
+    pub scan_system_residues: Arc<ScanSystemResiduesUseCase>,
+    pub manage_custom_rules: Arc<ManageCustomRulesUseCase>,
+    pub evaluate_custom_rule: Arc<EvaluateCustomRuleUseCase>,
     pub load_history: Arc<LoadHistoryUseCase>,
     /// Corbeille réelle uniquement (Phase 14, docs/adr/0012) : localiser un élément n'a de sens que pour
     /// une suppression qui a réellement eu lieu — jamais la variante dry-run, qui ne déplace rien pour de

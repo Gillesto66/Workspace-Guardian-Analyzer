@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 
 import { notifyScanCompleted } from "@/app/notifications";
 import {
@@ -23,6 +24,7 @@ export interface StartScanOptions {
  * poursuit côté backend même si l'utilisateur navigue ailleurs, et le store continue de se mettre à jour.
  */
 export function useScanProgress() {
+    const { t } = useTranslation();
     const state = useScanStore();
 
     const start = useCallback(async (path: string, options: StartScanOptions) => {
@@ -39,12 +41,14 @@ export function useScanProgress() {
         await onScanResult(scanHandle, (outcome) => {
             useScanStore.getState().setOutcome(outcome);
             void notifyScanCompleted(
-                "Workspace Guardian",
-                `Scan complete — ${formatBytes(outcome.session.stats.reclaimable_bytes)} reclaimable`,
+                t("app.title"),
+                t("scan.notificationScanComplete", {
+                    size: formatBytes(outcome.session.stats.reclaimable_bytes),
+                }),
             );
         });
         await onScanError(scanHandle, (message) => useScanStore.getState().setError(message));
-    }, []);
+    }, [t]);
 
     const cancel = useCallback(async () => {
         const handle = useScanStore.getState().scanHandle;

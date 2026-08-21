@@ -33,7 +33,7 @@ impl HeuristicDetector for SqliteDetector {
         Some(HeuristicMatch {
             matched_signal: "magic-bytes:SQLite format 3".to_string(),
             category: CleanupCategory::DatabaseFile,
-            risk: RiskLevel::Manual,
+            risk: RiskLevel::HighRisk,
             confidence: Confidence::new(0.95),
             description: "Base de données SQLite détectée par signature — jamais supprimée \
                           automatiquement, contenu potentiellement unique"

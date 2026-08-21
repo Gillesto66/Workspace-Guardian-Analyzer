@@ -1,4 +1,5 @@
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useTranslation } from "react-i18next";
 
 import { formatBytes, formatDate } from "@/lib/formatters";
 import type { TrendPoint } from "@/lib/types";
@@ -14,10 +15,11 @@ interface WorkspaceTrendChartProps {
  * CSS, `ResponsiveContainer`, état vide explicite).
  */
 export function WorkspaceTrendChart({ trend }: WorkspaceTrendChartProps) {
+    const { t } = useTranslation();
     if (trend.length === 0) {
         return (
             <p className="font-body-md text-body-md text-on-surface-variant">
-                No history yet for this workspace.
+                {t("workspaces.noHistoryYet")}
             </p>
         );
     }
@@ -48,7 +50,7 @@ export function WorkspaceTrendChart({ trend }: WorkspaceTrendChartProps) {
                         labelFormatter={(label) => formatDate(String(label))}
                         formatter={(value, name) => [
                             formatBytes(Number(value)),
-                            name === "detected" ? "Detected" : "Reclaimed",
+                            name === "detected" ? t("workspaces.detected") : t("workspaces.reclaimed"),
                         ]}
                         contentStyle={{
                             background: "var(--surface-container-high)",

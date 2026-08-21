@@ -1,7 +1,8 @@
 //! `wg clean <path>` (docs/06-roadmap.md Phase 6) : scanne puis supprime les candidats éligibles via la
 //! corbeille système (ou simule si `--dry-run`). Jamais de suppression automatique de candidats
-//! Caution/Manual sans un opt-in explicite (`--include-caution`/`--include-manual`) — l'équivalent, en
-//! CLI headless sans écran de revue individuelle, de la confirmation obligatoire décrite en
+//! ReviewRecommended/Advanced/HighRisk sans un opt-in explicite
+//! (`--include-review-recommended`/`--include-advanced`/`--include-high-risk`) — l'équivalent, en CLI
+//! headless sans écran de revue individuelle, de la confirmation obligatoire décrite en
 //! docs/02-architecture.md §9. Sans `--yes`, affiche uniquement ce qui serait nettoyé, sans rien exécuter.
 
 use std::collections::HashSet;
@@ -12,7 +13,7 @@ use clap::Args;
 
 use wg_application::use_cases::CleanupRequest;
 use wg_domain::entities::ScanOptions;
-use wg_domain::value_objects::RiskLevel;
+use wg_domain::value_objects::{DeletionStrategy, RiskLevel};
 use wg_domain::CancellationToken;
 
 use crate::composition::build_container;
@@ -30,18 +31,29 @@ pub struct CleanArgs {
     #[arg(long, default_value_t = false)]
     pub dry_run: bool,
 
-    /// Inclut les candidats de risque "Caution" (nécessitent normalement une revue individuelle).
+    /// Inclut les candidats de risque "ReviewRecommended" (nécessitent normalement une revue
+    /// individuelle).
     #[arg(long, default_value_t = false)]
-    pub include_caution: bool,
+    pub include_review_recommended: bool,
 
-    /// Inclut les candidats de risque "Manual" (jamais sélectionnés par défaut).
+    /// Inclut les candidats de risque "Advanced" (règle personnalisée/plugin, jamais sélectionnés par
+    /// défaut).
     #[arg(long, default_value_t = false)]
-    pub include_manual: bool,
+    pub include_advanced: bool,
+
+    /// Inclut les candidats de risque "HighRisk" (jamais sélectionnés par défaut).
+    #[arg(long, default_value_t = false)]
+    pub include_high_risk: bool,
 
     /// Active un plugin WASM Tier 2 par son identifiant (répétable, docs/adr/0009) — voir `wg scan
     /// --enable-plugin`.
     #[arg(long = "enable-plugin")]
     pub enable_plugin: Vec<String>,
+
+    /// Suppression définitive explicite, contourne systématiquement la corbeille (V3 Axe 4). Nécessite
+    /// toujours `--yes` en plus — jamais déclenché par erreur par un simple aperçu.
+    #[arg(long, default_value_t = false)]
+    pub permanent_delete: bool,
 }
 
 pub async fn run(args: CleanArgs) -> Result<()> {
@@ -62,8 +74,9 @@ pub async fn run(args: CleanArgs) -> Result<()> {
         .into_iter()
         .filter(|candidate| match candidate.risk {
             RiskLevel::Safe => true,
-            RiskLevel::Caution => args.include_caution,
-            RiskLevel::Manual => args.include_manual,
+            RiskLevel::ReviewRecommended => args.include_review_recommended,
+            RiskLevel::Advanced => args.include_advanced,
+            RiskLevel::HighRisk => args.include_high_risk,
         })
         .collect();
 
@@ -78,8 +91,8 @@ pub async fn run(args: CleanArgs) -> Result<()> {
     }
 
     // La revue individuelle obligatoire (docs/06 Phase 6) est ici incarnée par les drapeaux explicites
-    // --include-caution/--include-manual : les cocher revient à endosser cette revue pour tout le lot,
-    // faute d'écran de revue individuelle en CLI headless.
+    // --include-review-recommended/--include-advanced/--include-high-risk : les cocher revient à endosser
+    // cette revue pour tout le lot, faute d'écran de revue individuelle en CLI headless.
     let reviewed_candidate_ids: HashSet<_> =
         eligible.iter().map(|candidate| candidate.id).collect();
 
@@ -89,6 +102,9 @@ pub async fn run(args: CleanArgs) -> Result<()> {
             session_id: outcome.session.id,
             items: eligible,
             reviewed_candidate_ids,
+            deletion_strategy: args
+                .permanent_delete
+                .then_some(DeletionStrategy::PermanentDelete),
         })
         .await?;
 

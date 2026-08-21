@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { AccentColorSection } from "@/features/settings/components/AccentColorSection";
+import { DeletionBehaviorSection } from "@/features/settings/components/DeletionBehaviorSection";
 import { ExclusionsList } from "@/features/settings/components/ExclusionsList";
 import { FavoritesList } from "@/features/settings/components/FavoritesList";
 import { LocaleSection } from "@/features/settings/components/LocaleSection";
@@ -10,6 +11,7 @@ import { ReportTemplateSection } from "@/features/settings/components/ReportTemp
 import { ScanProfilesSection } from "@/features/settings/components/ScanProfilesSection";
 import { ShortcutsSection } from "@/features/settings/components/ShortcutsSection";
 import { ThemeSection } from "@/features/settings/components/ThemeSection";
+import { TutorialSection } from "@/features/settings/components/TutorialSection";
 
 export function SettingsPage() {
     const { t } = useTranslation();
@@ -29,11 +31,13 @@ export function SettingsPage() {
             <LocaleSection />
             <ExclusionsList />
             <FavoritesList />
+            <DeletionBehaviorSection />
             <ScanProfilesSection />
             <ShortcutsSection />
             <ReportTemplateSection />
             <NotificationsSection />
             <PluginsSection />
+            <TutorialSection />
         </div>
     );
 }

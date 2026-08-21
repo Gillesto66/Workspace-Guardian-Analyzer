@@ -93,3 +93,29 @@ git push origin v1.0.0
 # attendre la fin des workflows sur l'onglet Actions, puis :
 # publier la release depuis l'interface GitHub (bouton "Publish release")
 ```
+
+Ces 12 derniers jours, j'ai travaillé sur un projet personnel qui avait un double objectif : résoudre un problème que je rencontrais régulièrement dans mes workspaces de développement... et apprendre Rust de manière concrète.
+
+Le résultat est **Workspace Guardian Analyser**, une application desktop multiplateforme qui analyse un workspace de développement et identifie intelligemment les fichiers et dossiers pouvant être nettoyés, sans suppression aveugle.
+
+L'idée n'était pas de créer un simple "cleaner", mais un outil capable de prendre des décisions en fonction du contexte de chaque écosystème, avec une priorité absolue : **ne jamais compromettre le projet de l'utilisateur**.
+
+Au-delà de l'application elle-même, ce projet m'a permis de mettre en pratique plusieurs compétences que je souhaitais réellement approfondir :
+
+• Développement en **Rust**
+• Mise en œuvre d'une **Clean Architecture** complète
+• Séparation stricte des responsabilités
+• Développement piloté par les tests
+• Gestion de la performance sur de très gros workspaces
+• Interface desktop moderne avec Tauri + React
+
+Le dépôt est entièrement **open source** et la première version est déjà utilisable.
+
+Une V2 est déjà en préparation avec de nouvelles fonctionnalités et davantage de possibilités de personnalisation.
+
+Si vous souhaitez le tester, signaler un problème, proposer une amélioration ou simplement contribuer au projet, vos retours seront les bienvenus.
+
+Le lien du dépôt GitHub est en commentaire (ou dans mon profil).
+
+#RustLang #Rust #CleanArchitecture #OpenSource #SoftwareEngineering #DesktopDevelopment #Tauri #ReactJS #TypeScript #DeveloperTools #CodeQuality #Architecture #GitHub
+

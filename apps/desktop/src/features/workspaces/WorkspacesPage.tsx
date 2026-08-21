@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { getWorkspaceDashboard } from "@/lib/tauriClient";
 
@@ -11,6 +12,7 @@ import { WorkspaceCard } from "./WorkspaceCard";
  * pour prioriser où lancer un scan complet.
  */
 export function WorkspacesPage() {
+    const { t } = useTranslation();
     const { data, isLoading, error } = useQuery({
         queryKey: ["workspace-dashboard"],
         queryFn: () => getWorkspaceDashboard(),
@@ -21,16 +23,17 @@ export function WorkspacesPage() {
     return (
         <div className="space-y-gutter">
             <div>
-                <h2 className="font-headline-lg text-headline-lg text-on-surface">Workspaces</h2>
+                <h2 className="font-headline-lg text-headline-lg text-on-surface">
+                    {t("workspaces.title")}
+                </h2>
                 <p className="font-body-md text-body-md mt-1 text-on-surface-variant">
-                    Recoverable space over time for your favorite roots, from cleanup history alone
-                    — never triggers a scan.
+                    {t("workspaces.subtitle")}
                 </p>
             </div>
 
             {isLoading && (
                 <p className="font-body-md text-body-md text-on-surface-variant">
-                    Loading workspaces…
+                    {t("workspaces.loading")}
                 </p>
             )}
             {error && <p className="text-error">{String(error)}</p>}
@@ -38,8 +41,7 @@ export function WorkspacesPage() {
             {sorted && sorted.length === 0 && (
                 <div className="rounded-xl border border-dashed border-outline-variant p-16 text-center">
                     <p className="font-body-md text-body-md text-on-surface-variant">
-                        No favorite roots yet — mark a root as a favorite from the Results screen to
-                        track it here.
+                        {t("workspaces.empty")}
                     </p>
                 </div>
             )}

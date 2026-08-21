@@ -383,7 +383,7 @@ impl FileSystemPort for RealFileSystem {
                         content_hash: content_hash.clone(),
                         duplicate_of: original_path.clone(),
                     },
-                    risk: RiskLevel::Manual,
+                    risk: RiskLevel::HighRisk,
                     confidence: Confidence::new(1.0),
                     category: CleanupCategory::DuplicateFile,
                     last_modified: duplicate_modified,
@@ -421,7 +421,7 @@ impl FileSystemPort for RealFileSystem {
                     kind: CandidateKind::Directory,
                     size: FileSize::bytes(*size_bytes),
                     origin: CandidateOrigin::RawSizeAggregate,
-                    risk: RiskLevel::Manual,
+                    risk: RiskLevel::HighRisk,
                     confidence: Confidence::new(0.0),
                     category: CleanupCategory::Other,
                     last_modified: SystemTime::now(),
@@ -1438,7 +1438,7 @@ mod tests {
         let duplicate = &duplicate_candidates[0];
         assert_eq!(
             duplicate.risk,
-            RiskLevel::Manual,
+            RiskLevel::HighRisk,
             "never Safe (docs/adr/0010)"
         );
         assert_eq!(duplicate.category, CleanupCategory::DuplicateFile);

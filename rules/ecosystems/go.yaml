@@ -10,13 +10,13 @@ targets:
   - id: bin
     pattern: bin
     kind: directory
-    risk: caution
+    risk: review-recommended
     category: build-cache
     description: "Binaires compilés — vérifier qu'il ne s'agit pas de binaires livrés intentionnellement"
 
   - id: vendor
     pattern: vendor
     kind: directory
-    risk: caution
+    risk: review-recommended
     category: dependencies
     description: "Dépendances vendorisées — régénérables via go mod vendor, mais parfois commitées intentionnellement"

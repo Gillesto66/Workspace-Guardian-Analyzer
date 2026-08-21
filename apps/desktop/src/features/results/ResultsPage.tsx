@@ -21,6 +21,7 @@ export function ResultsPage() {
     const loadFavorites = useFavoritesStore((state) => state.load);
     const loadExclusions = useExclusionsStore((state) => state.load);
     const selectedIds = useSelectionStore((state) => state.selectedIds);
+    const setSelected = useSelectionStore((state) => state.setSelected);
 
     useEffect(() => {
         void loadFavorites();
@@ -29,6 +30,15 @@ export function ResultsPage() {
 
     const candidates = useMemo(() => outcome?.top_candidates ?? [], [outcome]);
     const filtered = useFilteredCandidates(candidates);
+
+    // Portée sur `filtered` plutôt que `candidates` : la sélection globale respecte les filtres actifs
+    // (mission V3 axe 1.1 — "avec les résultats filtrés lorsque cela est pertinent"), jamais les candidats
+    // masqués par la recherche/le filtre courant.
+    const filteredIds = useMemo(() => filtered.map((candidate) => candidate.id), [filtered]);
+    const filteredSafeIds = useMemo(
+        () => filtered.filter((candidate) => candidate.risk === "safe").map((candidate) => candidate.id),
+        [filtered],
+    );
 
     const selectedSize = useMemo(
         () =>
@@ -92,6 +102,31 @@ export function ResultsPage() {
             </div>
 
             <FiltersBar />
+
+            <div className="flex flex-wrap items-center gap-2">
+                <Button variant="secondary" size="compact" onClick={() => setSelected(filteredIds, true)}>
+                    {t("results.selectAll")}
+                </Button>
+                <Button variant="secondary" size="compact" onClick={() => setSelected(filteredIds, false)}>
+                    {t("results.deselectAll")}
+                </Button>
+                <Button
+                    variant="secondary"
+                    size="compact"
+                    disabled={filteredSafeIds.length === 0}
+                    onClick={() => setSelected(filteredSafeIds, true)}
+                >
+                    {t("results.selectSafe")}
+                </Button>
+                <Button
+                    variant="secondary"
+                    size="compact"
+                    disabled={filteredSafeIds.length === 0}
+                    onClick={() => setSelected(filteredSafeIds, false)}
+                >
+                    {t("results.deselectSafe")}
+                </Button>
+            </div>
 
             <ResultsTree candidates={filtered} />
 

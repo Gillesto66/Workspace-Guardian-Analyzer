@@ -21,7 +21,7 @@ impl HeuristicDetector for ArchiveDetector {
         Some(HeuristicMatch {
             matched_signal: format!("extension:.{extension}"),
             category: CleanupCategory::Archive,
-            risk: RiskLevel::Caution,
+            risk: RiskLevel::ReviewRecommended,
             confidence: Confidence::new(0.6),
             description: "Archive détectée par extension — vérifier avant suppression".to_string(),
         })

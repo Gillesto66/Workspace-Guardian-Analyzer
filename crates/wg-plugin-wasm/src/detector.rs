@@ -357,7 +357,7 @@ mod tests {
     /// WAT. Le module de démonstration réel (Phase 9.5, compilé depuis Rust) exerce, lui, une vraie
     /// analyse d'entrée.
     fn canned_response_wat() -> String {
-        let payload = r#"[{"ecosystem_id":"demo_monorepo","trigger_file":"/workspace/demo/lockfile.json","targets":[{"id":"stale_cache","pattern":"stale_cache","kind":"directory","risk":"manual","category":"other","description":"Cache obsolete detected by the demo plugin"}]}]"#;
+        let payload = r#"[{"ecosystem_id":"demo_monorepo","trigger_file":"/workspace/demo/lockfile.json","targets":[{"id":"stale_cache","pattern":"stale_cache","kind":"directory","risk":"advanced","category":"other","description":"Cache obsolete detected by the demo plugin"}]}]"#;
         // WAT string literals delimit on `"`, same as the JSON payload itself uses internally — escape
         // them for the `(data ...)` source text; `payload.len()` (used below for the packed pointer/
         // length the guest "returns") must stay the *unescaped* byte count actually written to memory.

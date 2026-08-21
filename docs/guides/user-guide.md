@@ -46,11 +46,13 @@ Chaque candidat au nettoyage porte un niveau de risque, jamais deviné au hasard
 | Niveau | Signification | Exemple |
 |---|---|---|
 | **Safe** | Reconnu par une règle contextuelle validée (trigger file présent) — régénérable avec une quasi-certitude. | `node_modules` à côté d'un `package.json` |
-| **Caution** | Reconnu, mais pouvant légitimement contenir des éléments commités intentionnellement — nécessite une vérification. | `dist/` (peut contenir des assets livrés) |
-| **Manual** | Détection heuristique ou agrégat brut de taille, sans garantie contextuelle — jamais sélectionnable en masse. | Un dossier volumineux sans règle reconnue |
+| **Review Recommended** | Reconnu, mais pouvant légitimement contenir des éléments commités intentionnellement — nécessite une vérification. | `dist/` (peut contenir des assets livrés) |
+| **Advanced** | Correspond à une règle personnalisée (plugin ou Custom Cleanup) ou nécessite une compréhension technique. | Une règle de nettoyage personnalisée créée par l'utilisateur |
+| **High Risk** | Détection heuristique ou agrégat brut de taille, sans garantie contextuelle — jamais sélectionnable en masse. | Un dossier volumineux sans règle reconnue |
 
-**Un dossier `Caution`/`Manual` sélectionné exige une revue individuelle** avant la confirmation finale — ce
-n'est pas un bug, c'est la garde-fou décrit dans docs/01-risques-cas-limites.md §8. Une liste de chemins
+**Un dossier `Review Recommended`/`Advanced`/`High Risk` sélectionné exige une revue individuelle** avant la
+confirmation finale — ce n'est pas un bug, c'est la garde-fou décrit dans docs/01-risques-cas-limites.md §8.
+Une liste de chemins
 (`.git`, `.hg`, `.svn`, `.jj`, `.ssh`, `.gnupg`) n'est **jamais** proposée, quelle que soit la règle
 correspondante.
 

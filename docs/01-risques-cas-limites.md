@@ -86,15 +86,16 @@ pnpm store links, etc.)**
 | Dossier nommé `node_modules` sans `package.json` associé (copie orpheline, artefact d'un ancien projet) | Doit tout de même pouvoir être signalé — mais avec un niveau de confiance différent (heuristique de nom seul, pas règle contextuelle validée). |
 
 **Mitigation (Impact: Critique / Probabilité: Moyenne)**
-- Chaque règle porte un **niveau de risque** (`Safe`, `Caution`, `Manual`) et un **niveau de confiance**
-  (0.0–1.0). Un dossier `dist` est marqué `Caution` par défaut (jamais `Safe`), nécessitant une
-  confirmation explicite distincte (case à cocher supplémentaire « inclure les éléments à vérifier »).
+- Chaque règle porte un **niveau de risque** (`Safe`, `ReviewRecommended`, `Advanced`, `HighRisk` depuis la
+  V3 — voir docs/adr/0014-risk-level-four-tiers.md) et un **niveau de confiance** (0.0–1.0). Un dossier
+  `dist` est marqué `ReviewRecommended` par défaut (jamais `Safe`), nécessitant une confirmation explicite
+  distincte (case à cocher supplémentaire « inclure les éléments à vérifier »).
 - Une liste de chemins **toujours exclus** (deny-list) est codée en dur et non désactivable :
   `.git`, `.hg`, `.svn`, `.jj`, tout dossier contenant un fichier caché de contrôle de version reconnu à
   sa racine directe. Voir doc 05 (moteur de règles) pour le détail du garde-fou.
 - Le cas "dossier reconnu par le nom sans trigger file" est traité comme candidat de la catégorie
-  heuristique « orphelin probable », avec confiance basse et risque `Caution`, jamais fusionné avec les
-  candidats contextuels `Safe`.
+  heuristique « orphelin probable », avec confiance basse et risque `ReviewRecommended`, jamais fusionné
+  avec les candidats contextuels `Safe`.
 - Dans un monorepo multi-écosystèmes, chaque trigger file est évalué indépendamment par répertoire ; deux
   règles peuvent cohabiter sur des sous-arbres différents sans conflit. Si deux règles ciblent
   exactement le même chemin, la règle au risque le plus restrictif (le plus prudent) l'emporte
@@ -151,8 +152,9 @@ pnpm store links, etc.)**
   indisponible, un dialogue explicite prévient que la suppression sera **définitive** et exige une
   confirmation textuelle supplémentaire (pas juste un bouton).
 - L'écran de validation affiche systématiquement : liste exhaustive des chemins, taille totale, niveau de
-  risque de chaque entrée, et un mode "revue individuelle" obligatoire pour tout candidat `Caution`/`Manual`
-  (impossible de les valider seulement via une case "tout sélectionner").
+  risque de chaque entrée, et un mode "revue individuelle" obligatoire pour tout candidat
+  `ReviewRecommended`/`Advanced`/`HighRisk` (impossible de les valider seulement via une case "tout
+  sélectionner").
 - Re-vérification de l'état (taille, date de modification, existence) juste avant l'action de suppression
   effective ; si un candidat a changé depuis le scan, il est automatiquement retiré du lot avec
   notification plutôt que supprimé sur la base d'une information périmée.

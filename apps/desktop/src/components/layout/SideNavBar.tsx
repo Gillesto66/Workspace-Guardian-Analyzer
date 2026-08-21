@@ -16,6 +16,8 @@ const NAV_ITEMS: NavItem[] = [
     { to: "/history", labelKey: "nav.history", icon: "history" },
     { to: "/reports", labelKey: "nav.reports", icon: "bar_chart" },
     { to: "/workspaces", labelKey: "nav.workspaces", icon: "workspaces" },
+    { to: "/system-plus", labelKey: "nav.systemPlus", icon: "cleaning_services" },
+    { to: "/custom-cleanup", labelKey: "nav.customCleanup", icon: "tune" },
     { to: "/settings", labelKey: "nav.settings", icon: "settings" },
 ];
 

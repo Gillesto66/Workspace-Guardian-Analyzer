@@ -40,6 +40,6 @@ targets:
   - id: dist
     pattern: dist
     kind: directory
-    risk: caution
+    risk: review-recommended
     category: build-cache
     description: "Répertoire de build — vérifier avant suppression, parfois commité intentionnellement"

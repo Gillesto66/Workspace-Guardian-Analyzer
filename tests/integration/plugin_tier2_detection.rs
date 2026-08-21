@@ -157,7 +157,7 @@ async fn a_demo_plugin_detects_a_cross_ecosystem_condition_the_tier1_rules_canno
     assert_eq!(rule_target_id, "monorepo_combined_cache");
     assert_eq!(
         risk,
-        RiskLevel::Manual,
+        RiskLevel::Advanced,
         "a Tier 2 detection must never default to Safe"
     );
 }

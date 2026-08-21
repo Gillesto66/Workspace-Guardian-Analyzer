@@ -1,16 +1,10 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/formatters";
 import { locateInTrash } from "@/lib/tauriClient";
 import type { CleanupHistoryItem } from "@/lib/types";
-
-function outcomeLabel(outcome: CleanupHistoryItem["outcome"]): string {
-    if (outcome === "MovedToTrash") return "Moved to trash";
-    if (outcome === "DeletedPermanently") return "Deleted permanently";
-    if (outcome === "SkippedStateChanged") return "Skipped (changed since scan)";
-    return `Failed: ${outcome.Failed.reason}`;
-}
 
 /**
  * Une ligne par élément d'une entrée d'historique (docs/09-roadmap-v2.md Phase 14, docs/adr/0012).
@@ -18,8 +12,19 @@ function outcomeLabel(outcome: CleanupHistoryItem["outcome"]): string {
  * une règle de domaine (le jalon le précise explicitement).
  */
 export function HistoryItemRow({ item }: { item: CleanupHistoryItem }) {
+    const { t } = useTranslation();
     const [message, setMessage] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+
+    const outcome = item.outcome;
+    const outcomeText =
+        outcome === "MovedToTrash"
+            ? t("history.outcomeMovedToTrash")
+            : outcome === "DeletedPermanently"
+              ? t("history.outcomeDeletedPermanently")
+              : outcome === "SkippedStateChanged"
+                ? t("history.outcomeSkipped")
+                : t("history.outcomeFailed", { reason: outcome.Failed.reason });
 
     async function handleLocate() {
         setBusy(true);
@@ -27,11 +32,9 @@ export function HistoryItemRow({ item }: { item: CleanupHistoryItem }) {
         try {
             const result = await locateInTrash(item.path);
             if (result.kind === "trash_root_only") {
-                setMessage(
-                    "Exact location isn't guaranteed on this OS — opened the system trash instead.",
-                );
+                setMessage(t("history.locateTrashRootOnly"));
             } else if (result.kind === "not_found") {
-                setMessage("This item could no longer be found in the trash.");
+                setMessage(t("history.locateNotFound"));
             }
         } finally {
             setBusy(false);
@@ -52,7 +55,7 @@ export function HistoryItemRow({ item }: { item: CleanupHistoryItem }) {
                         {formatBytes(item.size)}
                     </span>
                     <span className="font-label-caps text-label-caps text-on-surface-variant">
-                        {outcomeLabel(item.outcome)}
+                        {outcomeText}
                     </span>
                     {item.outcome === "MovedToTrash" && (
                         <Button
@@ -64,7 +67,7 @@ export function HistoryItemRow({ item }: { item: CleanupHistoryItem }) {
                             <span className="material-symbols-outlined text-[16px]">
                                 folder_open
                             </span>
-                            Locate in trash
+                            {t("history.locateInTrash")}
                         </Button>
                     )}
                 </div>

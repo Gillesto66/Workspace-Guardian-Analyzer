@@ -10,9 +10,11 @@ use std::sync::Arc;
 use tokio::sync::Mutex;
 
 use wg_application::use_cases::{
-    ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase, ManageExclusionsUseCase,
+    EvaluateCustomRuleUseCase, ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase,
+    ManageCustomRulesUseCase, ManageDeletionBehaviorUseCase, ManageExclusionsUseCase,
     ManageFavoritesUseCase, ManagePluginsUseCase, ManageReportBrandingUseCase,
-    ManageScanProfilesUseCase, ResumeScanUseCase, ScanWorkspaceUseCase, WorkspaceDashboardUseCase,
+    ManageScanProfilesUseCase, ResumeScanUseCase, ScanSystemResiduesUseCase, ScanWorkspaceUseCase,
+    WorkspaceDashboardUseCase,
 };
 use wg_domain::ports::{
     ConfigRepositoryPort, FileSystemPort, HistoryRepositoryPort, PluginDetectorPort,
@@ -23,6 +25,7 @@ use wg_infra_fs::{DryRunFileSystemDecorator, RealFileSystem};
 use wg_infra_history::JsonlHistoryRepository;
 use wg_infra_report::ReportGenerator;
 use wg_infra_rules::YamlRulesRepository;
+use wg_infra_system_residues::SystemResidueDetector;
 use wg_infra_trash::SystemTrash;
 use wg_plugin_wasm::{NullPluginDetector, WasmPluginDetector};
 
@@ -80,7 +83,7 @@ pub fn build_state() -> AppState {
         scan_workspace,
         scan_workspace_dry_run,
         execute_cleanup: Arc::new(ExecuteCleanupUseCase::new(
-            real_file_system,
+            real_file_system.clone(),
             real_trash.clone(),
             history.clone(),
             false,
@@ -97,6 +100,15 @@ pub fn build_state() -> AppState {
         manage_plugins: Arc::new(ManagePluginsUseCase::new(config.clone(), plugin_detector)),
         manage_scan_profiles: Arc::new(ManageScanProfilesUseCase::new(config.clone())),
         manage_report_branding: Arc::new(ManageReportBrandingUseCase::new(config.clone())),
+        manage_deletion_behavior: Arc::new(ManageDeletionBehaviorUseCase::new(config.clone())),
+        scan_system_residues: Arc::new(ScanSystemResiduesUseCase::new(Arc::new(
+            SystemResidueDetector::new(),
+        ))),
+        manage_custom_rules: Arc::new(ManageCustomRulesUseCase::new(config.clone())),
+        evaluate_custom_rule: Arc::new(EvaluateCustomRuleUseCase::new(
+            real_file_system.clone(),
+            config.clone(),
+        )),
         workspace_dashboard: Arc::new(WorkspaceDashboardUseCase::new(config, history.clone())),
         load_history: Arc::new(LoadHistoryUseCase::new(history)),
         trash: real_trash,

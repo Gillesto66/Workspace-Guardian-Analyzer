@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -16,6 +16,19 @@ export function ScanPage() {
     const [isDragActive, setIsDragActive] = useState(false);
     const [followSymlinks, setFollowSymlinks] = useState(false);
     const [dryRun, setDryRun] = useState(false);
+
+    // `outcome`/`status` viennent d'un store global (docs/03-arborescence.md `useScanProgress`), pas d'un
+    // état dérivé de `selectedPath` — sans cette vérification, sélectionner un nouveau dossier après un
+    // premier scan terminé continuerait d'afficher les statistiques de l'ancien dossier sous le chemin du
+    // nouveau (résultats incohérents, mission V3 axe 1.2).
+    const outcomeMatchesSelectedPath = useMemo(
+        () =>
+            status === "completed" &&
+            outcome !== null &&
+            selectedPath !== null &&
+            outcome.session.roots.includes(selectedPath),
+        [status, outcome, selectedPath],
+    );
 
     useEffect(() => {
         // Le mode Playwright (docs/adr/0007) tourne dans un navigateur ordinaire, sans webview Tauri :
@@ -123,11 +136,11 @@ export function ScanPage() {
                         <div className="card-level-1 card-level-1-hover flex items-center justify-between rounded-xl p-8">
                             <div>
                                 <h4 className="font-label-caps text-label-caps mb-2 uppercase tracking-wider text-on-surface-variant">
-                                    {status === "completed" && outcome
+                                    {outcomeMatchesSelectedPath && outcome
                                         ? t("scan.lastScanReclaimable")
                                         : t("scan.readyToAnalyze")}
                                 </h4>
-                                {status === "completed" && outcome ? (
+                                {outcomeMatchesSelectedPath && outcome ? (
                                     <div className="flex items-baseline gap-2">
                                         <span className="font-display-lg text-display-lg text-primary tracking-tight">
                                             {formatBytes(outcome.session.stats.reclaimable_bytes)}
@@ -145,7 +158,7 @@ export function ScanPage() {
                             </Button>
                         </div>
 
-                        {status === "completed" && outcome && (
+                        {outcomeMatchesSelectedPath && outcome && (
                             <div className="grid grid-cols-1 gap-gutter md:grid-cols-3">
                                 <div className="card-level-1 rounded-xl border-l-2 border-l-surface-variant p-4">
                                     <p className="font-label-caps text-label-caps mb-1 uppercase text-on-surface-variant">

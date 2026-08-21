@@ -82,7 +82,7 @@ mod tests {
             kind: CandidateKind::Directory,
             size: FileSize::bytes(size_bytes),
             origin: CandidateOrigin::RawSizeAggregate,
-            risk: RiskLevel::Manual,
+            risk: RiskLevel::HighRisk,
             confidence: Confidence::new(0.0),
             category: CleanupCategory::Other,
             last_modified: SystemTime::now(),

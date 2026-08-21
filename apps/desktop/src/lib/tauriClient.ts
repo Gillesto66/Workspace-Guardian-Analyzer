@@ -14,6 +14,9 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
     CleanupCandidate,
     CleanupHistoryEntry,
+    CustomRule,
+    DeletionBehavior,
+    DeletionStrategy,
     LocateInTrashResult,
     PluginDescriptor,
     ReportBranding,
@@ -150,6 +153,8 @@ export interface ExecuteCleanupRequest {
     items: CleanupCandidate[];
     reviewedCandidateIds: string[];
     dryRun: boolean;
+    /** V3 Axe 4 — absent/`undefined` conserve le comportement historique (repli automatique trash→permanent). */
+    deletionStrategy?: DeletionStrategy;
 }
 
 export async function executeCleanup(request: ExecuteCleanupRequest): Promise<CleanupHistoryEntry> {
@@ -199,4 +204,38 @@ export async function setReportBranding(branding: ReportBranding): Promise<Repor
  * depuis l'historique et les favoris déjà persistés, ne déclenche jamais de scan. */
 export async function getWorkspaceDashboard(): Promise<WorkspaceSummary[]> {
     return callCommand<WorkspaceSummary[]>("get_workspace_dashboard");
+}
+
+/** Préférence globale de suppression (V3 Axe 4, docs/11-roadmap-v3.md Phase 5). */
+export async function getDeletionBehavior(): Promise<DeletionBehavior> {
+    return callCommand<DeletionBehavior>("get_deletion_behavior");
+}
+
+export async function setDeletionBehavior(behavior: DeletionBehavior): Promise<DeletionBehavior> {
+    return callCommand<DeletionBehavior>("set_deletion_behavior", { behavior });
+}
+
+/** Mode System Plus (V3, docs/adr/0015, docs/11-roadmap-v3.md Phase 6) — résidus d'applications avec
+ * preuve croisée, jamais déclenché automatiquement, uniquement sur demande explicite de l'utilisateur. */
+export async function scanSystemResidues(): Promise<CleanupCandidate[]> {
+    return callCommand<CleanupCandidate[]>("scan_system_residues");
+}
+
+/** Mode Custom Cleanup (V3, docs/adr/0016, docs/11-roadmap-v3.md Phase 7). */
+export async function listCustomRules(): Promise<CustomRule[]> {
+    return callCommand<CustomRule[]>("list_custom_rules");
+}
+
+export async function saveCustomRule(rule: CustomRule): Promise<CustomRule[]> {
+    return callCommand<CustomRule[]>("save_custom_rule", { rule });
+}
+
+export async function deleteCustomRule(id: string): Promise<CustomRule[]> {
+    return callCommand<CustomRule[]>("delete_custom_rule", { id });
+}
+
+/** Aperçu d'une règle — jamais persistée par cet appel (mission V3 §10, aperçu obligatoire avant toute
+ * exécution). */
+export async function evaluateCustomRule(rule: CustomRule): Promise<CleanupCandidate[]> {
+    return callCommand<CleanupCandidate[]>("evaluate_custom_rule", { rule });
 }

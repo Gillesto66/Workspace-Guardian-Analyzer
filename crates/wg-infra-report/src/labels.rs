@@ -14,8 +14,9 @@ pub(crate) fn kind_label(kind: CandidateKind) -> &'static str {
 pub(crate) fn risk_label(risk: RiskLevel) -> &'static str {
     match risk {
         RiskLevel::Safe => "safe",
-        RiskLevel::Caution => "caution",
-        RiskLevel::Manual => "manual",
+        RiskLevel::ReviewRecommended => "review-recommended",
+        RiskLevel::Advanced => "advanced",
+        RiskLevel::HighRisk => "high-risk",
     }
 }
 
@@ -32,6 +33,7 @@ pub(crate) fn category_label(category: CleanupCategory) -> &'static str {
         CleanupCategory::IsoImage => "iso-image",
         CleanupCategory::LargeBinary => "large-binary",
         CleanupCategory::DuplicateFile => "duplicate-file",
+        CleanupCategory::AppResidue => "app-residue",
         CleanupCategory::Other => "other",
     }
 }
@@ -69,5 +71,13 @@ pub(crate) fn origin_label(origin: &CandidateOrigin) -> String {
                 duplicate_of.display()
             )
         }
+        CandidateOrigin::SystemResidue {
+            associated_app_name,
+            ..
+        } => format!(
+            "system_residue:{}",
+            associated_app_name.as_deref().unwrap_or("unknown")
+        ),
+        CandidateOrigin::CustomRule { rule_id, .. } => format!("custom_rule:{rule_id}"),
     }
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { createHashRouter } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { ScanPage } from "@/features/scan/ScanPage";
@@ -20,6 +21,14 @@ const SettingsPage = lazy(() =>
 const WorkspacesPage = lazy(() =>
     import("@/features/workspaces/WorkspacesPage").then((m) => ({ default: m.WorkspacesPage })),
 );
+const SystemPlusPage = lazy(() =>
+    import("@/features/systemPlus/SystemPlusPage").then((m) => ({ default: m.SystemPlusPage })),
+);
+const CustomCleanupPage = lazy(() =>
+    import("@/features/customCleanup/CustomCleanupPage").then((m) => ({
+        default: m.CustomCleanupPage,
+    })),
+);
 
 function withShell(page: ReactNode) {
     return (
@@ -30,7 +39,8 @@ function withShell(page: ReactNode) {
 }
 
 function PageLoadingFallback() {
-    return <p className="font-body-md text-body-md text-on-surface-variant">Loading…</p>;
+    const { t } = useTranslation();
+    return <p className="font-body-md text-body-md text-on-surface-variant">{t("common.loading")}</p>;
 }
 
 export const router = createHashRouter([
@@ -40,5 +50,7 @@ export const router = createHashRouter([
     { path: "/history", element: withShell(<HistoryPage />) },
     { path: "/reports", element: withShell(<ReportsPage />) },
     { path: "/workspaces", element: withShell(<WorkspacesPage />) },
+    { path: "/system-plus", element: withShell(<SystemPlusPage />) },
+    { path: "/custom-cleanup", element: withShell(<CustomCleanupPage />) },
     { path: "/settings", element: withShell(<SettingsPage />) },
 ]);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { formatBytes, formatDate } from "@/lib/formatters";
 import type { CleanupHistoryEntry } from "@/lib/types";
@@ -10,6 +11,7 @@ import { HistoryItemRow } from "./HistoryItemRow";
  * (docs/09-roadmap-v2.md Phase 14) — chaque élément porte sa propre action "Locate in trash".
  */
 export function HistoryEntryRow({ entry }: { entry: CleanupHistoryEntry }) {
+    const { t } = useTranslation();
     const [expanded, setExpanded] = useState(false);
 
     return (
@@ -34,11 +36,11 @@ export function HistoryEntryRow({ entry }: { entry: CleanupHistoryEntry }) {
                                 : "bg-secondary-container/20 text-secondary"
                         }`}
                     >
-                        {entry.dry_run ? "Dry run" : "Real"}
+                        {entry.dry_run ? t("history.dryRun") : t("history.real")}
                     </span>
                 </div>
                 <div className="font-body-md text-body-md col-span-3 text-on-surface-variant">
-                    {entry.items.length} item(s)
+                    {t("history.itemCount", { count: entry.items.length })}
                 </div>
                 <div className="font-code-sm text-code-sm col-span-3 text-right font-medium text-secondary">
                     {formatBytes(entry.total_reclaimed)}

@@ -1,10 +1,16 @@
 import { useTranslation } from "react-i18next";
 
 import type { CleanupCategory, RiskLevel } from "@/lib/types";
-import { categoryLabel } from "@/lib/labels";
+import { categoryLabel, riskLabel } from "@/lib/labels";
 import { useFiltersStore } from "@/stores/filtersStore";
 
-const RISK_OPTIONS: Array<RiskLevel | "all"> = ["all", "safe", "caution", "manual"];
+const RISK_OPTIONS: Array<RiskLevel | "all"> = [
+    "all",
+    "safe",
+    "review-recommended",
+    "advanced",
+    "high-risk",
+];
 const CATEGORY_OPTIONS: Array<CleanupCategory | "all"> = [
     "all",
     "dependencies",
@@ -18,6 +24,7 @@ const CATEGORY_OPTIONS: Array<CleanupCategory | "all"> = [
     "iso-image",
     "large-binary",
     "duplicate-file",
+    "app-residue",
     "other",
 ];
 
@@ -45,7 +52,7 @@ export function FiltersBar() {
             >
                 {RISK_OPTIONS.map((option) => (
                     <option key={option} value={option}>
-                        {option === "all" ? t("results.allRiskLevels") : option}
+                        {option === "all" ? t("results.allRiskLevels") : riskLabel(option)}
                     </option>
                 ))}
             </select>
