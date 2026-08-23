@@ -20,7 +20,11 @@ tracing = { workspace = true }
 # dans `wg-infra-fs` pour la détection de montage/disque rotatif) : l'énumération de sous-clés et de valeurs
 # de longueur variable exige une gestion manuelle non triviale (`ERROR_MORE_DATA`, redimensionnement de
 # tampon) que ce crate encapsule déjà de façon éprouvée, pour un risque de sécurité proportionné (lecture
-# seule d'une ruche registre standard, jamais d'écriture).
+# seule d'une ruche registre standard, jamais d'écriture). `cargo deny` signale une seconde version de
+# winreg dans l'arbre (tirée par la chaîne de build Tauri, embed-resource/tauri-winres) — un simple
+# avertissement (`bans ok` malgré ce doublon, docs/08-dependances.md), volontairement non "corrigé" en
+# alignant la version ici : cela introduirait un risque de rupture d'API non vérifiable dans cet
+# environnement pour une entrée qui ne bloque déjà pas la CI.
 winreg = "0.52"
 
 [dev-dependencies]

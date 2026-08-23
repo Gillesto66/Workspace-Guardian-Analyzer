@@ -53,9 +53,7 @@ test.beforeEach(async ({ page }) => {
             }
 
             window.__E2E_MOCKS__ = {
-                invoke: async (command, args) => {
-                    const request = (args as { request?: Record<string, unknown> } | undefined)
-                        ?.request;
+                invoke: async (command) => {
                     switch (command) {
                         case "__dialog_open_directory__":
                             browseCallCount += 1;

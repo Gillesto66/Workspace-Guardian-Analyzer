@@ -182,9 +182,10 @@ impl ExecuteCleanupUseCase {
                     // Corbeille explicitement demandée mais indisponible : jamais un repli silencieux
                     // vers la suppression définitive quand l'utilisateur a exigé la corbeille (V3 Axe 4).
                     CleanupOutcome::Failed {
-                        reason: "corbeille indisponible pour ce chemin — suppression annulée (Move to \
+                        reason:
+                            "corbeille indisponible pour ce chemin — suppression annulée (Move to \
                                  Trash exigé explicitement)"
-                            .to_string(),
+                                .to_string(),
                     }
                 }
             }
@@ -371,7 +372,8 @@ mod tests {
     async fn a_caution_candidate_without_individual_review_is_refused() {
         let fs = Arc::new(InMemoryFileSystem::new());
         fs.insert_file("root/dist/bundle.js", 2_000);
-        let candidate = candidate_for(&fs, "root/dist/bundle.js", RiskLevel::ReviewRecommended).await;
+        let candidate =
+            candidate_for(&fs, "root/dist/bundle.js", RiskLevel::ReviewRecommended).await;
 
         let use_case = use_case(fs, Arc::new(InMemoryHistory::default()));
         let entry = use_case
@@ -394,7 +396,8 @@ mod tests {
     async fn a_caution_candidate_with_individual_review_is_deleted() {
         let fs = Arc::new(InMemoryFileSystem::new());
         fs.insert_file("root/dist/bundle.js", 2_000);
-        let candidate = candidate_for(&fs, "root/dist/bundle.js", RiskLevel::ReviewRecommended).await;
+        let candidate =
+            candidate_for(&fs, "root/dist/bundle.js", RiskLevel::ReviewRecommended).await;
         let mut reviewed = HashSet::new();
         reviewed.insert(candidate.id);
 
@@ -494,12 +497,8 @@ mod tests {
         fs.insert_file("root/node_modules/pkg/index.js", 1_000);
         let candidate = candidate_for(&fs, "root/node_modules", RiskLevel::Safe).await;
 
-        let use_case = ExecuteCleanupUseCase::new(
-            fs.clone(),
-            fs,
-            Arc::new(InMemoryHistory::default()),
-            false,
-        );
+        let use_case =
+            ExecuteCleanupUseCase::new(fs.clone(), fs, Arc::new(InMemoryHistory::default()), false);
         let entry = use_case
             .execute(CleanupRequest {
                 session_id: ScanSessionId::new(),

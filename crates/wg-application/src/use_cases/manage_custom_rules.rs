@@ -53,7 +53,9 @@ impl ManageCustomRulesUseCase {
         }
 
         let mut config = self.config.load()?;
-        config.custom_rules.retain(|existing| existing.id != rule.id);
+        config
+            .custom_rules
+            .retain(|existing| existing.id != rule.id);
         config.custom_rules.push(rule);
         self.config.save(&config)?;
         Ok(config.custom_rules)
@@ -114,6 +116,21 @@ mod tests {
         assert_eq!(use_case.list().unwrap(), saved);
     }
 
+    // Chemin critique dépendant de l'OS de compilation — même raison que les tests équivalents de
+    // `wg_domain::services::custom_rules` (`is_system_critical_path` est platform-gated : `/etc` n'est
+    // jamais dans la liste critique compilée pour Windows, et inversement pour `C:\Windows` sur Unix).
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn saving_a_rule_targeting_a_system_critical_root_is_refused() {
+        let use_case = ManageCustomRulesUseCase::new(Arc::new(InMemoryConfig::default()));
+
+        let result = use_case.save(rule("r1", r"C:\Windows"));
+
+        assert!(result.is_err());
+        assert!(use_case.list().unwrap().is_empty());
+    }
+
+    #[cfg(not(target_os = "windows"))]
     #[test]
     fn saving_a_rule_targeting_a_system_critical_root_is_refused() {
         let use_case = ManageCustomRulesUseCase::new(Arc::new(InMemoryConfig::default()));

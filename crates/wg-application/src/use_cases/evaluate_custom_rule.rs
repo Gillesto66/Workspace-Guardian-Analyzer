@@ -38,8 +38,14 @@ pub struct EvaluateCustomRuleUseCase {
 }
 
 impl EvaluateCustomRuleUseCase {
-    pub fn new(file_system: Arc<dyn FileSystemPort>, config: Arc<dyn ConfigRepositoryPort>) -> Self {
-        Self { file_system, config }
+    pub fn new(
+        file_system: Arc<dyn FileSystemPort>,
+        config: Arc<dyn ConfigRepositoryPort>,
+    ) -> Self {
+        Self {
+            file_system,
+            config,
+        }
     }
 
     /// Toujours un aperçu au sens strict : cette méthode ne fait jamais qu'énumérer des candidats,

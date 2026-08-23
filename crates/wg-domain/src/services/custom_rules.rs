@@ -36,9 +36,7 @@ pub fn matches(entry: &EntryInfo, rule: &CustomRule, now: SystemTime) -> bool {
 
     if let Some(min_age_days) = rule.min_age_days {
         let min_age = Duration::from_secs(u64::from(min_age_days) * SECONDS_PER_DAY);
-        let age = now
-            .duration_since(entry.modified)
-            .unwrap_or(Duration::ZERO);
+        let age = now.duration_since(entry.modified).unwrap_or(Duration::ZERO);
         if age < min_age {
             return false;
         }
@@ -173,10 +171,18 @@ mod tests {
         let matching_rule = rule(&["log"], Some(1_000), Some(30));
 
         let all_conditions_met = file_entry("server.log", 2_000, 60);
-        assert!(matches(&all_conditions_met, &matching_rule, SystemTime::now()));
+        assert!(matches(
+            &all_conditions_met,
+            &matching_rule,
+            SystemTime::now()
+        ));
 
         let wrong_extension = file_entry("server.txt", 2_000, 60);
-        assert!(!matches(&wrong_extension, &matching_rule, SystemTime::now()));
+        assert!(!matches(
+            &wrong_extension,
+            &matching_rule,
+            SystemTime::now()
+        ));
 
         let too_small = file_entry("server.log", 500, 60);
         assert!(!matches(&too_small, &matching_rule, SystemTime::now()));
@@ -188,7 +194,11 @@ mod tests {
     #[test]
     fn extension_matching_is_case_insensitive() {
         let entry = file_entry("SERVER.LOG", 1, 0);
-        assert!(matches(&entry, &rule(&["log"], None, None), SystemTime::now()));
+        assert!(matches(
+            &entry,
+            &rule(&["log"], None, None),
+            SystemTime::now()
+        ));
     }
 
     #[cfg(target_os = "windows")]

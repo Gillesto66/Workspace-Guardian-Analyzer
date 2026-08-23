@@ -161,9 +161,7 @@ pub async fn delete_scan_profile(
 
 /// Préférence globale de suppression (V3 Axe 4, docs/11-roadmap-v3.md Phase 5).
 #[tauri::command]
-pub async fn get_deletion_behavior(
-    state: State<'_, AppState>,
-) -> Result<DeletionBehavior, String> {
+pub async fn get_deletion_behavior(state: State<'_, AppState>) -> Result<DeletionBehavior, String> {
     let use_case = state.manage_deletion_behavior.clone();
     tokio::task::spawn_blocking(move || use_case.get())
         .await

@@ -41,9 +41,11 @@ jobs:
 
       - name: test de reprise après panne (xlarge, #[ignore] en temps normal — nightly uniquement)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          cargo test --workspace --release -- --ignored --exact \
-            a_forced_interruption_then_resume_neither_recounts_nor_omits_any_bucket_on_xlarge
+        # Une seule ligne, jamais de continuation `\` (docs/08-dépendances) : le shell par défaut d'un
+        # `run:` GitHub Actions est PowerShell sur `windows-latest`, qui n'interprète pas `\` en fin de
+        # ligne comme bash — la ligne suivante serait exécutée comme une commande séparée (le nom du test
+        # interprété comme une cmdlet introuvable), pas comme un argument continué.
+        run: cargo test --workspace --release -- --ignored --exact a_forced_interruption_then_resume_neither_recounts_nor_omits_any_bucket_on_xlarge
 
       - name: profil mémoire dhat sur le preset large (nightly uniquement, jamais comparé à l'historique
           de durée — voir perf/README.md)

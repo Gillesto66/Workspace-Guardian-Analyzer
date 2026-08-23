@@ -82,7 +82,9 @@ trash = "5"
 # synchrones, un appel `detect` par dossier) — retirer des features sans pouvoir compiler serait une
 # optimisation non mesurée (interdite, CLAUDE.md). À revisiter une fois `cargo tree`/la taille du binaire
 # mesurables (docs/08-dependances.md).
-wasmtime = "46"
+# Version plancher relevée à 46.0.2 (RUSTSEC-2026-0222/0223, `cargo deny check advisories`) — correctifs
+# de sécurité, pas un changement de fonctionnalité.
+wasmtime = "46.0.2"
 
 # Test-only, used by wg-testkit for deterministic synthetic trees
 fastrand = "2"

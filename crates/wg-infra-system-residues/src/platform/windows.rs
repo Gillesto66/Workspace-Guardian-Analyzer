@@ -127,9 +127,7 @@ fn directory_size(path: &Path, remaining_depth: u8) -> u64 {
     entries
         .filter_map(Result::ok)
         .map(|entry| match entry.metadata() {
-            Ok(metadata) if metadata.is_dir() => {
-                directory_size(&entry.path(), remaining_depth - 1)
-            }
+            Ok(metadata) if metadata.is_dir() => directory_size(&entry.path(), remaining_depth - 1),
             Ok(metadata) => metadata.len(),
             Err(_) => 0,
         })
