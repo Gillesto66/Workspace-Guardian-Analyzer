@@ -117,7 +117,9 @@ export function CustomRuleForm({ onPreview, onSave, isBusy }: CustomRuleFormProp
                             <button
                                 type="button"
                                 onClick={() =>
-                                    setLocations((prev) => prev.filter((value) => value !== location))
+                                    setLocations((prev) =>
+                                        prev.filter((value) => value !== location),
+                                    )
                                 }
                                 aria-label={t("customCleanup.removeLocation")}
                                 className="text-outline hover:text-error"

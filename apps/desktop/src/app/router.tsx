@@ -40,7 +40,9 @@ function withShell(page: ReactNode) {
 
 function PageLoadingFallback() {
     const { t } = useTranslation();
-    return <p className="font-body-md text-body-md text-on-surface-variant">{t("common.loading")}</p>;
+    return (
+        <p className="font-body-md text-body-md text-on-surface-variant">{t("common.loading")}</p>
+    );
 }
 
 export const router = createHashRouter([

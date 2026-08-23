@@ -92,7 +92,9 @@ fn locate_in_trash_sync(original_path: &Path) -> Result<TrashLocation, DomainErr
     let normalized_query = normalize_for_lookup(original_path);
     let Some(item) = items.iter().find(|item| {
         let candidate = item.original_path();
-        candidate.as_path() == original_path || normalize_for_lookup(&candidate) == normalized_query
+        candidate.as_path() == original_path
+            || normalize_for_lookup(&candidate) == normalized_query
+            || stem_matches_within_same_directory(&candidate, original_path)
     }) else {
         return Ok(TrashLocation::NotFound);
     };
@@ -122,6 +124,30 @@ fn normalize_for_lookup(path: &Path) -> PathBuf {
         _ => path.to_path_buf(),
     };
     PathBuf::from(resolved.to_string_lossy().to_ascii_lowercase())
+}
+
+/// Repli additionnel observé en CI (runner Windows, 2026) : `item.original_path()` peut revenir amputé de
+/// son extension pour un fichier de type "connu" de l'Explorateur (ex. `.txt`) — un comportement de l'API
+/// Shell sous-jacente à `trash::os_limited::list()` (probablement une variante `SIGDN` qui masque les
+/// extensions connues), pas une régression de `normalize_for_lookup` ci-dessus. Dernier recours seulement,
+/// après l'égalité stricte et la normalisation court/long-nom+casse : même dossier normalisé et même nom
+/// de fichier hors extension. Gated identiquement à son unique appelant (`locate_in_trash_sync` ci-dessus) :
+/// `normalize_for_lookup`, dont elle dépend, n'existe pas sur macOS.
+#[cfg(any(windows, all(unix, not(target_os = "macos"))))]
+fn stem_matches_within_same_directory(candidate: &Path, query: &Path) -> bool {
+    let candidate = normalize_for_lookup(candidate);
+    let query = normalize_for_lookup(query);
+    match (
+        candidate.parent(),
+        query.parent(),
+        candidate.file_stem(),
+        query.file_stem(),
+    ) {
+        (Some(candidate_parent), Some(query_parent), Some(candidate_stem), Some(query_stem)) => {
+            candidate_parent == query_parent && candidate_stem == query_stem
+        }
+        _ => false,
+    }
 }
 
 #[cfg(windows)]
@@ -236,6 +262,30 @@ mod tests {
             !target_dir.exists(),
             "the directory must no longer exist at its original location"
         );
+    }
+
+    #[cfg(any(windows, all(unix, not(target_os = "macos"))))]
+    #[test]
+    fn stem_matches_within_same_directory_matches_the_same_stem_with_a_different_extension() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let query = dir.path().join("locate_me.txt");
+        // Simule un `original_path()` renvoyé sans extension par l'API Shell (repli observé en CI).
+        let candidate_without_extension = dir.path().join("locate_me");
+
+        assert!(stem_matches_within_same_directory(
+            &candidate_without_extension,
+            &query,
+        ));
+    }
+
+    #[cfg(any(windows, all(unix, not(target_os = "macos"))))]
+    #[test]
+    fn stem_matches_within_same_directory_never_matches_a_genuinely_different_file() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let query = dir.path().join("locate_me.txt");
+        let unrelated_file = dir.path().join("something_else.txt");
+
+        assert!(!stem_matches_within_same_directory(&unrelated_file, &query));
     }
 
     #[tokio::test]

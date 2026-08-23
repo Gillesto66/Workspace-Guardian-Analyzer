@@ -6,14 +6,26 @@ export interface TutorialStep {
 
 /** Les 10 étapes demandées (mission V3 §5) — mêmes clés i18n dans les 3 dictionnaires (en/fr/es). */
 export const TUTORIAL_STEPS: TutorialStep[] = [
-    { titleKey: "tutorial.stepDashboardTitle", bodyKey: "tutorial.stepDashboardBody", icon: "dashboard" },
+    {
+        titleKey: "tutorial.stepDashboardTitle",
+        bodyKey: "tutorial.stepDashboardBody",
+        icon: "dashboard",
+    },
     {
         titleKey: "tutorial.stepAddFolderTitle",
         bodyKey: "tutorial.stepAddFolderBody",
         icon: "create_new_folder",
     },
-    { titleKey: "tutorial.stepStartScanTitle", bodyKey: "tutorial.stepStartScanBody", icon: "play_arrow" },
-    { titleKey: "tutorial.stepConfidenceTitle", bodyKey: "tutorial.stepConfidenceBody", icon: "verified" },
+    {
+        titleKey: "tutorial.stepStartScanTitle",
+        bodyKey: "tutorial.stepStartScanBody",
+        icon: "play_arrow",
+    },
+    {
+        titleKey: "tutorial.stepConfidenceTitle",
+        bodyKey: "tutorial.stepConfidenceBody",
+        icon: "verified",
+    },
     {
         titleKey: "tutorial.stepSelectSafeTitle",
         bodyKey: "tutorial.stepSelectSafeBody",

@@ -64,6 +64,12 @@ export function originLabel(origin: CandidateOrigin): string {
 
 /** Mode de nettoyage dérivé de l'origine (V3) — miroir de `CandidateOrigin::mode` côté Rust. */
 export function candidateMode(origin: CandidateOrigin): CleanupMode {
+    // `origin` peut être le littéral `"RawSizeAggregate"` (pas un objet) : ce cas doit être écarté avant
+    // tout `in`, sans quoi TypeScript refuse l'opérateur sur une union incluant un membre `string` — même
+    // ordre que `originLabel` ci-dessus.
+    if (origin === "RawSizeAggregate") {
+        return "developer";
+    }
     if ("SystemResidue" in origin) {
         return "system-plus";
     }

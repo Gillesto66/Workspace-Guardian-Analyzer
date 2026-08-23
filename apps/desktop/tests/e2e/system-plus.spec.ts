@@ -14,14 +14,16 @@ const RESIDUE_CANDIDATE = {
     origin: {
         SystemResidue: {
             associated_app_name: "GhostApp",
-            evidence: "Aucune des 40 applications installées recensées ne correspond à « GhostApp »",
+            evidence:
+                "Aucune des 40 applications installées recensées ne correspond à « GhostApp »",
         },
     },
     risk: "review-recommended",
     confidence: 0.6,
     category: "app-residue",
     last_modified: { secs_since_epoch: 1_690_000_000, nanos_since_epoch: 0 },
-    description: "Résidu potentiel : dossier « GhostApp » sans application installée correspondante",
+    description:
+        "Résidu potentiel : dossier « GhostApp » sans application installée correspondante",
     is_excluded_permanently: false,
     is_favorite: false,
 };

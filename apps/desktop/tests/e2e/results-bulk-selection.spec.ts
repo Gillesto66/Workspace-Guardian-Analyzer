@@ -144,7 +144,9 @@ async function scanAndOpenResults(page: Page) {
 test("Select Safe checks only the Safe candidate, never Review Recommended", async ({ page }) => {
     await scanAndOpenResults(page);
 
-    const safeCheckbox = page.getByRole("checkbox", { name: "Select /mock/workspace/node_modules" });
+    const safeCheckbox = page.getByRole("checkbox", {
+        name: "Select /mock/workspace/node_modules",
+    });
     const reviewCheckbox = page.getByRole("checkbox", { name: "Select /mock/workspace/dist" });
 
     await page.getByRole("button", { name: "Select Safe" }).click();
@@ -161,7 +163,9 @@ test("Select Safe checks only the Safe candidate, never Review Recommended", asy
 test("Select All checks every visible candidate, Deselect All clears them", async ({ page }) => {
     await scanAndOpenResults(page);
 
-    const safeCheckbox = page.getByRole("checkbox", { name: "Select /mock/workspace/node_modules" });
+    const safeCheckbox = page.getByRole("checkbox", {
+        name: "Select /mock/workspace/node_modules",
+    });
     const reviewCheckbox = page.getByRole("checkbox", { name: "Select /mock/workspace/dist" });
 
     await page.getByRole("button", { name: "Select All" }).click();

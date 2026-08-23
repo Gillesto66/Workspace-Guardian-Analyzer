@@ -50,7 +50,9 @@ export function WorkspaceTrendChart({ trend }: WorkspaceTrendChartProps) {
                         labelFormatter={(label) => formatDate(String(label))}
                         formatter={(value, name) => [
                             formatBytes(Number(value)),
-                            name === "detected" ? t("workspaces.detected") : t("workspaces.reclaimed"),
+                            name === "detected"
+                                ? t("workspaces.detected")
+                                : t("workspaces.reclaimed"),
                         ]}
                         contentStyle={{
                             background: "var(--surface-container-high)",

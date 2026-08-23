@@ -27,28 +27,33 @@ export function useScanProgress() {
     const { t } = useTranslation();
     const state = useScanStore();
 
-    const start = useCallback(async (path: string, options: StartScanOptions) => {
-        useScanStore.getState().reset(path);
+    const start = useCallback(
+        async (path: string, options: StartScanOptions) => {
+            useScanStore.getState().reset(path);
 
-        const { scanHandle } = await startScan({
-            path,
-            followSymlinks: options.followSymlinks,
-            dryRun: options.dryRun,
-        });
-        useScanStore.getState().setScanHandle(scanHandle);
+            const { scanHandle } = await startScan({
+                path,
+                followSymlinks: options.followSymlinks,
+                dryRun: options.dryRun,
+            });
+            useScanStore.getState().setScanHandle(scanHandle);
 
-        await onScanProgress(scanHandle, (events) => useScanStore.getState().appendEvents(events));
-        await onScanResult(scanHandle, (outcome) => {
-            useScanStore.getState().setOutcome(outcome);
-            void notifyScanCompleted(
-                t("app.title"),
-                t("scan.notificationScanComplete", {
-                    size: formatBytes(outcome.session.stats.reclaimable_bytes),
-                }),
+            await onScanProgress(scanHandle, (events) =>
+                useScanStore.getState().appendEvents(events),
             );
-        });
-        await onScanError(scanHandle, (message) => useScanStore.getState().setError(message));
-    }, [t]);
+            await onScanResult(scanHandle, (outcome) => {
+                useScanStore.getState().setOutcome(outcome);
+                void notifyScanCompleted(
+                    t("app.title"),
+                    t("scan.notificationScanComplete", {
+                        size: formatBytes(outcome.session.stats.reclaimable_bytes),
+                    }),
+                );
+            });
+            await onScanError(scanHandle, (message) => useScanStore.getState().setError(message));
+        },
+        [t],
+    );
 
     const cancel = useCallback(async () => {
         const handle = useScanStore.getState().scanHandle;

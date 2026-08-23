@@ -31,7 +31,10 @@ export function CustomCleanupPage() {
     const [previewedRuleName, setPreviewedRuleName] = useState<string | null>(null);
     const [cleanupSessionId, setCleanupSessionId] = useState<string | null>(null);
 
-    const { data: rules } = useQuery({ queryKey: ["custom-rules"], queryFn: () => listCustomRules() });
+    const { data: rules } = useQuery({
+        queryKey: ["custom-rules"],
+        queryFn: () => listCustomRules(),
+    });
 
     const previewMutation = useMutation({
         mutationFn: (rule: CustomRule) => evaluateCustomRule(rule),
@@ -142,8 +145,12 @@ export function CustomCleanupPage() {
                                     disabled={selectedIds.size === 0}
                                     onClick={() => setCleanupSessionId(crypto.randomUUID())}
                                 >
-                                    <span className="material-symbols-outlined text-sm">delete</span>
-                                    {t("results.deleteSelected", { size: formatBytes(selectedSize) })}
+                                    <span className="material-symbols-outlined text-sm">
+                                        delete
+                                    </span>
+                                    {t("results.deleteSelected", {
+                                        size: formatBytes(selectedSize),
+                                    })}
                                 </Button>
                             </div>
                         </>
@@ -153,7 +160,9 @@ export function CustomCleanupPage() {
 
             {cleanupSessionId && previewCandidates && (
                 <CleanupConfirmationDialog
-                    candidates={previewCandidates.filter((candidate) => selectedIds.has(candidate.id))}
+                    candidates={previewCandidates.filter((candidate) =>
+                        selectedIds.has(candidate.id),
+                    )}
                     onClose={() => setCleanupSessionId(null)}
                     sessionId={cleanupSessionId}
                 />

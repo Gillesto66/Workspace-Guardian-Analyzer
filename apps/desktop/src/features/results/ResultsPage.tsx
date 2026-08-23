@@ -36,7 +36,10 @@ export function ResultsPage() {
     // masqués par la recherche/le filtre courant.
     const filteredIds = useMemo(() => filtered.map((candidate) => candidate.id), [filtered]);
     const filteredSafeIds = useMemo(
-        () => filtered.filter((candidate) => candidate.risk === "safe").map((candidate) => candidate.id),
+        () =>
+            filtered
+                .filter((candidate) => candidate.risk === "safe")
+                .map((candidate) => candidate.id),
         [filtered],
     );
 
@@ -104,10 +107,18 @@ export function ResultsPage() {
             <FiltersBar />
 
             <div className="flex flex-wrap items-center gap-2">
-                <Button variant="secondary" size="compact" onClick={() => setSelected(filteredIds, true)}>
+                <Button
+                    variant="secondary"
+                    size="compact"
+                    onClick={() => setSelected(filteredIds, true)}
+                >
                     {t("results.selectAll")}
                 </Button>
-                <Button variant="secondary" size="compact" onClick={() => setSelected(filteredIds, false)}>
+                <Button
+                    variant="secondary"
+                    size="compact"
+                    onClick={() => setSelected(filteredIds, false)}
+                >
                     {t("results.deselectAll")}
                 </Button>
                 <Button
