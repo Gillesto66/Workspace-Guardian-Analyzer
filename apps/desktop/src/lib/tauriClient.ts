@@ -30,6 +30,11 @@ import type {
 export interface E2eMocks {
     invoke: (command: string, args?: Record<string, unknown>) => Promise<unknown>;
     listen: (event: string, handler: (payload: unknown) => void) => () => void;
+    /** Opt-in explicite pour tester le tutoriel de découverte (`useOnboardingStore`) : par défaut, un
+     * contexte Playwright (localStorage vide = "premier lancement") ne doit jamais ouvrir automatiquement
+     * cette boîte de dialogue plein écran, qui bloquerait tous les autres tests e2e sans rapport avec
+     * l'onboarding. Seul `onboarding-tutorial.spec.ts` met ce champ à `true`. */
+    showOnboarding?: boolean;
 }
 
 declare global {

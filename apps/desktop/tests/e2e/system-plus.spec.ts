@@ -90,7 +90,13 @@ test("System Plus never scans on load, then lists and deletes a residue on deman
 
     await page.getByRole("button", { name: "Scan for Residues" }).click();
     await expect(page.getByText("/mock/AppData/Local/GhostApp")).toBeVisible();
-    await expect(page.getByText("Review Recommended")).toBeVisible();
+    // Scopé à la classe du span de libellé du badge (`RiskBadge`) : le filtre de risque (FiltersBar) a
+    // lui aussi une `<option>` "Review Recommended" dans son arbre d'accessibilité — texte strictement
+    // identique, `exact: true` seul ne suffirait pas. Un simple `locator("span", ...)` ne suffirait pas
+    // non plus : le span englobant du badge contient aussi ce texte (via son span enfant).
+    await expect(
+        page.locator("span.font-label-caps", { hasText: "Review Recommended" }),
+    ).toBeVisible();
 
     await page.getByRole("checkbox").first().click();
     await page.getByRole("button", { name: /Delete Selected/ }).click();

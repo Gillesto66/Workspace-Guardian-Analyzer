@@ -165,7 +165,9 @@ test("Ask Every Time shows an explicit Trash/Permanent choice, Permanent require
 
     await expect(methodButton).toBeVisible();
     await methodButton.click();
-    await expect(page.getByText("Confirm permanent deletion")).toBeVisible();
+    // `exact: true` : sans lui, la correspondance par défaut (insensible à la casse, sous-chaîne) matche
+    // aussi le bouton "Confirm Permanent Deletion" juste en dessous.
+    await expect(page.getByText("Confirm permanent deletion", { exact: true })).toBeVisible();
     await expect(confirmButton).toBeDisabled();
 
     await page.getByText("I understand this is irreversible").click();

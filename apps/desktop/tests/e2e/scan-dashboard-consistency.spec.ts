@@ -110,8 +110,17 @@ test("selecting a new folder after a completed scan never shows the previous fol
     await page.getByText("Drop a folder here or Browse").click();
     await expect(page.getByText(WORKSPACE_A)).toBeVisible();
 
+    // `handleStartScan` navigue vers /scanner (docs/03-arborescence.md) — le Dashboard n'affiche donc les
+    // statistiques qu'une fois qu'on y revient, jamais pendant que le scan est en cours sur cet autre écran.
     await page.getByRole("button", { name: "Start Scan" }).click();
-    await expect(page.getByText("Last Scan — Reclaimable Space")).toBeVisible({ timeout: 10_000 });
+    await expect(page).toHaveURL(/#\/scanner/);
+    await expect(page.getByRole("button", { name: "View Results" })).toBeVisible({
+        timeout: 10_000,
+    });
+
+    await page.getByRole("link", { name: /Dashboard/ }).click();
+    await expect(page).toHaveURL(/#\/$/);
+    await expect(page.getByText("Last Scan — Reclaimable Space")).toBeVisible();
 
     // Change de dossier sans relancer de scan : les stats de A ne doivent jamais rester affichées sous B.
     await page.getByText("Drop a folder here or Browse").click();

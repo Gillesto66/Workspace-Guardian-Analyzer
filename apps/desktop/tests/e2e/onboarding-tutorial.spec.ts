@@ -12,6 +12,9 @@ test.beforeEach(async ({ page }) => {
         window.__E2E_MOCKS__ = {
             invoke: async () => null,
             listen: () => () => {},
+            // Seul ce spec teste le vrai comportement de premier lancement — tous les autres restent
+            // supprimés par défaut (voir stores/onboardingStore.ts) pour ne jamais bloquer leurs clics.
+            showOnboarding: true,
         };
     });
 });

@@ -149,7 +149,9 @@ test("Select Safe checks only the Safe candidate, never Review Recommended", asy
     });
     const reviewCheckbox = page.getByRole("checkbox", { name: "Select /mock/workspace/dist" });
 
-    await page.getByRole("button", { name: "Select Safe" }).click();
+    // `exact: true` : sans lui, "Select Safe" matche aussi (sous-chaîne, insensible à la casse) le bouton
+    // "Deselect Safe".
+    await page.getByRole("button", { name: "Select Safe", exact: true }).click();
 
     await expect(safeCheckbox).toBeChecked();
     await expect(reviewCheckbox).not.toBeChecked();
@@ -168,7 +170,8 @@ test("Select All checks every visible candidate, Deselect All clears them", asyn
     });
     const reviewCheckbox = page.getByRole("checkbox", { name: "Select /mock/workspace/dist" });
 
-    await page.getByRole("button", { name: "Select All" }).click();
+    // `exact: true` : même raison que "Select Safe" ci-dessus, avec "Deselect All".
+    await page.getByRole("button", { name: "Select All", exact: true }).click();
     await expect(safeCheckbox).toBeChecked();
     await expect(reviewCheckbox).toBeChecked();
 
