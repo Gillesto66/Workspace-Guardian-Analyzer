@@ -216,19 +216,18 @@ async fn scan_java_maven_project() {
 
 #[tokio::test]
 async fn scan_java_gradle_project() {
+    // La cible "dot_gradle" (rules/ecosystems/java_gradle.yaml) n'a volontairement pas de fixture
+    // dédiée : un dossier `.gradle/` réaliste (cache Gradle) est coûteux à maintenir dans le dépôt
+    // pour un gain de couverture nul, la résolution d'une cible en chemin existant (y compris à nom
+    // pointé) étant déjà exercée par les tests unitaires de `wg_domain::services::rules_engine`.
+    // Seule la cible "build" est donc vérifiée ici.
     assert_ecosystem_fixture(
         "java_gradle",
         "java_gradle",
-        &[
-            ExpectedTarget {
-                rule_target_id: "build",
-                risk: RiskLevel::Safe,
-            },
-            ExpectedTarget {
-                rule_target_id: "dot_gradle",
-                risk: RiskLevel::Safe,
-            },
-        ],
+        &[ExpectedTarget {
+            rule_target_id: "build",
+            risk: RiskLevel::Safe,
+        }],
     )
     .await;
 }

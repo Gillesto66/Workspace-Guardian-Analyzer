@@ -86,6 +86,11 @@ l'état commité **avant** de lancer `cargo test`, après confirmation que ce n'
 volontaire en cours. Je n'ai pas exécuté cette restauration moi-même (action potentiellement destructive sur
 un état que je ne peux pas garantir non-intentionnel).
 
+**Résolu (voir §5 de la synthèse ci-dessous)** : suppression confirmée volontaire par l'utilisateur (poids
+sur son poste) — la recommandation de restauration ci-dessus n'a **pas** été suivie. Le fixage retenu a été
+inverse : `ecosystem_fixtures_golden.rs::scan_java_gradle_project` n'attend plus la cible `dot_gradle`
+(aucune fixture `.gradle/` suivie par git), seule la cible `build` reste vérifiée.
+
 ## 4. État de l'internationalisation
 
 Trois langues déjà présentes et complètes structurellement : `en.json` (référence), `fr.json`, `es.json`,
@@ -259,4 +264,5 @@ protection générale reste entièrement à concevoir, par OS (mission §10, der
 5. **Fixture Gradle** (`tests/fixtures/ecosystems/java_gradle/.gradle/**`) : suppression confirmée
    volontaire par l'utilisateur — **ne pas restaurer**. `ecosystem_fixtures_golden.rs` pour `java_gradle`
    devra être revérifié à la prochaine exécution de `cargo test` (hors périmètre de cet audit, à surveiller
-   en Phase 1).
+   en Phase 1). **Résolu** : le test golden ne dépend plus de la présence de `.gradle/` — seule la cible
+   `build` est vérifiée pour cet écosystème (voir §3 ci-dessus).
