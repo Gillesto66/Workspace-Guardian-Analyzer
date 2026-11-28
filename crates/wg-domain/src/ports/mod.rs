@@ -10,6 +10,7 @@ mod plugin_detector_port;
 mod report_generator_port;
 mod rules_repository_port;
 mod system_residue_port;
+mod toolkit_ports;
 mod trash_port;
 
 pub use checkpoint_repository_port::{ScanCheckpointRepositoryPort, ScanCheckpointState};
@@ -23,5 +24,9 @@ pub use report_generator_port::{ReportBranding, ReportGeneratorPort};
 pub use rules_repository_port::RulesRepositoryPort;
 pub use system_residue_port::{
     InstalledApplication, ResidueCandidateFolder, SystemResidueDetectorPort,
+};
+pub use toolkit_ports::{
+    DirectorySizePort, InstalledAppsPort, MaintenancePort, ServicesPort, SpaceReclaimPort,
+    StartupPort, SystemInfoPort, ToolkitJournalPort, ToolkitPorts, TweaksPort,
 };
 pub use trash_port::{TrashLocation, TrashPort, TrashReceipt};

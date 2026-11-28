@@ -11,6 +11,7 @@ pub mod events;
 pub mod ports;
 pub mod rules;
 pub mod services;
+pub mod toolkit;
 pub mod value_objects;
 
 pub use cancellation::CancellationToken;
