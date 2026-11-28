@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Installe la commande `wg` (Workspace Guardian) pour l'utilisateur courant, utilisable depuis cmd,
     PowerShell ou Windows Terminal.
