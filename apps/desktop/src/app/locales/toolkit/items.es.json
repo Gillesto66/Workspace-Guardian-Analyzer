@@ -1,0 +1,262 @@
+{
+  "advertising-id": {
+    "label": "Desactivar el identificador de publicidad",
+    "description": "Las aplicaciones ya no pueden seguir su actividad para personalizar anuncios."
+  },
+  "tailored-experiences": {
+    "label": "Desactivar las experiencias personalizadas",
+    "description": "Microsoft deja de usar sus datos de diagnóstico para ofrecerle consejos y anuncios."
+  },
+  "start-suggestions": {
+    "label": "Ocultar sugerencias y aplicaciones patrocinadas",
+    "description": "Sin sugerencias en Inicio ni en Configuración, sin instalaciones silenciosas de aplicaciones promocionadas."
+  },
+  "lock-screen-tips": {
+    "label": "Pantalla de bloqueo sin publicidad",
+    "description": "Quita consejos, curiosidades y promociones de la pantalla de bloqueo."
+  },
+  "tips-notifications": {
+    "label": "Desactivar las notificaciones de consejos",
+    "description": "Sin notificaciones «Saque el máximo partido a Windows» ni sugerencias de configuración."
+  },
+  "web-search-start": {
+    "label": "Búsqueda solo local en Inicio",
+    "description": "La búsqueda del menú Inicio ya no envía lo que escribe a Bing. Efecto tras reiniciar el Explorador."
+  },
+  "input-personalization": {
+    "label": "No recopilar escritura ni trazos",
+    "description": "Windows deja de aprender de su escritura, sus trazos y sus contactos."
+  },
+  "online-speech": {
+    "label": "Desactivar el reconocimiento de voz en línea",
+    "description": "Su voz ya no se envía a los servicios en la nube de Microsoft."
+  },
+  "telemetry": {
+    "label": "Reducir la telemetría al mínimo",
+    "description": "Directiva «Permitir datos de diagnóstico» al nivel más bajo que permite su edición."
+  },
+  "activity-history": {
+    "label": "Desactivar el historial de actividad",
+    "description": "Windows ya no registra ni sincroniza la cronología de sus aplicaciones y archivos."
+  },
+  "recall": {
+    "label": "Desactivar Recall (capturas de IA)",
+    "description": "Impide las capturas de pantalla periódicas analizadas por la IA de Windows."
+  },
+  "copilot": {
+    "label": "Desactivar Copilot",
+    "description": "Quita Copilot de la barra de tareas y desactiva el asistente integrado."
+  },
+  "widgets-news": {
+    "label": "Desactivar los widgets de noticias",
+    "description": "Quita el panel Widgets (noticias, tiempo, contenido patrocinado)."
+  },
+  "game-mode": {
+    "label": "Activar el modo de juego",
+    "description": "Windows prioriza la aplicación en primer plano y pausa las actualizaciones mientras juega."
+  },
+  "game-dvr-off": {
+    "label": "Desactivar la grabación en segundo plano",
+    "description": "Detiene Game DVR, que captura la pantalla continuamente al jugar y consume CPU y GPU."
+  },
+  "menu-delay": {
+    "label": "Menús más rápidos",
+    "description": "Reduce el retardo de apertura de submenús de 400 ms a 100 ms. Efecto en el próximo inicio de sesión."
+  },
+  "startup-delay": {
+    "label": "Inicio de aplicaciones sin retardo",
+    "description": "Elimina el retardo que Windows impone a los programas al iniciar la sesión."
+  },
+  "visual-effects-performance": {
+    "label": "Efectos visuales: priorizar el rendimiento",
+    "description": "Desactiva las animaciones de ventanas y de la barra de tareas. Efecto en el próximo inicio de sesión."
+  },
+  "transparency-off": {
+    "label": "Desactivar la transparencia",
+    "description": "Quita los efectos de cristal de la barra de tareas e Inicio (ayuda en equipos modestos)."
+  },
+  "background-apps-off": {
+    "label": "Bloquear aplicaciones en segundo plano",
+    "description": "Las aplicaciones de Store ya no se ejecutan en segundo plano. Algunas notificaciones pueden retrasarse."
+  },
+  "gpu-scheduling": {
+    "label": "Programación de GPU acelerada por hardware",
+    "description": "La tarjeta gráfica gestiona su propia memoria de vídeo (tarjetas recientes). Requiere reinicio."
+  },
+  "show-extensions": {
+    "label": "Mostrar las extensiones de archivo",
+    "description": "Muestra «.exe», «.pdf»… en el Explorador: esencial para detectar un archivo disfrazado."
+  },
+  "show-hidden-files": {
+    "label": "Mostrar archivos ocultos",
+    "description": "Hace visibles carpetas como AppData o .git en el Explorador."
+  },
+  "taskbar-end-task": {
+    "label": "«Finalizar tarea» en la barra de tareas",
+    "description": "Añade «Finalizar tarea» al clic derecho sobre una aplicación bloqueada."
+  },
+  "classic-context-menu": {
+    "label": "Menú contextual completo",
+    "description": "Muestra directamente el menú completo del clic derecho, sin «Mostrar más opciones». Efecto tras reiniciar el Explorador."
+  },
+  "taskbar-left": {
+    "label": "Barra de tareas alineada a la izquierda",
+    "description": "Devuelve el botón Inicio y los iconos a la izquierda, como en Windows 10."
+  },
+  "explorer-this-pc": {
+    "label": "El Explorador se abre en «Este equipo»",
+    "description": "El Explorador se abre en sus unidades en lugar de Inicio."
+  },
+  "compact-explorer": {
+    "label": "Explorador compacto",
+    "description": "Reduce el espacio entre elementos para mostrar más archivos."
+  },
+  "dark-mode": {
+    "label": "Modo oscuro",
+    "description": "Tema oscuro para Windows y las aplicaciones."
+  },
+  "long-paths": {
+    "label": "Rutas largas (más de 260 caracteres)",
+    "description": "Elimina el límite histórico de Windows en la longitud de rutas: evita errores de npm, Gradle o Git."
+  },
+  "developer-mode": {
+    "label": "Modo de desarrollador",
+    "description": "Permite enlaces simbólicos sin derechos de administrador e instalar aplicaciones sin firmar."
+  },
+  "restore-point": {
+    "label": "Crear un punto de restauración",
+    "description": "Instantánea del sistema a la que volver si un ajuste da problemas. Requiere la protección del sistema activada."
+  },
+  "sfc-scan": {
+    "label": "Reparar los archivos del sistema",
+    "description": "Comprueba la integridad de los archivos protegidos de Windows y sustituye los dañados (sfc /scannow)."
+  },
+  "dism-restore-health": {
+    "label": "Reparar la imagen de Windows",
+    "description": "Repara el almacén de componentes desde Windows Update (DISM /RestoreHealth). Úselo si falla la reparación de archivos."
+  },
+  "defender-quick-scan": {
+    "label": "Análisis antivirus rápido",
+    "description": "Ejecuta un análisis rápido de Microsoft Defender de las ubicaciones más expuestas."
+  },
+  "firewall-enable": {
+    "label": "Reactivar el cortafuegos",
+    "description": "Activa el cortafuegos de Windows en todos los perfiles de red (dominio, privado, público)."
+  },
+  "dns-flush": {
+    "label": "Vaciar la caché DNS",
+    "description": "Corrige los sitios que ya no abren tras un cambio de red o de servidor."
+  },
+  "network-reset": {
+    "label": "Restablecer la red",
+    "description": "Restablece Winsock y la pila TCP/IP. Úselo cuando Internet no funciona pese a estar conectado. Requiere reinicio."
+  },
+  "store-cache-reset": {
+    "label": "Reparar Microsoft Store",
+    "description": "Vacía la caché de Store (wsreset) cuando las descargas o actualizaciones se bloquean."
+  },
+  "power-high-performance": {
+    "label": "Plan de energía de alto rendimiento",
+    "description": "El procesador se mantiene a plena frecuencia. Consume más batería."
+  },
+  "power-balanced": {
+    "label": "Plan de energía equilibrado",
+    "description": "Restablece el plan predeterminado de Windows."
+  },
+  "drive-optimize": {
+    "label": "Optimizar las unidades",
+    "description": "TRIM para SSD, desfragmentación para discos duros («Optimizar unidades» de Windows)."
+  },
+  "dism-component-cleanup": {
+    "label": "Limpiar los componentes de Windows Update",
+    "description": "Elimina versiones antiguas de componentes reemplazadas por actualizaciones (DISM /StartComponentCleanup)."
+  },
+  "hibernation-off": {
+    "label": "Desactivar la hibernación",
+    "description": "Elimina hiberfil.sys (a menudo varios GB). También desactiva el inicio rápido."
+  },
+  "hibernation-on": {
+    "label": "Reactivar la hibernación",
+    "description": "Vuelve a crear hiberfil.sys y restablece el inicio rápido."
+  },
+  "explorer-restart": {
+    "label": "Reiniciar el Explorador",
+    "description": "Aplica de inmediato los ajustes de la barra de tareas y del Explorador."
+  },
+  "user-temp": {
+    "label": "Archivos temporales",
+    "description": "Archivos dejados en su carpeta Temp por instaladores y aplicaciones."
+  },
+  "thumbnail-cache": {
+    "label": "Miniaturas del Explorador",
+    "description": "Vistas previas de imágenes e iconos, regeneradas automáticamente."
+  },
+  "crash-dumps": {
+    "label": "Informes de bloqueo",
+    "description": "Volcados de memoria de aplicaciones bloqueadas, útiles solo para sus desarrolladores."
+  },
+  "recycle-bin": {
+    "label": "Papelera de reciclaje",
+    "description": "Archivos que eliminó. Vaciar la papelera los borra definitivamente."
+  },
+  "browser-cache": {
+    "label": "Caché de los navegadores",
+    "description": "Páginas e imágenes en caché de Edge, Chrome, Brave y Firefox. Contraseñas y cookies no se tocan."
+  },
+  "windows-temp": {
+    "label": "Archivos temporales de Windows",
+    "description": "Carpeta Temp del sistema, alimentada por servicios y actualizaciones."
+  },
+  "windows-update-cache": {
+    "label": "Descargas de Windows Update",
+    "description": "Actualizaciones ya instaladas. Windows Update se pausa durante el vaciado."
+  },
+  "delivery-optimization": {
+    "label": "Caché de optimización de distribución",
+    "description": "Copias de actualizaciones compartidas con otros equipos."
+  },
+  "error-reports": {
+    "label": "Informes de errores de Windows",
+    "description": "Informes de errores archivados o pendientes de envío."
+  },
+  "npm-cache": {
+    "label": "Caché de npm",
+    "description": "Paquetes npm descargados. Se vuelven a descargar en el próximo «npm install»."
+  },
+  "yarn-cache": {
+    "label": "Caché de Yarn",
+    "description": "Paquetes Yarn descargados."
+  },
+  "pnpm-store": {
+    "label": "Almacén de pnpm",
+    "description": "Almacén de paquetes compartido de pnpm."
+  },
+  "gradle-cache": {
+    "label": "Caché de Gradle",
+    "description": "Dependencias y distribuciones de Gradle descargadas."
+  },
+  "maven-repository": {
+    "label": "Repositorio Maven local",
+    "description": "Dependencias de Maven descargadas (~/.m2/repository)."
+  },
+  "nuget-cache": {
+    "label": "Caché de NuGet",
+    "description": "Paquetes .NET restaurados por «dotnet restore»."
+  },
+  "pip-cache": {
+    "label": "Caché de pip",
+    "description": "Paquetes Python descargados."
+  },
+  "cargo-cache": {
+    "label": "Caché de Cargo",
+    "description": "Archivos y fuentes de crates descargados (~/.cargo/registry)."
+  },
+  "go-build-cache": {
+    "label": "Caché de compilación de Go",
+    "description": "Objetos compilados por «go build»."
+  },
+  "playwright-browsers": {
+    "label": "Navegadores de Playwright",
+    "description": "Navegadores de prueba descargados por Playwright."
+  }
+}

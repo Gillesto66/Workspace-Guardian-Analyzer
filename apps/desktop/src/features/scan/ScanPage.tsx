@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useKeyboardShortcut } from "@/app/useKeyboardShortcut";
 import { Button } from "@/components/ui/button";
 import { useScanProgress } from "@/features/scan/hooks/useScanProgress";
+import { PcStatusStrip } from "@/features/toolkit/components/PcStatusStrip";
 import { openDirectoryDialog } from "@/lib/dialogClient";
 import { formatBytes } from "@/lib/formatters";
 
@@ -77,6 +78,7 @@ export function ScanPage() {
 
     return (
         <div className="space-y-8">
+            <PcStatusStrip />
             <button
                 type="button"
                 className={`glass-panel glass-panel-hover flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-12 text-center transition-all duration-200 ${

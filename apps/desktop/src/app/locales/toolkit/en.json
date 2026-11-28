@@ -1,0 +1,162 @@
+{
+  "title": "My PC",
+  "subtitle": "One-action PC care: every pack says what it does, nothing runs without your consent, everything is logged.",
+  "packs": {
+    "check-health": {
+      "title": "Check my PC's health",
+      "subtitle": "Health score and animated presentation"
+    },
+    "free-space": { "title": "Free up space", "subtitle": "Temp files, caches, recycle bin" },
+    "speed-up": { "title": "Speed up my PC", "subtitle": "Startup, gaming, visual effects" },
+    "privacy": { "title": "Protect my privacy", "subtitle": "Telemetry, ads, AI" },
+    "repair": { "title": "Repair Windows", "subtitle": "System files, network, Store" },
+    "personalize": { "title": "Personalize Windows", "subtitle": "Explorer, taskbar" },
+    "apps": { "title": "Manage my apps", "subtitle": "Apps, startup, services" }
+  },
+  "common": {
+    "back": "My PC",
+    "details": "Show details",
+    "hideDetails": "Hide details",
+    "admin": "Administrator",
+    "restart": "Restart required",
+    "recommended": "Recommended",
+    "restore": "Undo last change",
+    "run": "Run",
+    "running": "Running…",
+    "refresh": "Refresh",
+    "loading": "Analyzing…",
+    "error": "The action failed: {{message}}",
+    "done": "Done",
+    "unsupported": "Available on Windows only.",
+    "adminNote": "Actions marked “Administrator” trigger a single Windows prompt for the whole batch."
+  },
+  "health": {
+    "run": "Check my PC's health",
+    "rerun": "Run the check again",
+    "running": "Checking…",
+    "intro": "Disk, memory, startup, security and reclaimable space in one report scored out of 100.",
+    "score": "Health score",
+    "present": "Start the presentation",
+    "export": "Export the presentation (HTML)",
+    "exported": "Presentation saved.",
+    "issues_one": "{{count}} issue to address",
+    "issues_other": "{{count}} issues to address",
+    "noIssues": "Nothing to fix. Your PC is in good shape.",
+    "fix": "Fix",
+    "lastCheck": "Last check: {{date}}",
+    "grades": { "excellent": "Excellent", "good": "Good", "fair": "Fair", "poor": "Poor" },
+    "status": { "good": "OK", "unknown": "Unknown", "warning": "Watch", "critical": "Critical" },
+    "checks": {
+      "system-disk-space": "System disk free space",
+      "memory-pressure": "Memory in use",
+      "uptime": "Time since last restart",
+      "startup-load": "Programs launched at startup",
+      "reclaimable-space": "Reclaimable space",
+      "antivirus": "Antivirus protection",
+      "firewall": "Firewall",
+      "pending-reboot": "Pending restart"
+    },
+    "measure": { "enabled": "On", "disabled": "Off", "unavailable": "Unavailable" },
+    "slides": {
+      "cover": "Health report",
+      "system": "System",
+      "storage": "Storage",
+      "diagnostics": "Diagnostics",
+      "recommendations": "Recommendations",
+      "cpu": "Processor",
+      "cpuUsage": "Processor usage",
+      "memory": "Memory",
+      "uptime": "Up for",
+      "cores": "{{count}} cores",
+      "free": "{{percent}}% free",
+      "usedOf": "{{used}} used of {{total}}",
+      "previous": "Previous slide",
+      "next": "Next slide",
+      "pause": "Pause",
+      "play": "Play",
+      "close": "Close the presentation"
+    }
+  },
+  "space": {
+    "intro": "Disposable files measured live. Safe targets are pre-checked; the others deserve a quick look.",
+    "includeDev": "Include re-downloadable development caches",
+    "total": "Reclaimable",
+    "selected": "Selected",
+    "free": "Free {{size}}",
+    "freeing": "Freeing…",
+    "confirmTitle": "Free {{size}}?",
+    "confirmBody": "{{count}} target(s) will be permanently emptied. Files in use are left in place.",
+    "confirm": "Free now",
+    "cancel": "Cancel",
+    "result": "{{size}} freed",
+    "skipped": "{{count}} file(s) in use left in place",
+    "files": "{{count}} file(s)",
+    "paths": "Locations",
+    "empty": "Empty",
+    "weigh": "Weigh a folder",
+    "weighIntro": "Find what takes up space in any folder.",
+    "weighResult": "{{size}} · {{files}} files · {{ms}} ms",
+    "categories": {
+      "temporary-files": "Temporary files",
+      "system-cache": "System caches",
+      "browser-cache": "Browsers",
+      "recycle-bin": "Recycle bin",
+      "developer-cache": "Development caches"
+    }
+  },
+  "pack": {
+    "applyRecommended": "Apply recommended settings",
+    "applyingRecommended": "Applying…",
+    "allApplied": "All recommended settings are active.",
+    "tweaks": "Settings",
+    "actions": "Operations",
+    "estimated": "About {{duration}}",
+    "outputTitle": "Operation output",
+    "restartHint": "Restart the PC to finish."
+  },
+  "apps": {
+    "tabs": { "apps": "Apps", "startup": "Startup", "services": "Services" },
+    "search": "Search an app",
+    "uninstall": "Uninstall",
+    "uninstallStarted": "“{{name}}” uninstaller started.",
+    "confirmUninstall": "Uninstall “{{name}}”?",
+    "confirmUninstallBody": "The app's official uninstaller will open and ask for confirmation.",
+    "store": "Store",
+    "desktop": "Desktop",
+    "count": "{{count}} app(s)",
+    "startupCount": "{{enabled}} of {{total}} enabled at startup",
+    "startupHint": "Disabling a program doesn't remove it: it simply no longer starts when you sign in.",
+    "servicesHint": "Only optional services can be changed. System services stay untouched.",
+    "showAllServices": "Show all services",
+    "modes": {
+      "automatic": "Automatic",
+      "manual": "Manual",
+      "disabled": "Disabled",
+      "other": "Other"
+    },
+    "scopes": {
+      "current-user": "You",
+      "all-users": "All users",
+      "startup-folder": "Startup folder"
+    }
+  },
+  "journal": {
+    "title": "Recent actions",
+    "empty": "No actions yet.",
+    "kinds": {
+      "tweak": "Setting",
+      "tweak-restore": "Restore",
+      "space-reclaim": "Space freed",
+      "maintenance": "Maintenance",
+      "startup": "Startup",
+      "service": "Service",
+      "app-uninstall": "Uninstall"
+    }
+  },
+  "dashboard": {
+    "eyebrow": "My PC",
+    "title": "Your machine at a glance",
+    "check": "Check now",
+    "openToolkit": "All packs"
+  }
+}

@@ -8,6 +8,7 @@
   },
   "nav": {
     "dashboard": "Tableau de bord",
+    "toolkit": "Mon PC",
     "scanner": "Analyse",
     "results": "Résultats",
     "history": "Historique",
@@ -283,6 +284,8 @@
     "stepConfirmationTitle": "Confirmer avant le nettoyage",
     "stepConfirmationBody": "Rien n'est jamais supprimé sans un écran de confirmation montrant exactement ce qui est sélectionné et l'espace que cela permet de récupérer — vous avez toujours le dernier mot.",
     "stepHistoryTitle": "Consulter votre historique",
-    "stepHistoryBody": "Chaque nettoyage — réel ou simulé — est consigné dans l'écran Historique, pour que vous puissiez toujours voir ce qui s'est passé et quand."
+    "stepHistoryBody": "Chaque nettoyage — réel ou simulé — est consigné dans l'écran Historique, pour que vous puissiez toujours voir ce qui s'est passé et quand.",
+    "stepToolkitTitle": "Mon PC : entretenir le poste",
+    "stepToolkitBody": "Le tableau de bord vérifie aussi l'état de votre PC. « Mon PC » regroupe des packs prêts à l'emploi — libérer de l'espace, accélérer, vie privée, réparer — chacun prévisualisé, journalisé et réversible. Tout existe aussi en ligne de commande : wg packs."
   }
 }

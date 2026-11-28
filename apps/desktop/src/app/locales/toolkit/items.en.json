@@ -1,0 +1,262 @@
+{
+  "advertising-id": {
+    "label": "Turn off the advertising ID",
+    "description": "Apps can no longer track your activity to personalize ads."
+  },
+  "tailored-experiences": {
+    "label": "Turn off tailored experiences",
+    "description": "Microsoft stops using your diagnostic data to offer tips and ads."
+  },
+  "start-suggestions": {
+    "label": "Hide suggestions and sponsored apps",
+    "description": "No more suggestions in Start and Settings, no more silent installs of promoted apps."
+  },
+  "lock-screen-tips": {
+    "label": "Ad-free lock screen",
+    "description": "Removes tips, fun facts and promotions from the lock screen."
+  },
+  "tips-notifications": {
+    "label": "Turn off tip notifications",
+    "description": "No more “Get the most out of Windows” notifications or setup suggestions."
+  },
+  "web-search-start": {
+    "label": "Local-only search in Start",
+    "description": "Start menu search no longer sends what you type to Bing. Takes effect after restarting Explorer."
+  },
+  "input-personalization": {
+    "label": "Don't collect typing and handwriting",
+    "description": "Windows stops learning from your typing, handwriting and contacts."
+  },
+  "online-speech": {
+    "label": "Turn off online speech recognition",
+    "description": "Your voice is no longer sent to Microsoft cloud services."
+  },
+  "telemetry": {
+    "label": "Reduce telemetry to the minimum",
+    "description": "“Allow diagnostic data” policy at the lowest level your edition permits."
+  },
+  "activity-history": {
+    "label": "Turn off activity history",
+    "description": "Windows no longer records or syncs the timeline of your apps and files."
+  },
+  "recall": {
+    "label": "Turn off Recall (AI snapshots)",
+    "description": "Prevents periodic screenshots analyzed by Windows AI."
+  },
+  "copilot": {
+    "label": "Turn off Copilot",
+    "description": "Removes Copilot from the taskbar and disables the built-in assistant."
+  },
+  "widgets-news": {
+    "label": "Turn off news widgets",
+    "description": "Removes the Widgets panel (news, weather, sponsored content)."
+  },
+  "game-mode": {
+    "label": "Turn on Game Mode",
+    "description": "Windows prioritizes the foreground app and pauses updates while gaming."
+  },
+  "game-dvr-off": {
+    "label": "Turn off background recording",
+    "description": "Stops Game DVR, which continuously captures the screen while gaming and uses CPU and GPU."
+  },
+  "menu-delay": {
+    "label": "Snappier menus",
+    "description": "Cuts the submenu opening delay from 400 ms to 100 ms. Takes effect at next sign-in."
+  },
+  "startup-delay": {
+    "label": "No startup delay for apps",
+    "description": "Removes the delay Windows imposes on programs when your session starts."
+  },
+  "visual-effects-performance": {
+    "label": "Visual effects: favor performance",
+    "description": "Turns off window and taskbar animations. Takes effect at next sign-in."
+  },
+  "transparency-off": {
+    "label": "Turn off transparency",
+    "description": "Removes glass effects from the taskbar and Start (helps low-end machines)."
+  },
+  "background-apps-off": {
+    "label": "Block background apps",
+    "description": "Store apps no longer run in the background. Some notifications may be delayed."
+  },
+  "gpu-scheduling": {
+    "label": "Hardware-accelerated GPU scheduling",
+    "description": "Lets the graphics card manage its own video memory (recent cards). Requires a restart."
+  },
+  "show-extensions": {
+    "label": "Show file extensions",
+    "description": "Shows “.exe”, “.pdf”… in Explorer: essential to spot a disguised file."
+  },
+  "show-hidden-files": {
+    "label": "Show hidden files",
+    "description": "Makes folders such as AppData or .git visible in Explorer."
+  },
+  "taskbar-end-task": {
+    "label": "“End task” in the taskbar",
+    "description": "Adds “End task” to the right-click menu of a frozen app."
+  },
+  "classic-context-menu": {
+    "label": "Full context menu",
+    "description": "Shows the full right-click menu directly, without “Show more options”. Takes effect after restarting Explorer."
+  },
+  "taskbar-left": {
+    "label": "Left-aligned taskbar",
+    "description": "Moves the Start button and icons back to the left, as in Windows 10."
+  },
+  "explorer-this-pc": {
+    "label": "Explorer opens on “This PC”",
+    "description": "Explorer opens on your drives instead of Home."
+  },
+  "compact-explorer": {
+    "label": "Compact Explorer",
+    "description": "Reduces spacing between items to show more files."
+  },
+  "dark-mode": {
+    "label": "Dark mode",
+    "description": "Dark theme for Windows and apps."
+  },
+  "long-paths": {
+    "label": "Long paths (over 260 characters)",
+    "description": "Lifts Windows' legacy path length limit — avoids npm, Gradle or Git errors."
+  },
+  "developer-mode": {
+    "label": "Developer mode",
+    "description": "Allows symbolic links without admin rights and installing unsigned apps."
+  },
+  "restore-point": {
+    "label": "Create a restore point",
+    "description": "System snapshot to roll back to if a setting causes trouble. Requires System Protection enabled."
+  },
+  "sfc-scan": {
+    "label": "Repair system files",
+    "description": "Checks the integrity of protected Windows files and replaces corrupted ones (sfc /scannow)."
+  },
+  "dism-restore-health": {
+    "label": "Repair the Windows image",
+    "description": "Repairs the component store from Windows Update (DISM /RestoreHealth). Run it if repairing system files fails."
+  },
+  "defender-quick-scan": {
+    "label": "Quick antivirus scan",
+    "description": "Runs a Microsoft Defender quick scan of the most exposed locations."
+  },
+  "firewall-enable": {
+    "label": "Turn the firewall back on",
+    "description": "Enables Windows Firewall on every network profile (domain, private, public)."
+  },
+  "dns-flush": {
+    "label": "Flush the DNS cache",
+    "description": "Fixes sites that no longer open after a network or server change."
+  },
+  "network-reset": {
+    "label": "Reset the network",
+    "description": "Resets Winsock and the TCP/IP stack. Use it when the Internet no longer works despite a connection. Restart required."
+  },
+  "store-cache-reset": {
+    "label": "Repair the Microsoft Store",
+    "description": "Clears the Store cache (wsreset) when app downloads or updates are stuck."
+  },
+  "power-high-performance": {
+    "label": "High performance power plan",
+    "description": "The processor stays at full speed. Uses more battery."
+  },
+  "power-balanced": {
+    "label": "Balanced power plan",
+    "description": "Restores the default Windows plan."
+  },
+  "drive-optimize": {
+    "label": "Optimize drives",
+    "description": "TRIM for SSDs, defragmentation for hard drives (Windows “Optimize Drives”)."
+  },
+  "dism-component-cleanup": {
+    "label": "Clean up Windows Update components",
+    "description": "Removes old component versions superseded by updates (DISM /StartComponentCleanup)."
+  },
+  "hibernation-off": {
+    "label": "Turn off hibernation",
+    "description": "Deletes hiberfil.sys (often several GB). Also turns off Fast Startup."
+  },
+  "hibernation-on": {
+    "label": "Turn hibernation back on",
+    "description": "Recreates hiberfil.sys and restores Fast Startup."
+  },
+  "explorer-restart": {
+    "label": "Restart Explorer",
+    "description": "Applies taskbar and Explorer settings immediately."
+  },
+  "user-temp": {
+    "label": "Temporary files",
+    "description": "Files left in your Temp folder by installers and apps."
+  },
+  "thumbnail-cache": {
+    "label": "Explorer thumbnails",
+    "description": "Image previews and icons, regenerated automatically when displayed."
+  },
+  "crash-dumps": {
+    "label": "Crash reports",
+    "description": "Memory dumps of crashed apps, only useful to their developers."
+  },
+  "recycle-bin": {
+    "label": "Recycle bin",
+    "description": "Files you deleted. Emptying the recycle bin erases them permanently."
+  },
+  "browser-cache": {
+    "label": "Browser cache",
+    "description": "Pages and images cached by Edge, Chrome, Brave and Firefox. Passwords and cookies are not touched."
+  },
+  "windows-temp": {
+    "label": "Windows temporary files",
+    "description": "The system Temp folder, filled by services and updates."
+  },
+  "windows-update-cache": {
+    "label": "Windows Update downloads",
+    "description": "Updates already installed. Windows Update is paused while emptying."
+  },
+  "delivery-optimization": {
+    "label": "Delivery Optimization cache",
+    "description": "Copies of updates shared with other PCs."
+  },
+  "error-reports": {
+    "label": "Windows error reports",
+    "description": "Archived or queued error reports."
+  },
+  "npm-cache": {
+    "label": "npm cache",
+    "description": "Downloaded npm packages. Downloaded again on the next “npm install”."
+  },
+  "yarn-cache": {
+    "label": "Yarn cache",
+    "description": "Downloaded Yarn packages."
+  },
+  "pnpm-store": {
+    "label": "pnpm store",
+    "description": "pnpm's shared package store."
+  },
+  "gradle-cache": {
+    "label": "Gradle cache",
+    "description": "Downloaded Gradle dependencies and distributions."
+  },
+  "maven-repository": {
+    "label": "Local Maven repository",
+    "description": "Downloaded Maven dependencies (~/.m2/repository)."
+  },
+  "nuget-cache": {
+    "label": "NuGet cache",
+    "description": ".NET packages restored by “dotnet restore”."
+  },
+  "pip-cache": {
+    "label": "pip cache",
+    "description": "Downloaded Python packages."
+  },
+  "cargo-cache": {
+    "label": "Cargo cache",
+    "description": "Downloaded crate archives and sources (~/.cargo/registry)."
+  },
+  "go-build-cache": {
+    "label": "Go build cache",
+    "description": "Objects compiled by “go build”."
+  },
+  "playwright-browsers": {
+    "label": "Playwright browsers",
+    "description": "Test browsers downloaded by Playwright."
+  }
+}

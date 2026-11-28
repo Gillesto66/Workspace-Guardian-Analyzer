@@ -1,0 +1,1171 @@
+{
+  "health": {
+    "generated_at": "2026-11-27T17:01:58.612212500Z",
+    "score": 52,
+    "grade": "poor",
+    "checks": [
+      {
+        "id": "system-disk-space",
+        "status": "critical",
+        "measure": {
+          "kind": "percent",
+          "value": 2
+        },
+        "fix_pack": "free-space"
+      },
+      {
+        "id": "memory-pressure",
+        "status": "good",
+        "measure": {
+          "kind": "percent",
+          "value": 78
+        },
+        "fix_pack": "speed-up"
+      },
+      {
+        "id": "uptime",
+        "status": "good",
+        "measure": {
+          "kind": "seconds",
+          "value": 10182
+        },
+        "fix_pack": null
+      },
+      {
+        "id": "startup-load",
+        "status": "good",
+        "measure": {
+          "kind": "count",
+          "value": 7
+        },
+        "fix_pack": "speed-up"
+      },
+      {
+        "id": "reclaimable-space",
+        "status": "critical",
+        "measure": {
+          "kind": "bytes",
+          "value": 28457411432
+        },
+        "fix_pack": "free-space"
+      },
+      {
+        "id": "antivirus",
+        "status": "good",
+        "measure": {
+          "kind": "enabled",
+          "value": true
+        },
+        "fix_pack": "repair"
+      },
+      {
+        "id": "firewall",
+        "status": "warning",
+        "measure": {
+          "kind": "enabled",
+          "value": false
+        },
+        "fix_pack": "repair"
+      },
+      {
+        "id": "pending-reboot",
+        "status": "good",
+        "measure": {
+          "kind": "enabled",
+          "value": false
+        },
+        "fix_pack": null
+      }
+    ],
+    "recommendations": [
+      {
+        "pack": "free-space",
+        "severity": "critical",
+        "checks": ["system-disk-space", "reclaimable-space"]
+      },
+      {
+        "pack": "repair",
+        "severity": "warning",
+        "checks": ["firewall"]
+      }
+    ],
+    "snapshot": {
+      "os_name": "Windows 11 Pro",
+      "os_version": "11 (26300)",
+      "hostname": "POSTE-DEV",
+      "cpu_brand": "Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
+      "cpu_cores": 8,
+      "cpu_usage_percent": 100.0,
+      "memory_total_bytes": 16942211072,
+      "memory_used_bytes": 13301252096,
+      "uptime_seconds": 10182,
+      "disks": [
+        {
+          "mount_point": "C:\\",
+          "label": "",
+          "total_bytes": 510883000320,
+          "available_bytes": 14663282688,
+          "is_system": true
+        }
+      ],
+      "security": {
+        "antivirus_enabled": true,
+        "firewall_enabled": false,
+        "pending_reboot": false
+      }
+    }
+  },
+  "space": [
+    {
+      "id": "user-temp",
+      "category": "temporary-files",
+      "label": "Fichiers temporaires",
+      "description": "Fichiers laissés par les installeurs et les applications dans votre dossier Temp.",
+      "paths": ["C:\\Users\\dev\\AppData\\Local\\Temp\\"],
+      "size_bytes": 6039326842,
+      "file_count": 132601,
+      "requires_admin": false,
+      "risk": "safe"
+    },
+    {
+      "id": "thumbnail-cache",
+      "category": "system-cache",
+      "label": "Miniatures de l'Explorateur",
+      "description": "Aperçus d'images et icônes, régénérés automatiquement à l'affichage.",
+      "paths": ["C:\\Users\\dev\\AppData\\Local\\Microsoft\\Windows\\Explorer"],
+      "size_bytes": 113726592,
+      "file_count": 30,
+      "requires_admin": false,
+      "risk": "safe"
+    },
+    {
+      "id": "crash-dumps",
+      "category": "system-cache",
+      "label": "Rapports de plantage",
+      "description": "Vidages mémoire d'applications plantées, utiles seulement à leurs développeurs.",
+      "paths": ["C:\\Users\\dev\\AppData\\Local\\CrashDumps"],
+      "size_bytes": 9944509,
+      "file_count": 10,
+      "requires_admin": false,
+      "risk": "safe"
+    },
+    {
+      "id": "recycle-bin",
+      "category": "recycle-bin",
+      "label": "Corbeille",
+      "description": "Fichiers que vous avez supprimés. Vider la corbeille les efface définitivement.",
+      "paths": [],
+      "size_bytes": 18831086829,
+      "file_count": 22,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "browser-cache",
+      "category": "browser-cache",
+      "label": "Cache des navigateurs",
+      "description": "Pages et images mises en cache par Edge, Chrome, Brave et Firefox. Vos mots de passe et cookies ne sont pas touchés.",
+      "paths": [
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Guest Profile\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Guest Profile\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Guest Profile\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 13\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 13\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 13\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 17\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 17\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 17\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 21\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 21\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 21\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 22\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 22\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 22\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 3\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 3\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 3\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 4\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 4\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 4\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 6\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 6\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Profile 6\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Code Cache",
+        "C:\\Users\\dev\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\GPUCache",
+        "C:\\Users\\dev\\AppData\\Local\\Mozilla\\Firefox\\Profiles\\p6d1appn.default-release\\cache2"
+      ],
+      "size_bytes": 3428601205,
+      "file_count": 49676,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "windows-temp",
+      "category": "temporary-files",
+      "label": "Fichiers temporaires de Windows",
+      "description": "Dossier Temp du système, alimenté par les services et les mises à jour.",
+      "paths": ["C:\\WINDOWS\\Temp"],
+      "size_bytes": 0,
+      "file_count": 0,
+      "requires_admin": true,
+      "risk": "safe"
+    },
+    {
+      "id": "windows-update-cache",
+      "category": "system-cache",
+      "label": "Téléchargements Windows Update",
+      "description": "Mises à jour déjà installées. Windows Update est mis en pause pendant le vidage.",
+      "paths": ["C:\\WINDOWS\\SoftwareDistribution\\Download"],
+      "size_bytes": 34429679,
+      "file_count": 11,
+      "requires_admin": true,
+      "risk": "safe"
+    },
+    {
+      "id": "delivery-optimization",
+      "category": "system-cache",
+      "label": "Cache d'optimisation de distribution",
+      "description": "Copies de mises à jour partagées avec d'autres PC.",
+      "paths": [
+        "C:\\WINDOWS\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache"
+      ],
+      "size_bytes": 0,
+      "file_count": 0,
+      "requires_admin": true,
+      "risk": "safe"
+    },
+    {
+      "id": "error-reports",
+      "category": "system-cache",
+      "label": "Rapports d'erreurs Windows",
+      "description": "Rapports d'erreurs archivés ou en attente d'envoi.",
+      "paths": [
+        "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive",
+        "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue"
+      ],
+      "size_bytes": 300004,
+      "file_count": 8,
+      "requires_admin": true,
+      "risk": "safe"
+    },
+    {
+      "id": "npm-cache",
+      "category": "developer-cache",
+      "label": "Cache npm",
+      "description": "Paquets npm téléchargés. Retéléchargés au prochain « npm install ».",
+      "paths": ["C:\\Users\\dev\\AppData\\Local\\npm-cache"],
+      "size_bytes": 1841037701,
+      "file_count": 9366,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "yarn-cache",
+      "category": "developer-cache",
+      "label": "Cache Yarn",
+      "description": "Paquets Yarn téléchargés.",
+      "paths": [
+        "C:\\Users\\dev\\AppData\\Local\\Yarn\\Cache",
+        "C:\\Users\\dev\\AppData\\Local\\yarn"
+      ],
+      "size_bytes": 0,
+      "file_count": 0,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "pnpm-store",
+      "category": "developer-cache",
+      "label": "Magasin pnpm",
+      "description": "Magasin de paquets partagé de pnpm.",
+      "paths": [
+        "C:\\Users\\dev\\.local/share/pnpm/store",
+        "C:\\Users\\dev\\AppData\\Local\\pnpm\\store"
+      ],
+      "size_bytes": 915674880,
+      "file_count": 48766,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "gradle-cache",
+      "category": "developer-cache",
+      "label": "Cache Gradle",
+      "description": "Dépendances et distributions Gradle téléchargées.",
+      "paths": ["C:\\Users\\dev\\.gradle\\caches"],
+      "size_bytes": 7349659853,
+      "file_count": 57491,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "maven-repository",
+      "category": "developer-cache",
+      "label": "Dépôt Maven local",
+      "description": "Dépendances Maven téléchargées (~/.m2/repository).",
+      "paths": ["C:\\Users\\dev\\.m2\\repository"],
+      "size_bytes": 0,
+      "file_count": 0,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "nuget-cache",
+      "category": "developer-cache",
+      "label": "Cache NuGet",
+      "description": "Paquets .NET restaurés par « dotnet restore ».",
+      "paths": [
+        "C:\\Users\\dev\\.nuget\\packages",
+        "C:\\Users\\dev\\AppData\\Local\\NuGet\\v3-cache"
+      ],
+      "size_bytes": 0,
+      "file_count": 0,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "pip-cache",
+      "category": "developer-cache",
+      "label": "Cache pip",
+      "description": "Paquets Python téléchargés.",
+      "paths": [
+        "C:\\Users\\dev\\AppData\\Local\\pip",
+        "C:\\Users\\dev\\AppData\\Local\\pip\\Cache"
+      ],
+      "size_bytes": 0,
+      "file_count": 0,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "cargo-cache",
+      "category": "developer-cache",
+      "label": "Cache Cargo",
+      "description": "Archives et sources des crates téléchargées (~/.cargo/registry).",
+      "paths": ["C:\\Users\\dev\\.cargo/registry/cache", "C:\\Users\\dev\\.cargo/registry/src"],
+      "size_bytes": 2084280354,
+      "file_count": 70268,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "go-build-cache",
+      "category": "developer-cache",
+      "label": "Cache de compilation Go",
+      "description": "Objets compilés par « go build ».",
+      "paths": ["C:\\Users\\dev\\AppData\\Local\\go-build"],
+      "size_bytes": 94360103,
+      "file_count": 1006,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    },
+    {
+      "id": "playwright-browsers",
+      "category": "developer-cache",
+      "label": "Navigateurs Playwright",
+      "description": "Navigateurs de test téléchargés par Playwright.",
+      "paths": ["C:\\Users\\dev\\AppData\\Local\\ms-playwright"],
+      "size_bytes": 739894114,
+      "file_count": 611,
+      "requires_admin": false,
+      "risk": "review-recommended"
+    }
+  ],
+  "tweaks": [
+    {
+      "id": "advertising-id",
+      "pack": "privacy",
+      "label": "Désactiver l'identifiant publicitaire",
+      "description": "Les applications ne peuvent plus suivre votre activité pour personnaliser les publicités.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "tailored-experiences",
+      "pack": "privacy",
+      "label": "Désactiver les expériences personnalisées",
+      "description": "Microsoft n'utilise plus vos données de diagnostic pour vous proposer conseils et publicités.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "start-suggestions",
+      "pack": "privacy",
+      "label": "Masquer les suggestions et applis sponsorisées",
+      "description": "Plus de suggestions dans Démarrer et les Paramètres, plus d'installation silencieuse d'applis promues.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "lock-screen-tips",
+      "pack": "privacy",
+      "label": "Écran de verrouillage sans publicité",
+      "description": "Retire les astuces, anecdotes et promotions affichées sur l'écran de verrouillage.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "tips-notifications",
+      "pack": "privacy",
+      "label": "Couper les notifications d'astuces",
+      "description": "Plus de notifications « Tirez le meilleur parti de Windows » ni de suggestions de configuration.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "web-search-start",
+      "pack": "privacy",
+      "label": "Recherche locale uniquement dans Démarrer",
+      "description": "La recherche du menu Démarrer n'envoie plus vos saisies à Bing. Effet après redémarrage de l'Explorateur.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "input-personalization",
+      "pack": "privacy",
+      "label": "Ne pas collecter la frappe et l'écriture",
+      "description": "Windows cesse d'apprendre de votre saisie clavier, de votre écriture manuscrite et de vos contacts.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "online-speech",
+      "pack": "privacy",
+      "label": "Désactiver la reconnaissance vocale en ligne",
+      "description": "La voix n'est plus envoyée aux services cloud de Microsoft.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "telemetry",
+      "pack": "privacy",
+      "label": "Réduire la télémétrie au minimum",
+      "description": "Stratégie « Autoriser les données de diagnostic » au niveau le plus bas autorisé par votre édition.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "activity-history",
+      "pack": "privacy",
+      "label": "Désactiver l'historique des activités",
+      "description": "Windows n'enregistre ni ne synchronise plus la chronologie de vos applications et fichiers.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "recall",
+      "pack": "privacy",
+      "label": "Désactiver Recall (captures IA)",
+      "description": "Empêche l'enregistrement périodique de captures d'écran analysées par l'IA de Windows.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "copilot",
+      "pack": "privacy",
+      "label": "Désactiver Copilot",
+      "description": "Retire Copilot de la barre des tâches et désactive l'assistant intégré.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "widgets-news",
+      "pack": "privacy",
+      "label": "Désactiver les widgets d'actualités",
+      "description": "Supprime le panneau Widgets (actualités, météo, contenus sponsorisés).",
+      "requires_admin": true,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "game-mode",
+      "pack": "speed-up",
+      "label": "Activer le mode Jeu",
+      "description": "Windows priorise l'application au premier plan et suspend les mises à jour pendant les jeux.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "game-dvr-off",
+      "pack": "speed-up",
+      "label": "Désactiver l'enregistrement en arrière-plan",
+      "description": "Coupe Game DVR, qui capture en continu l'écran pendant les jeux et consomme CPU et GPU.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "menu-delay",
+      "pack": "speed-up",
+      "label": "Menus plus réactifs",
+      "description": "Réduit le délai d'ouverture des sous-menus de 400 ms à 100 ms. Effet à la prochaine session.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "startup-delay",
+      "pack": "speed-up",
+      "label": "Démarrage des applications sans délai",
+      "description": "Supprime la temporisation que Windows impose aux programmes au démarrage de la session.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "visual-effects-performance",
+      "pack": "speed-up",
+      "label": "Effets visuels : priorité aux performances",
+      "description": "Désactive les animations de fenêtres et de barre des tâches. Effet à la prochaine session.",
+      "requires_admin": false,
+      "requires_restart": true,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "transparency-off",
+      "pack": "speed-up",
+      "label": "Désactiver la transparence",
+      "description": "Supprime les effets de verre de la barre des tâches et de Démarrer (gain sur les petites configurations).",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "background-apps-off",
+      "pack": "speed-up",
+      "label": "Bloquer les applis en arrière-plan",
+      "description": "Les applications du Store ne tournent plus en tâche de fond. Certaines notifications peuvent être retardées.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "gpu-scheduling",
+      "pack": "speed-up",
+      "label": "Planification GPU accélérée",
+      "description": "Laisse la carte graphique gérer sa propre mémoire vidéo (cartes récentes). Nécessite un redémarrage.",
+      "requires_admin": true,
+      "requires_restart": true,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "show-extensions",
+      "pack": "personalize",
+      "label": "Afficher les extensions de fichiers",
+      "description": "Affiche « .exe », « .pdf »… dans l'Explorateur : indispensable pour repérer un fichier déguisé.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": true
+    },
+    {
+      "id": "show-hidden-files",
+      "pack": "personalize",
+      "label": "Afficher les fichiers cachés",
+      "description": "Rend visibles les dossiers comme AppData ou .git dans l'Explorateur.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": true
+    },
+    {
+      "id": "taskbar-end-task",
+      "pack": "personalize",
+      "label": "« Fin de tâche » dans la barre des tâches",
+      "description": "Ajoute « Fin de tâche » au clic droit sur une application bloquée.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": false
+    },
+    {
+      "id": "classic-context-menu",
+      "pack": "personalize",
+      "label": "Menu contextuel complet",
+      "description": "Affiche directement le menu clic droit complet, sans passer par « Afficher plus d'options ». Effet après redémarrage de l'Explorateur.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "taskbar-left",
+      "pack": "personalize",
+      "label": "Barre des tâches alignée à gauche",
+      "description": "Replace le bouton Démarrer et les icônes à gauche, comme dans Windows 10.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "explorer-this-pc",
+      "pack": "personalize",
+      "label": "Explorateur ouvert sur « Ce PC »",
+      "description": "L'Explorateur s'ouvre sur vos lecteurs plutôt que sur l'accueil.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "compact-explorer",
+      "pack": "personalize",
+      "label": "Explorateur compact",
+      "description": "Réduit l'espacement entre les éléments pour afficher davantage de fichiers.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "dark-mode",
+      "pack": "personalize",
+      "label": "Mode sombre",
+      "description": "Thème sombre pour Windows et les applications.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": false
+    },
+    {
+      "id": "long-paths",
+      "pack": "personalize",
+      "label": "Chemins longs (plus de 260 caractères)",
+      "description": "Lève la limite historique de Windows sur la longueur des chemins — évite des erreurs npm, Gradle ou Git.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "recommended": true,
+      "enabled": true
+    },
+    {
+      "id": "developer-mode",
+      "pack": "personalize",
+      "label": "Mode développeur",
+      "description": "Autorise les liens symboliques sans droits administrateur et l'installation d'applications non signées.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "recommended": false,
+      "enabled": true
+    }
+  ],
+  "maintenance": [
+    {
+      "id": "restore-point",
+      "pack": "repair",
+      "label": "Créer un point de restauration",
+      "description": "Instantané système auquel revenir si un réglage pose problème. Nécessite la protection du système activée.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 60
+    },
+    {
+      "id": "sfc-scan",
+      "pack": "repair",
+      "label": "Réparer les fichiers système",
+      "description": "Vérifie l'intégrité des fichiers protégés de Windows et remplace ceux qui sont corrompus (sfc /scannow).",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 900
+    },
+    {
+      "id": "dism-restore-health",
+      "pack": "repair",
+      "label": "Réparer l'image Windows",
+      "description": "Répare le magasin de composants depuis Windows Update (DISM /RestoreHealth). À lancer si la réparation des fichiers système échoue.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 1200
+    },
+    {
+      "id": "defender-quick-scan",
+      "pack": "repair",
+      "label": "Analyse antivirus rapide",
+      "description": "Lance une analyse rapide Microsoft Defender des emplacements les plus exposés.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 300
+    },
+    {
+      "id": "firewall-enable",
+      "pack": "repair",
+      "label": "Réactiver le pare-feu",
+      "description": "Active le pare-feu Windows sur tous les profils réseau (domaine, privé, public).",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 5
+    },
+    {
+      "id": "dns-flush",
+      "pack": "repair",
+      "label": "Vider le cache DNS",
+      "description": "Corrige les sites qui ne s'ouvrent plus après un changement de réseau ou de serveur.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 2
+    },
+    {
+      "id": "network-reset",
+      "pack": "repair",
+      "label": "Réinitialiser le réseau",
+      "description": "Réinitialise Winsock et la pile TCP/IP. À utiliser quand Internet ne fonctionne plus malgré une connexion active. Redémarrage requis.",
+      "requires_admin": true,
+      "requires_restart": true,
+      "estimated_seconds": 10
+    },
+    {
+      "id": "store-cache-reset",
+      "pack": "repair",
+      "label": "Réparer le Microsoft Store",
+      "description": "Vide le cache du Store (wsreset) quand les téléchargements ou mises à jour d'applis restent bloqués.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "estimated_seconds": 30
+    },
+    {
+      "id": "power-high-performance",
+      "pack": "speed-up",
+      "label": "Plan d'alimentation Performances élevées",
+      "description": "Le processeur reste à pleine fréquence. Consomme davantage sur batterie.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "estimated_seconds": 2
+    },
+    {
+      "id": "power-balanced",
+      "pack": "speed-up",
+      "label": "Plan d'alimentation Équilibré",
+      "description": "Rétablit le plan par défaut de Windows.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "estimated_seconds": 2
+    },
+    {
+      "id": "drive-optimize",
+      "pack": "speed-up",
+      "label": "Optimiser les disques",
+      "description": "TRIM pour les SSD, défragmentation pour les disques durs (outil Windows « Optimiser les lecteurs »).",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 300
+    },
+    {
+      "id": "dism-component-cleanup",
+      "pack": "free-space",
+      "label": "Nettoyer les composants Windows Update",
+      "description": "Supprime les anciennes versions de composants remplacées par les mises à jour (DISM /StartComponentCleanup).",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 600
+    },
+    {
+      "id": "hibernation-off",
+      "pack": "free-space",
+      "label": "Désactiver la mise en veille prolongée",
+      "description": "Supprime hiberfil.sys (souvent plusieurs Go). Désactive aussi le démarrage rapide.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 5
+    },
+    {
+      "id": "hibernation-on",
+      "pack": "free-space",
+      "label": "Réactiver la mise en veille prolongée",
+      "description": "Recrée hiberfil.sys et rétablit le démarrage rapide.",
+      "requires_admin": true,
+      "requires_restart": false,
+      "estimated_seconds": 5
+    },
+    {
+      "id": "explorer-restart",
+      "pack": "personalize",
+      "label": "Redémarrer l'Explorateur",
+      "description": "Applique immédiatement les réglages de la barre des tâches et de l'Explorateur.",
+      "requires_admin": false,
+      "requires_restart": false,
+      "estimated_seconds": 3
+    }
+  ],
+  "startup": [
+    {
+      "id": "hkcu:MicrosoftEdgeAutoLaunch_CBEBA777D9175BAC414899972E58A15C",
+      "name": "MicrosoftEdgeAutoLaunch_CBEBA777D9175BAC414899972E58A15C",
+      "command": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\" --no-startup-window --win-session-start",
+      "scope": "current-user",
+      "enabled": false,
+      "requires_admin": false
+    },
+    {
+      "id": "folder:Ollama.lnk",
+      "name": "Ollama",
+      "command": "C:\\Users\\dev\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Ollama.lnk",
+      "scope": "startup-folder",
+      "enabled": true,
+      "requires_admin": false
+    },
+    {
+      "id": "hkcu:OneDrive",
+      "name": "OneDrive",
+      "command": "C:\\Users\\dev\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background",
+      "scope": "current-user",
+      "enabled": false,
+      "requires_admin": false
+    },
+    {
+      "id": "hkcu:Proton VPN",
+      "name": "Proton VPN",
+      "command": "C:\\Program Files\\Proton\\VPN\\ProtonVPN.Launcher.exe \"----ms-protocol:ms-encodedlaunch:App?ContractId=Windows.StartupTask&TaskId=Proton%20VPN",
+      "scope": "current-user",
+      "enabled": false,
+      "requires_admin": false
+    },
+    {
+      "id": "hklm:RtkAudUService",
+      "name": "RtkAudUService",
+      "command": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\realtekservice.inf_amd64_e80b0ba89d6747cf\\RtkAudUService64.exe\" -background",
+      "scope": "all-users",
+      "enabled": true,
+      "requires_admin": true
+    },
+    {
+      "id": "hklm:SecurityHealth",
+      "name": "SecurityHealth",
+      "command": "%windir%\\system32\\SecurityHealthSystray.exe",
+      "scope": "all-users",
+      "enabled": true,
+      "requires_admin": true
+    },
+    {
+      "id": "hkcu:Steam",
+      "name": "Steam",
+      "command": "C:\\Program Files (x86)\\Steam\\steam.exe\" -silent",
+      "scope": "current-user",
+      "enabled": false,
+      "requires_admin": false
+    }
+  ],
+  "services": [
+    {
+      "name": "DiagTrack",
+      "display_name": "Expériences des utilisateurs connectés et télémétrie",
+      "status": "running",
+      "start_mode": "automatic",
+      "optional": true,
+      "hint": "Télémétrie : envoie les données de diagnostic à Microsoft."
+    },
+    {
+      "name": "XblAuthManager",
+      "display_name": "Gestionnaire d'authentification Xbox Live",
+      "status": "running",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Authentification Xbox Live (jeux Xbox uniquement)."
+    },
+    {
+      "name": "MapsBroker",
+      "display_name": "Gestionnaire des cartes téléchargées",
+      "status": "stopped",
+      "start_mode": "automatic",
+      "optional": true,
+      "hint": "Téléchargement des cartes hors connexion."
+    },
+    {
+      "name": "XblGameSave",
+      "display_name": "Jeu sauvegardé sur Xbox Live",
+      "status": "stopped",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Sauvegardes Xbox Live dans le cloud."
+    },
+    {
+      "name": "RemoteRegistry",
+      "display_name": "Registre à distance",
+      "status": "stopped",
+      "start_mode": "disabled",
+      "optional": true,
+      "hint": "Modification du registre à distance : à désactiver hors réseau d'entreprise."
+    },
+    {
+      "name": "lfsvc",
+      "display_name": "Service Geolocation",
+      "status": "running",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Géolocalisation."
+    },
+    {
+      "name": "RetailDemo",
+      "display_name": "Service de démo du magasin",
+      "status": "stopped",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Mode démonstration des magasins."
+    },
+    {
+      "name": "XboxNetApiSvc",
+      "display_name": "Service de mise en réseau Xbox Live",
+      "status": "stopped",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Réseau Xbox Live."
+    },
+    {
+      "name": "WMPNetworkSvc",
+      "display_name": "Service de partage réseau du Lecteur multimédia Windows",
+      "status": "stopped",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Partage réseau du Lecteur Windows Media."
+    },
+    {
+      "name": "WerSvc",
+      "display_name": "Service de rapport d’erreurs Windows",
+      "status": "stopped",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Rapports d'erreurs envoyés à Microsoft."
+    },
+    {
+      "name": "dmwappushservice",
+      "display_name": "Service de routage de messages Push du protocole WAP (Wireless Application Protocol) de gestion des appareils",
+      "status": "stopped",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Routage des messages push de télémétrie."
+    },
+    {
+      "name": "PhoneSvc",
+      "display_name": "Service téléphonique",
+      "status": "stopped",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Téléphonie."
+    },
+    {
+      "name": "Spooler",
+      "display_name": "Spouleur d’impression",
+      "status": "running",
+      "start_mode": "automatic",
+      "optional": true,
+      "hint": "File d'impression : inutile sans imprimante."
+    },
+    {
+      "name": "SysMain",
+      "display_name": "SysMain",
+      "status": "running",
+      "start_mode": "automatic",
+      "optional": true,
+      "hint": "Préchargement des applications (SysMain/Superfetch). Utile sur disque dur, superflu sur SSD."
+    },
+    {
+      "name": "WSearch",
+      "display_name": "Windows Search",
+      "status": "running",
+      "start_mode": "automatic",
+      "optional": true,
+      "hint": "Indexation des fichiers. La recherche reste possible, en plus lent."
+    },
+    {
+      "name": "XboxGipSvc",
+      "display_name": "Xbox Accessory Management Service",
+      "status": "stopped",
+      "start_mode": "manual",
+      "optional": true,
+      "hint": "Accessoires Xbox."
+    },
+    {
+      "name": "StiSvc",
+      "display_name": "Acquisition d’image Windows (WIA)",
+      "status": "running",
+      "start_mode": "automatic",
+      "optional": false,
+      "hint": null
+    },
+    {
+      "name": "AGMService",
+      "display_name": "Adobe Genuine Software Monitor Service",
+      "status": "running",
+      "start_mode": "automatic",
+      "optional": false,
+      "hint": null
+    },
+    {
+      "name": "PolicyAgent",
+      "display_name": "Agent de stratégie IPsec",
+      "status": "running",
+      "start_mode": "manual",
+      "optional": false,
+      "hint": null
+    },
+    {
+      "name": "RpcSs",
+      "display_name": "Appel de procédure distante (RPC)",
+      "status": "running",
+      "start_mode": "automatic",
+      "optional": false,
+      "hint": null
+    },
+    {
+      "name": "COMSysApp",
+      "display_name": "Application système COM+",
+      "status": "stopped",
+      "start_mode": "manual",
+      "optional": false,
+      "hint": null
+    }
+  ],
+  "apps": [
+    {
+      "id": "hklm32:Microsoft Copilot",
+      "name": "Copilot",
+      "kind": "desktop",
+      "publisher": "Microsoft Corporation",
+      "version": "158.0.4370.45",
+      "estimated_size_bytes": 3089937408,
+      "install_date": "2026-11-27"
+    },
+    {
+      "id": "hklm32:Microsoft Edge",
+      "name": "Microsoft Edge",
+      "kind": "desktop",
+      "publisher": "Microsoft Corporation",
+      "version": "158.0.4370.45",
+      "estimated_size_bytes": 3089519616,
+      "install_date": "2026-11-27"
+    },
+    {
+      "id": "hklm32:{50106ec5-d0ec-4ea1-9e01-e9899676ba3f}",
+      "name": "Windows Software Development Kit - Windows 10.0.26100.3916",
+      "kind": "desktop",
+      "publisher": "Microsoft Corporation",
+      "version": "10.1.26100.3916",
+      "estimated_size_bytes": 2372096000,
+      "install_date": null
+    },
+    {
+      "id": "hkcu:{771FD6B0-FA20-440A-A002-3B3BAC16DC50}_is1",
+      "name": "Microsoft Visual Studio Code (User)",
+      "kind": "desktop",
+      "publisher": "Microsoft Corporation",
+      "version": "1.148.0",
+      "estimated_size_bytes": 1144016896,
+      "install_date": "2026-11-27"
+    },
+    {
+      "id": "hklm32:{e63278cf-346f-4d80-b8f6-b98a9a9f484f}",
+      "name": "Microsoft .NET SDK 9.0.309 (x64)",
+      "kind": "desktop",
+      "publisher": "Microsoft Corporation",
+      "version": "9.3.925.61002",
+      "estimated_size_bytes": 999471104,
+      "install_date": null
+    },
+    {
+      "id": "hklm:{BE0B6DE3-AA4F-4CEF-8897-63D0523E1A88}",
+      "name": "MySQL Server 9.3",
+      "kind": "desktop",
+      "publisher": "Oracle Corporation",
+      "version": "9.3.0",
+      "estimated_size_bytes": 750516224,
+      "install_date": "2025-07-20"
+    },
+    {
+      "id": "hkcu:OneDriveSetup.exe",
+      "name": "Microsoft OneDrive",
+      "kind": "desktop",
+      "publisher": "Microsoft Corporation",
+      "version": "26.212.1029.0006",
+      "estimated_size_bytes": 572059648,
+      "install_date": null
+    },
+    {
+      "id": "hkcu:ODPhotosOneDriveSetup.exe",
+      "name": "Photos",
+      "kind": "desktop",
+      "publisher": "Microsoft Corporation",
+      "version": "26.212.1029.0006",
+      "estimated_size_bytes": 572059648,
+      "install_date": null
+    }
+  ],
+  "journal": [
+    {
+      "id": "3d77ef9b-cbcf-482a-b6eb-17b192977fe2",
+      "executed_at": "2026-11-27T16:33:21.298401500Z",
+      "kind": "tweak-restore",
+      "target_id": "taskbar-end-task",
+      "detail": "restauré",
+      "success": true,
+      "freed_bytes": null,
+      "restore_data": null
+    },
+    {
+      "id": "4642b305-7a3c-423d-a5f0-7003c454fdd5",
+      "executed_at": "2026-11-27T16:33:21.040336300Z",
+      "kind": "tweak",
+      "target_id": "taskbar-end-task",
+      "detail": "activé",
+      "success": true,
+      "freed_bytes": null,
+      "restore_data": "[{\"hive\":\"CurrentUser\",\"path\":\"Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Advanced\\\\TaskbarDeveloperSettings\",\"name\":\"TaskbarEndTask\",\"value\":null,\"key_existed\":false}]"
+    },
+    {
+      "id": "2218fe21-7c3e-4535-9ca7-e3021af77572",
+      "executed_at": "2026-11-27T16:33:11.777634Z",
+      "kind": "tweak-restore",
+      "target_id": "show-extensions",
+      "detail": "restauré",
+      "success": true,
+      "freed_bytes": null,
+      "restore_data": null
+    },
+    {
+      "id": "fa7e50c1-e931-4bc1-9c7d-8dcbc4aa9f13",
+      "executed_at": "2026-11-27T16:33:11.442947100Z",
+      "kind": "tweak",
+      "target_id": "show-extensions",
+      "detail": "activé",
+      "success": true,
+      "freed_bytes": null,
+      "restore_data": "[{\"hive\":\"CurrentUser\",\"path\":\"Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Advanced\",\"name\":\"HideFileExt\",\"value\":{\"Dword\":0},\"key_existed\":true}]"
+    }
+  ]
+}
