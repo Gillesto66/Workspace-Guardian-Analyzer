@@ -8,6 +8,10 @@
 //! avertissement plutôt que de faire échouer la lecture de tout l'historique — même stratégie de
 //! résilience que `wg-infra-rules::yaml_loader` pour les règles utilisateur.
 
+mod toolkit_journal;
+
+pub use toolkit_journal::JsonlToolkitJournal;
+
 use std::fs::OpenOptions;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
