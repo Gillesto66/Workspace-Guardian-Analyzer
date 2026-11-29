@@ -56,13 +56,18 @@ pub fn default_registry() -> Vec<Box<dyn HeuristicDetector>> {
 }
 
 /// Calcule, sans I/O, la taille d'échantillon nécessaire pour que le registre puisse statuer sur un
-/// fichier donné : 0 si le sniffing magic-bytes est désactivé ou si le fichier est trop petit pour
-/// contenir la moindre signature pertinente, sinon le maximum requis par les détecteurs concernés
-/// (`sqlite` : tenté sur tout fichier, une extension trompeuse ne le protège pas ; `sql_dump`/`iso_image` :
-/// seulement si l'extension ou la taille les rendent plausibles) — une seule lecture par fichier,
-/// jamais une par détecteur.
+/// fichier donné : 0 si le sniffing magic-bytes est désactivé, si le fichier n'est candidat à aucun
+/// détecteur par son extension ou sa taille ([`is_heuristic_candidate`]), ou s'il est vide ; sinon le
+/// maximum requis par les détecteurs concernés — une seule lecture par fichier, jamais une par détecteur.
+///
+/// Pourquoi la lecture est paresseuse (docs/adr/0018) : ouvrir un fichier coûte 8 à 20 ms sous Windows
+/// (antivirus à l'ouverture), soit des minutes sur un workspace de quelques dizaines de milliers de
+/// fichiers, alors que lister ces mêmes fichiers prend une seconde. La signature ne sert qu'à corriger la
+/// classification d'un fichier déjà proposé par extension ou taille (ex. un `.log` qui est en réalité une
+/// base SQLite ne doit jamais être proposé comme log ancien) : un fichier qu'aucun détecteur ne retient
+/// n'est jamais ouvert.
 pub fn required_sample_size(entry: &EntryInfo, thresholds: &HeuristicThresholds) -> usize {
-    if !thresholds.enable_magic_bytes_sniffing {
+    if !thresholds.enable_magic_bytes_sniffing || !is_heuristic_candidate(entry, thresholds) {
         return 0;
     }
 
@@ -81,6 +86,23 @@ pub fn required_sample_size(entry: &EntryInfo, thresholds: &HeuristicThresholds)
     }
 
     needed.min(entry.size.0 as usize)
+}
+
+/// Vrai si au moins un détecteur peut retenir ce fichier sans en lire le contenu : extension de log,
+/// d'archive, de vidéo, de dump SQL ou d'image ISO, ou taille de « gros binaire ». Seuls ces fichiers
+/// justifient la lecture d'un échantillon (voir [`required_sample_size`]).
+pub fn is_heuristic_candidate(entry: &EntryInfo, thresholds: &HeuristicThresholds) -> bool {
+    let extension_lists = [
+        &thresholds.old_log_extensions,
+        &thresholds.archive_extensions,
+        &thresholds.video_extensions,
+        &thresholds.sql_dump_extensions,
+        &thresholds.iso_extensions,
+    ];
+    entry.size >= thresholds.large_binary_min_size
+        || extension_lists
+            .iter()
+            .any(|extensions| matches_any_extension(&entry.name, extensions).is_some())
 }
 
 /// Vrai si `name` se termine par `.{ext}` pour l'un des `extensions` (insensible à la casse) — couvre
@@ -300,17 +322,59 @@ mod tests {
 
     #[test]
     fn required_sample_size_covers_iso_offset_for_large_files() {
-        let entry = file_entry("mystery.bin", 1_000_000, 0);
+        let entry = file_entry("mystery.bin", 300 * 1024 * 1024, 0);
         let needed = required_sample_size(&entry, &HeuristicThresholds::default());
         assert!(needed >= iso_image::SIGNATURE_OFFSET + iso_image::SIGNATURE.len());
     }
 
     #[test]
     fn required_sample_size_stays_small_for_small_files() {
-        let entry = file_entry("tiny.txt", 10, 0);
+        let entry = file_entry("tiny.log", 10, 0);
         assert_eq!(
             required_sample_size(&entry, &HeuristicThresholds::default()),
             10
         );
+    }
+
+    #[test]
+    fn required_sample_size_is_zero_for_files_no_detector_retains() {
+        let thresholds = HeuristicThresholds::default();
+        for entry in [
+            file_entry("texture.bin", 1_000_000, 0),
+            file_entry("notes.txt", 50_000, 400),
+            file_entry("app.db", 4096, 0),
+        ] {
+            assert_eq!(
+                required_sample_size(&entry, &thresholds),
+                0,
+                "{}",
+                entry.name
+            );
+        }
+    }
+
+    #[test]
+    fn heuristic_candidates_cover_extensions_and_large_size() {
+        let thresholds = HeuristicThresholds::default();
+        assert!(is_heuristic_candidate(
+            &file_entry("server.log", 10, 0),
+            &thresholds
+        ));
+        assert!(is_heuristic_candidate(
+            &file_entry("dump.SQL", 10, 0),
+            &thresholds
+        ));
+        assert!(is_heuristic_candidate(
+            &file_entry("backup.tar.gz", 10, 0),
+            &thresholds
+        ));
+        assert!(is_heuristic_candidate(
+            &file_entry("blob", 200 * 1024 * 1024, 0),
+            &thresholds
+        ));
+        assert!(!is_heuristic_candidate(
+            &file_entry("main.rs", 10, 0),
+            &thresholds
+        ));
     }
 }

@@ -1316,19 +1316,35 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn heuristic_detector_finds_a_disguised_iso_on_real_disk() {
+    async fn heuristic_detector_finds_a_log_that_is_really_sqlite_on_real_disk() {
         let temp = tempfile::tempdir().expect("tempdir");
-        let disguised = temp.path().join("definitely_not_an_iso.txt");
-        // Offset ISO 9660 (0x8001) — docs/05-moteur-regles.md §7.
+        let mut content = b"SQLite format 3\0".to_vec();
+        content.extend_from_slice(&[0u8; 64]);
+        std::fs::write(temp.path().join("server.log"), &content).unwrap();
+
+        let events = scan_real_dir(temp.path()).await;
+        let detector_ids = heuristic_detector_ids(&events);
+        assert_eq!(detector_ids, vec!["sqlite".to_string()]);
+    }
+
+    #[tokio::test]
+    async fn files_no_detector_retains_are_never_sniffed() {
+        // Lecture paresseuse (docs/adr/0018) : un ISO renommé `.txt`, de taille ordinaire, n'est candidat
+        // à aucun détecteur par extension ou taille — il n'est donc jamais ouvert ni proposé.
+        let temp = tempfile::tempdir().expect("tempdir");
         let mut content = vec![0u8; 0x8001];
         content.extend_from_slice(b"CD001");
-        std::fs::write(&disguised, &content).unwrap();
+        std::fs::write(temp.path().join("definitely_not_an_iso.txt"), &content).unwrap();
 
+        let events = scan_real_dir(temp.path()).await;
+        assert!(heuristic_detector_ids(&events).is_empty());
+    }
+
+    async fn scan_real_dir(root: &Path) -> Vec<ScanEvent> {
         let fs = RealFileSystem::new();
         let sink = Arc::new(CollectingSink(Mutex::new(Vec::new())));
-
         fs.scan(
-            &[temp.path().to_path_buf()],
+            &[root.to_path_buf()],
             &RuleSet::default(),
             &ScanOptions::default(),
             CancellationToken::new(),
@@ -1336,18 +1352,21 @@ mod tests {
         )
         .await
         .unwrap();
+        let events = sink.0.lock().unwrap().clone();
+        events
+    }
 
-        let events = sink.0.lock().unwrap();
-        let candidate = events
+    fn heuristic_detector_ids(events: &[ScanEvent]) -> Vec<String> {
+        events
             .iter()
-            .find_map(|event| match event {
-                ScanEvent::CandidateFound(candidate) => Some(candidate.clone()),
+            .filter_map(|event| match event {
+                ScanEvent::CandidateFound(CleanupCandidate {
+                    origin: CandidateOrigin::Heuristic { detector_id, .. },
+                    ..
+                }) => Some(detector_id.clone()),
                 _ => None,
             })
-            .expect("disguised ISO must be classified from real disk content");
-        assert!(
-            matches!(candidate.origin, CandidateOrigin::Heuristic { ref detector_id, .. } if detector_id == "iso_image")
-        );
+            .collect()
     }
 
     #[tokio::test]

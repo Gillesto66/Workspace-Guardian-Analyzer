@@ -180,7 +180,8 @@ Tier 1 déclaratif ne peut pas exprimer (ex. règles conditionnelles inter-fichi
   7 détecteurs (`sqlite`, `iso_image`, `sql_dump`, `archive`, `video`, `old_log`, `large_binary`),
   priorité "premier match gagne", sniffing de magic bytes (signature SQLite en tête de fichier, signature
   ISO 9660 `CD001` à l'offset `0x8001`) dimensionné au strict nécessaire par fichier
-  (`required_sample_size`, jamais une lecture aveugle). Seuils dans `HeuristicThresholds`, chargés depuis
+  (`required_sample_size`, jamais une lecture aveugle : seuls les fichiers déjà candidats par extension ou
+  taille sont ouverts, docs/adr/0018). Seuils dans `HeuristicThresholds`, chargés depuis
   `rules/heuristics/default.yaml` + surcouche utilisateur (`wg-infra-rules`), intégrés au walker
   (`RealFileSystem` et `InMemoryFileSystem`) pour tout fichier non déjà pruné par une règle d'écosystème.
   Jeu de fixtures labellisées avec pièges explicites (`.iso` renommé `.txt`, `.log` qui est en réalité une

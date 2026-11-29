@@ -147,7 +147,8 @@ travail redondant. Combine :
 - Extension de fichier (rapide, premier filtre).
 - Sniffing de magic bytes pour lever les ambiguïtés ou confirmer un type sans dépendre d'une extension
   trompeuse (ex. reconnaître un fichier SQLite via son en-tête `SQLite format 3\0`, un ISO via sa signature
-  `CD001`, indépendamment de l'extension déclarée).
+  `CD001`, indépendamment de l'extension déclarée). Lecture paresseuse (docs/adr/0018) : la signature n'est
+  lue que pour un fichier déjà candidat par extension ou taille, jamais pour tous les fichiers.
 - Seuils configurables (taille minimale pour "gros binaire", âge minimal pour "log ancien", etc.) — voir
   doc 05.
 
