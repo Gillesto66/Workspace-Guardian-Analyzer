@@ -13,6 +13,6 @@ pub use custom_rules::{is_system_critical_path, matches as matches_custom_rule};
 pub use heuristic_detectors::{
     default_registry, required_sample_size, HeuristicDetector, HeuristicMatch,
 };
-pub use rules_engine::{match_directory, EcosystemMatch, HARD_DENYLIST};
+pub use rules_engine::{match_directory, EcosystemMatch, EcosystemMatcher, HARD_DENYLIST};
 pub use system_residues::cross_reference as cross_reference_system_residues;
 pub use workspace_dashboard::{summarize_workspaces, TrendPoint, WorkspaceSummary};

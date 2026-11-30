@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use globset::Glob;
+use globset::{Glob, GlobMatcher};
 
 use crate::entities::EntryInfo;
 use crate::rules::{CleanupTarget, EcosystemRule, RuleSet};
@@ -53,28 +53,74 @@ pub struct EcosystemMatch {
 /// Détermine à quel(s) écosystème(s) un dossier appartient (docs/05-moteur-regles.md §5). Un dossier
 /// peut matcher plusieurs écosystèmes simultanément (monorepo Node+Rust) — chaque `EcosystemMatch` est
 /// indépendant, cumulatif (docs/01-risques-cas-limites.md §5).
+///
+/// Compile les déclencheurs à chaque appel : un parcours qui visite de nombreux dossiers utilise
+/// [`EcosystemMatcher`], compilé une seule fois.
 pub fn match_directory(
     dir: &Path,
     entries: &[EntryInfo],
     rule_set: &RuleSet,
 ) -> Vec<EcosystemMatch> {
-    rule_set
-        .ecosystems
-        .iter()
-        .filter_map(|ecosystem| build_match(dir, entries, ecosystem))
-        .collect()
+    EcosystemMatcher::new(rule_set).match_directory(dir, entries)
 }
 
-fn build_match(
-    dir: &Path,
-    entries: &[EntryInfo],
-    ecosystem: &EcosystemRule,
-) -> Option<EcosystemMatch> {
-    let trigger_entry = ecosystem.triggers.iter().find_map(|trigger| {
-        let matcher = Glob::new(&trigger.file).ok()?.compile_matcher();
-        entries.iter().find(|entry| matcher.is_match(&entry.name))
-    })?;
+/// Règles d'écosystème prêtes à être appliquées à chaque dossier d'un parcours : globs des déclencheurs
+/// compilés et cibles déjà expurgées du `HARD_DENYLIST`.
+///
+/// Pourquoi : compiler un glob coûte environ 50 µs (construction d'une expression régulière). Le faire
+/// pour chaque dossier et chaque déclencheur dominait le temps CPU du scan (17 déclencheurs × 7 000
+/// dossiers ≈ 120 000 compilations). Le résultat est identique à [`match_directory`] : même ordre des
+/// écosystèmes, même priorité des déclencheurs, un glob invalide est ignoré comme avant.
+#[derive(Debug, Clone)]
+pub struct EcosystemMatcher {
+    ecosystems: Vec<CompiledEcosystem>,
+}
 
+#[derive(Debug, Clone)]
+struct CompiledEcosystem {
+    ecosystem_id: String,
+    triggers: Vec<GlobMatcher>,
+    targets: Vec<CleanupTarget>,
+}
+
+impl EcosystemMatcher {
+    pub fn new(rule_set: &RuleSet) -> Self {
+        let ecosystems = rule_set
+            .ecosystems
+            .iter()
+            .filter_map(compile_ecosystem)
+            .collect();
+        Self { ecosystems }
+    }
+
+    /// Vrai si aucune règle ne peut jamais correspondre : le parcours peut alors éviter le `readdir`
+    /// supplémentaire de chaque dossier.
+    pub fn is_empty(&self) -> bool {
+        self.ecosystems.is_empty()
+    }
+
+    /// Détermine à quel(s) écosystème(s) un dossier appartient — voir [`match_directory`].
+    pub fn match_directory(&self, dir: &Path, entries: &[EntryInfo]) -> Vec<EcosystemMatch> {
+        self.ecosystems
+            .iter()
+            .filter_map(|ecosystem| {
+                let trigger_entry = ecosystem.triggers.iter().find_map(|matcher| {
+                    entries.iter().find(|entry| matcher.is_match(&entry.name))
+                })?;
+                Some(EcosystemMatch {
+                    ecosystem_id: ecosystem.ecosystem_id.clone(),
+                    root: dir.to_path_buf(),
+                    trigger_file: trigger_entry.path.clone(),
+                    targets: ecosystem.targets.clone(),
+                })
+            })
+            .collect()
+    }
+}
+
+/// `None` pour un écosystème sans aucune cible autorisée : il ne pourrait jamais produire de
+/// correspondance.
+fn compile_ecosystem(ecosystem: &EcosystemRule) -> Option<CompiledEcosystem> {
     let targets: Vec<CleanupTarget> = ecosystem
         .targets
         .iter()
@@ -86,10 +132,16 @@ fn build_match(
         return None;
     }
 
-    Some(EcosystemMatch {
+    let triggers = ecosystem
+        .triggers
+        .iter()
+        .filter_map(|trigger| Glob::new(&trigger.file).ok())
+        .map(|glob| glob.compile_matcher())
+        .collect();
+
+    Some(CompiledEcosystem {
         ecosystem_id: ecosystem.ecosystem.id.clone(),
-        root: dir.to_path_buf(),
-        trigger_file: trigger_entry.path.clone(),
+        triggers,
         targets,
     })
 }

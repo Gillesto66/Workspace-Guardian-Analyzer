@@ -44,8 +44,27 @@ Même poste, binaire release, mêmes dossiers :
 | `wg scan AGC_Space` | 244,8 s | 30,1 s |
 | `wg clean MOI` (aperçu) | 1 145 s | 45,5 s |
 
-Le scan reste plus lent que `wg poids` (1,4 s sur `patch_pes_2013`) : il fait aussi un `readdir` de plus par
-dossier pour les fichiers déclencheurs et lit l'échantillon des fichiers candidats (148 dans ce dossier).
+## Second correctif : déclencheurs compilés une seule fois
+
+Après la lecture paresseuse, le temps CPU du scan (`patch_pes_2013`, 6 936 dossiers) restait de 44 s, dont
+36 s en mode utilisateur, contre 3 s pour `wg poids` : le coût n'était plus l'I/O mais le calcul. Cause :
+`rules_engine::match_directory` recompilait le glob de chaque déclencheur pour chaque dossier (55,8 µs par
+glob, 17 déclencheurs, soit environ 120 000 compilations par scan).
+
+`EcosystemMatcher` (`wg-domain::services::rules_engine`) compile les déclencheurs et filtre les cibles une
+seule fois par scan ; le parcours le partage entre ses threads. `match_directory` garde sa signature et
+délègue à `EcosystemMatcher`, donc le résultat est identique.
+
+Mesure isolée du cas d'usage (`ScanWorkspaceUseCase` + `RealFileSystem`, même dossier, poste chargé à
+environ 60 % par d'autres applications) :
+
+| Mesure par scan | Avant | Après |
+|---|---|---|
+| Temps CPU | 19,5 s | 7,9 s |
+| Durée | 8 à 10 s | 1,7 à 2,5 s (pointe à 4,6 s) |
+
+L'écart restant avec `wg poids` (environ 1 s) vient surtout du `readdir` supplémentaire par dossier
+nécessaire pour trouver les fichiers déclencheurs avant de descendre dans les cibles.
 
 ## Conséquences
 

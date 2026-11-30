@@ -22,7 +22,7 @@ use wg_domain::events::{ScanEvent, ScanWarning};
 use wg_domain::ports::{FileSystemPort, PluginDetectorPort, ScanEventSink};
 use wg_domain::rules::{CleanupTarget, RuleSet};
 use wg_domain::services::heuristic_detectors::{self, HeuristicDetector, HeuristicMatch};
-use wg_domain::services::rules_engine;
+use wg_domain::services::rules_engine::{self, EcosystemMatcher};
 use wg_domain::value_objects::{CandidateId, Confidence, FileSize, RiskLevel, ScanSessionId};
 use wg_domain::{CancellationToken, DomainError};
 
@@ -565,6 +565,7 @@ fn run_merged_walk(
         .threads(parallelism);
 
     let roots_owned = Arc::new(roots.to_vec());
+    let ecosystem_matcher = Arc::new(EcosystemMatcher::new(rule_set));
     // Sous-arbres déjà reconnus comme cible d'une règle : la descente sémantique (vérification des
     // triggers) s'y arrête, seule la taille continue d'être agrégée (docs/02-architecture.md §4.2).
     let pruned_roots: Arc<Mutex<Vec<PathBuf>>> = Arc::new(Mutex::new(Vec::new()));
@@ -574,6 +575,7 @@ fn run_merged_walk(
         make_visitor(
             Arc::clone(&roots_owned),
             Arc::clone(rule_set),
+            Arc::clone(&ecosystem_matcher),
             plugin_detector.clone(),
             tx.clone(),
             cancellation.clone(),
@@ -608,6 +610,7 @@ fn run_checkpointed_walk(
 ) {
     let already_completed: HashSet<&PathBuf> = resume_completed_subpaths.iter().collect();
     let roots_owned = Arc::new(roots.to_vec());
+    let ecosystem_matcher = Arc::new(EcosystemMatcher::new(rule_set));
 
     // Énumération superficielle (un `read_dir` par racine, pas de récursion) : un fichier isolé à la
     // racine n'a pas de sous-arbre, donc aucune notion de reprise possible — il est simplement retraité à
@@ -686,6 +689,7 @@ fn run_checkpointed_walk(
                 make_visitor(
                     Arc::clone(&roots_owned),
                     Arc::clone(rule_set),
+                    Arc::clone(&ecosystem_matcher),
                     plugin_detector.clone(),
                     tx.clone(),
                     cancellation.clone(),
@@ -710,6 +714,7 @@ fn run_checkpointed_walk(
 fn make_visitor(
     roots: Arc<Vec<PathBuf>>,
     rule_set: Arc<RuleSet>,
+    ecosystem_matcher: Arc<EcosystemMatcher>,
     plugin_detector: Option<Arc<dyn PluginDetectorPort>>,
     tx: mpsc::Sender<InternalUpdate>,
     cancellation: CancellationToken,
@@ -754,12 +759,12 @@ fn make_visitor(
                         // Court-circuit : ni règle Tier 1 chargée (ex. bench/outillage) ni détecteur de
                         // plugin Tier 2 configuré ne peut produire aucun match — inutile de payer un
                         // `readdir` supplémentaire par dossier pour le vérifier.
-                        let tier1_active = !rule_set.ecosystems.is_empty();
+                        let tier1_active = !ecosystem_matcher.is_empty();
                         let tier2_active = plugin_detector.is_some();
                         if !already_pruned && (tier1_active || tier2_active) {
                             check_rules_for_directory(
                                 path,
-                                &rule_set,
+                                &ecosystem_matcher,
                                 plugin_detector.as_deref(),
                                 &tx,
                                 &pruned_roots,
@@ -841,7 +846,7 @@ fn make_visitor(
 /// aucune I/O supplémentaire pour lui donner ce qu'il lui faut.
 fn check_rules_for_directory(
     dir: &Path,
-    rule_set: &RuleSet,
+    ecosystem_matcher: &EcosystemMatcher,
     plugin_detector: Option<&dyn PluginDetectorPort>,
     tx: &mpsc::Sender<InternalUpdate>,
     pruned_roots: &Arc<Mutex<Vec<PathBuf>>>,
@@ -864,7 +869,7 @@ fn check_rules_for_directory(
         })
         .collect();
 
-    for ecosystem_match in rules_engine::match_directory(dir, &entries, rule_set) {
+    for ecosystem_match in ecosystem_matcher.match_directory(dir, &entries) {
         let _ = tx.blocking_send(InternalUpdate::EcosystemDetected {
             root: ecosystem_match.root.clone(),
             ecosystem_id: ecosystem_match.ecosystem_id.clone(),
