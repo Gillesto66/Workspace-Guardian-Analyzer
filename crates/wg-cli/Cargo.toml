@@ -20,6 +20,7 @@ wg-infra-fs = { workspace = true }
 wg-infra-history = { workspace = true }
 wg-infra-report = { workspace = true }
 wg-infra-rules = { workspace = true }
+wg-infra-toolkit = { workspace = true }
 wg-infra-trash = { workspace = true }
 wg-plugin-wasm = { workspace = true }
 anyhow = { workspace = true }

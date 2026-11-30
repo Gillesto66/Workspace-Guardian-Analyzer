@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 import en from "@/app/locales/en.json";
 import es from "@/app/locales/es.json";
 import fr from "@/app/locales/fr.json";
+import toolkitEn from "@/app/locales/toolkit/en.json";
+import toolkitEs from "@/app/locales/toolkit/es.json";
+import toolkitFr from "@/app/locales/toolkit/fr.json";
+import toolkitItemsEn from "@/app/locales/toolkit/items.en.json";
+import toolkitItemsEs from "@/app/locales/toolkit/items.es.json";
 
 /**
  * Garde-fou de parité des dictionnaires (docs/09-roadmap-v2.md Phase 16) : `en.json` est la référence —
@@ -38,5 +43,19 @@ describe("locale dictionary parity", () => {
 
     it("es.json has exactly the same keys as en.json", () => {
         assertSameKeys(en, es, "es.json");
+    });
+});
+
+describe("toolkit dictionary parity", () => {
+    it("toolkit/fr.json has exactly the same keys as toolkit/en.json", () => {
+        assertSameKeys(toolkitEn, toolkitFr, "toolkit/fr.json");
+    });
+
+    it("toolkit/es.json has exactly the same keys as toolkit/en.json", () => {
+        assertSameKeys(toolkitEn, toolkitEs, "toolkit/es.json");
+    });
+
+    it("items.es.json translates exactly the catalog items of items.en.json", () => {
+        assertSameKeys(toolkitItemsEn, toolkitItemsEs, "toolkit/items.es.json");
     });
 });

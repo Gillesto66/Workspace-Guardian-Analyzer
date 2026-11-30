@@ -8,6 +8,7 @@
   },
   "nav": {
     "dashboard": "Panel",
+    "toolkit": "Mi PC",
     "scanner": "Análisis",
     "results": "Resultados",
     "history": "Historial",
@@ -283,6 +284,8 @@
     "stepConfirmationTitle": "Confirmar antes de limpiar",
     "stepConfirmationBody": "Nunca se elimina nada sin una pantalla de confirmación que muestre exactamente qué está seleccionado y cuánto espacio recupera — siempre tienes la última palabra.",
     "stepHistoryTitle": "Consultar tu historial",
-    "stepHistoryBody": "Cada limpieza —real o simulada— queda registrada en la pantalla de Historial, para que siempre puedas ver qué pasó y cuándo."
+    "stepHistoryBody": "Cada limpieza —real o simulada— queda registrada en la pantalla de Historial, para que siempre puedas ver qué pasó y cuándo.",
+    "stepToolkitTitle": "Mi PC: cuidar el equipo",
+    "stepToolkitBody": "El panel también comprueba el estado de su PC. «Mi PC» reúne paquetes listos para usar — liberar espacio, acelerar, privacidad, reparar —, cada uno con vista previa, registro y reversible. Todo está también en la línea de comandos: wg packs."
   }
 }

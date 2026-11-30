@@ -5,6 +5,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use wg_application::use_cases::toolkit::ToolkitUseCases;
 use wg_application::use_cases::{
     ExecuteCleanupUseCase, GenerateReportUseCase, ResumeScanUseCase, ScanWorkspaceUseCase,
     SyncProfileUseCase,
@@ -16,7 +17,7 @@ use wg_domain::ports::{
 use wg_infra_checkpoint::JsonCheckpointRepository;
 use wg_infra_config::JsonConfigRepository;
 use wg_infra_fs::{DryRunFileSystemDecorator, RealFileSystem};
-use wg_infra_history::JsonlHistoryRepository;
+use wg_infra_history::{JsonlHistoryRepository, JsonlToolkitJournal};
 use wg_infra_report::ReportGenerator;
 use wg_infra_rules::YamlRulesRepository;
 use wg_infra_trash::SystemTrash;
@@ -121,6 +122,17 @@ pub fn build_profile_sync(
         .unwrap_or_else(|| PathBuf::from("workspace-guardian-config.json"));
     let config: Arc<dyn ConfigRepositoryPort> = Arc::new(JsonConfigRepository::new(config_path));
     Arc::new(SyncProfileUseCase::new(config, rules_repository))
+}
+
+/// Boîte à outils PC (docs/adr/0017) : adaptateurs natifs + journal partagé avec l'application desktop
+/// (même fichier `toolkit-journal.jsonl`), pour qu'un réglage appliqué en CLI puisse être restauré depuis
+/// l'interface et inversement.
+pub fn build_toolkit() -> ToolkitUseCases {
+    let journal_path = JsonlToolkitJournal::default_path()
+        .unwrap_or_else(|| PathBuf::from("workspace-guardian-toolkit-journal.jsonl"));
+    ToolkitUseCases::new(wg_infra_toolkit::native_ports(Arc::new(
+        JsonlToolkitJournal::new(journal_path),
+    )))
 }
 
 /// Fichier JSONL d'historique (docs/06-roadmap.md Phase 4/6) : `~/.local/share/workspace-guardian/`

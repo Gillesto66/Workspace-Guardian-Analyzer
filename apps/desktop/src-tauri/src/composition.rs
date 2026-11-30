@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use tokio::sync::Mutex;
 
+use wg_application::use_cases::toolkit::ToolkitUseCases;
 use wg_application::use_cases::{
     EvaluateCustomRuleUseCase, ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase,
     ManageCustomRulesUseCase, ManageDeletionBehaviorUseCase, ManageExclusionsUseCase,
@@ -22,7 +23,7 @@ use wg_domain::ports::{
 };
 use wg_infra_checkpoint::JsonCheckpointRepository;
 use wg_infra_fs::{DryRunFileSystemDecorator, RealFileSystem};
-use wg_infra_history::JsonlHistoryRepository;
+use wg_infra_history::{JsonlHistoryRepository, JsonlToolkitJournal};
 use wg_infra_report::ReportGenerator;
 use wg_infra_rules::YamlRulesRepository;
 use wg_infra_system_residues::SystemResidueDetector;
@@ -112,8 +113,18 @@ pub fn build_state() -> AppState {
         workspace_dashboard: Arc::new(WorkspaceDashboardUseCase::new(config, history.clone())),
         load_history: Arc::new(LoadHistoryUseCase::new(history)),
         trash: real_trash,
+        toolkit: Arc::new(build_toolkit()),
         active_scans: Mutex::new(HashMap::new()),
     }
+}
+
+/// Même câblage et même fichier de journal que `wg-cli` (`composition::build_toolkit`).
+fn build_toolkit() -> ToolkitUseCases {
+    let journal_path = JsonlToolkitJournal::default_path()
+        .unwrap_or_else(|| PathBuf::from("workspace-guardian-toolkit-journal.jsonl"));
+    ToolkitUseCases::new(wg_infra_toolkit::native_ports(Arc::new(
+        JsonlToolkitJournal::new(journal_path),
+    )))
 }
 
 /// Charge les plugins WASM Tier 2 depuis le répertoire utilisateur (docs/adr/0009). Une erreur de

@@ -1,0 +1,31 @@
+[package]
+name = "wg-infra-toolkit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Adaptateurs de la boîte à outils PC (docs/adr/0017) : santé système, espace récupérable, réglages réversibles, maintenance, démarrage, applications, services, poids de répertoire."
+
+[dependencies]
+wg-domain = { workspace = true }
+async-trait = { workspace = true }
+directories = { workspace = true }
+ignore = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+# Instantané CPU/mémoire/disques multiplateforme (docs/08-dependances.md) : seules les features `system`
+# et `disk` sont activées — ni processus, ni réseau, ni composants, pour borner temps de compilation et
+# taille du binaire à ce qu'utilise réellement "Vérifier l'état de mon PC".
+sysinfo = { version = "0.37", default-features = false, features = ["system", "disk"] }
+
+[target.'cfg(windows)'.dependencies]
+# Même version que `wg-infra-system-residues` : un seul exemplaire dans l'arbre de dépendances.
+winreg = "0.52"
+windows-sys = { version = "0.59", features = ["Win32_Globalization", "Win32_UI_Shell"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

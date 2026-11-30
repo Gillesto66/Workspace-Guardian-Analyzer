@@ -30,6 +30,21 @@ pub enum DomainError {
     #[error("corbeille indisponible pour : {path}")]
     TrashUnavailable { path: PathBuf },
 
+    /// Fonctionnalité de la boîte à outils non disponible sur ce système (ex. réglage Windows sous Linux).
+    #[error("non pris en charge sur ce système : {feature}")]
+    Unsupported { feature: String },
+
+    /// L'utilisateur a refusé l'invite d'élévation (UAC) d'une action administrateur.
+    #[error("élévation administrateur refusée pour : {action}")]
+    ElevationDenied { action: String },
+
+    /// Identifiant absent du catalogue de l'adaptateur (réglage, cible d'espace, entrée de démarrage…).
+    #[error("élément inconnu : {id}")]
+    UnknownItem { id: String },
+
+    #[error("la commande « {command} » a échoué : {message}")]
+    CommandFailed { command: String, message: String },
+
     #[error("erreur inattendue : {0}")]
     Unexpected(String),
 }

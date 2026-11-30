@@ -1,0 +1,175 @@
+{
+  "title": "Mon PC",
+  "subtitle": "Entretien du poste en une action : chaque pack dit ce qu'il fait, rien ne s'exécute sans votre accord, tout est journalisé.",
+  "packs": {
+    "check-health": {
+      "title": "Vérifier l'état de mon PC",
+      "subtitle": "Score de santé et présentation animée"
+    },
+    "free-space": { "title": "Libérer de l'espace", "subtitle": "Temporaires, caches, corbeille" },
+    "speed-up": { "title": "Accélérer mon PC", "subtitle": "Démarrage, jeux, effets visuels" },
+    "privacy": { "title": "Protéger ma vie privée", "subtitle": "Télémétrie, publicités, IA" },
+    "repair": { "title": "Réparer Windows", "subtitle": "Fichiers système, réseau, Store" },
+    "personalize": {
+      "title": "Personnaliser Windows",
+      "subtitle": "Explorateur, barre des tâches"
+    },
+    "apps": { "title": "Gérer mes applications", "subtitle": "Applications, démarrage, services" }
+  },
+  "common": {
+    "back": "Mon PC",
+    "details": "Voir les détails",
+    "hideDetails": "Masquer les détails",
+    "admin": "Administrateur",
+    "restart": "Redémarrage requis",
+    "recommended": "Recommandé",
+    "restore": "Annuler la dernière modification",
+    "run": "Lancer",
+    "running": "En cours…",
+    "refresh": "Actualiser",
+    "loading": "Analyse en cours…",
+    "error": "L'action a échoué : {{message}}",
+    "done": "Terminé",
+    "unsupported": "Disponible uniquement sous Windows.",
+    "adminNote": "Les actions marquées « Administrateur » déclenchent une seule invite Windows pour tout le lot."
+  },
+  "health": {
+    "run": "Vérifier l'état de mon PC",
+    "rerun": "Relancer la vérification",
+    "running": "Vérification en cours…",
+    "intro": "Disque, mémoire, démarrage, sécurité et espace récupérable en un bilan noté sur 100.",
+    "score": "Score de santé",
+    "present": "Lancer la présentation",
+    "export": "Exporter la présentation (HTML)",
+    "exported": "Présentation enregistrée.",
+    "issues_one": "{{count}} point à traiter",
+    "issues_other": "{{count}} points à traiter",
+    "noIssues": "Rien à corriger. Votre PC est en forme.",
+    "fix": "Corriger",
+    "lastCheck": "Dernière vérification : {{date}}",
+    "grades": {
+      "excellent": "Excellent état",
+      "good": "Bon état",
+      "fair": "État moyen",
+      "poor": "Mauvais état"
+    },
+    "status": {
+      "good": "OK",
+      "unknown": "Inconnu",
+      "warning": "À surveiller",
+      "critical": "Critique"
+    },
+    "checks": {
+      "system-disk-space": "Espace libre du disque système",
+      "memory-pressure": "Mémoire utilisée",
+      "uptime": "Temps depuis le dernier redémarrage",
+      "startup-load": "Programmes lancés au démarrage",
+      "reclaimable-space": "Espace récupérable",
+      "antivirus": "Protection antivirus",
+      "firewall": "Pare-feu",
+      "pending-reboot": "Redémarrage en attente"
+    },
+    "measure": { "enabled": "Activé", "disabled": "Désactivé", "unavailable": "Non disponible" },
+    "slides": {
+      "cover": "Bilan de santé",
+      "system": "Système",
+      "storage": "Stockage",
+      "diagnostics": "Diagnostic",
+      "recommendations": "Recommandations",
+      "cpu": "Processeur",
+      "cpuUsage": "Utilisation processeur",
+      "memory": "Mémoire",
+      "uptime": "Allumé depuis",
+      "cores": "{{count}} cœurs",
+      "free": "{{percent}} % libre",
+      "usedOf": "{{used}} utilisés sur {{total}}",
+      "previous": "Diapositive précédente",
+      "next": "Diapositive suivante",
+      "pause": "Pause",
+      "play": "Lecture",
+      "close": "Fermer la présentation"
+    }
+  },
+  "space": {
+    "intro": "Fichiers jetables mesurés en direct. Les cibles sûres sont pré-cochées ; les autres méritent un coup d'œil.",
+    "includeDev": "Inclure les caches de développement retéléchargeables",
+    "total": "Récupérable",
+    "selected": "Sélectionné",
+    "free": "Libérer {{size}}",
+    "freeing": "Libération en cours…",
+    "confirmTitle": "Libérer {{size}} ?",
+    "confirmBody": "{{count}} cible(s) seront vidées définitivement. Les fichiers en cours d'utilisation sont laissés en place.",
+    "confirm": "Libérer maintenant",
+    "cancel": "Annuler",
+    "result": "{{size}} libérés",
+    "skipped": "{{count}} fichier(s) en cours d'utilisation laissé(s) en place",
+    "files": "{{count}} fichier(s)",
+    "paths": "Emplacements",
+    "empty": "Vide",
+    "weigh": "Peser un dossier",
+    "weighIntro": "Trouvez ce qui occupe la place dans n'importe quel dossier.",
+    "weighResult": "{{size}} · {{files}} fichiers · {{ms}} ms",
+    "categories": {
+      "temporary-files": "Fichiers temporaires",
+      "system-cache": "Caches système",
+      "browser-cache": "Navigateurs",
+      "recycle-bin": "Corbeille",
+      "developer-cache": "Caches de développement"
+    }
+  },
+  "pack": {
+    "applyRecommended": "Appliquer les réglages recommandés",
+    "applyingRecommended": "Application…",
+    "allApplied": "Tous les réglages recommandés sont actifs.",
+    "tweaks": "Réglages",
+    "actions": "Opérations",
+    "estimated": "Environ {{duration}}",
+    "outputTitle": "Résultat de l'opération",
+    "restartHint": "Redémarrez le PC pour terminer."
+  },
+  "apps": {
+    "tabs": { "apps": "Applications", "startup": "Démarrage", "services": "Services" },
+    "search": "Rechercher une application",
+    "uninstall": "Désinstaller",
+    "uninstallStarted": "Désinstalleur de « {{name}} » lancé.",
+    "confirmUninstall": "Désinstaller « {{name}} » ?",
+    "confirmUninstallBody": "Le désinstalleur officiel de l'application va s'ouvrir et vous demandera confirmation.",
+    "store": "Store",
+    "desktop": "Bureau",
+    "count": "{{count}} application(s)",
+    "startupCount": "{{enabled}} actif(s) sur {{total}} au démarrage",
+    "startupHint": "Désactiver un programme ne le supprime pas : il ne se lance simplement plus à l'ouverture de session.",
+    "servicesHint": "Seuls les services optionnels peuvent être modifiés. Les services système restent intouchables.",
+    "showAllServices": "Afficher tous les services",
+    "modes": {
+      "automatic": "Automatique",
+      "manual": "Manuel",
+      "disabled": "Désactivé",
+      "other": "Autre"
+    },
+    "scopes": {
+      "current-user": "Vous",
+      "all-users": "Tous les utilisateurs",
+      "startup-folder": "Dossier Démarrage"
+    }
+  },
+  "journal": {
+    "title": "Dernières actions",
+    "empty": "Aucune action pour le moment.",
+    "kinds": {
+      "tweak": "Réglage",
+      "tweak-restore": "Restauration",
+      "space-reclaim": "Espace libéré",
+      "maintenance": "Maintenance",
+      "startup": "Démarrage",
+      "service": "Service",
+      "app-uninstall": "Désinstallation"
+    }
+  },
+  "dashboard": {
+    "eyebrow": "Mon PC",
+    "title": "Votre poste en un coup d'œil",
+    "check": "Vérifier maintenant",
+    "openToolkit": "Tous les packs"
+  }
+}

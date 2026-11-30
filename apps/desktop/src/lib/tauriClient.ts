@@ -43,7 +43,8 @@ declare global {
     }
 }
 
-async function callCommand<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+/** Point d'appel unique de l'IPC, partagé avec `toolkitClient.ts`. */
+export async function callCommand<T>(command: string, args?: Record<string, unknown>): Promise<T> {
     if (window.__E2E_MOCKS__) {
         return window.__E2E_MOCKS__.invoke(command, args) as Promise<T>;
     }

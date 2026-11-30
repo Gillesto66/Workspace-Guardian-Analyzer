@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/brand/kit/logo/logo-600.png" alt="Workspace Guardian" width="360"></p>
+
 # Workspace Guardian Analyser
 
 Logiciel desktop multiplateforme (Windows, Linux, macOS) qui analyse les workspaces de développeurs et
@@ -26,6 +28,27 @@ suspects (archives, vidéos, logs, bases SQLite, dumps SQL, ISO, gros binaires).
 > corbeille", Phase 14). Écarts assumés et documentés listés en bas de cette section et dans les tags
 > `v1.0.0`/`v2.0.0`/`v2.0.1` — voir [docs/06-roadmap.md](docs/06-roadmap.md) et
 > [docs/09-roadmap-v2.md](docs/09-roadmap-v2.md) pour le détail phase par phase.
+
+## Nouveau — Boîte à outils PC « Mon PC » (V4)
+
+Workspace Guardian entretient aussi le poste lui-même, avec des **packs nommés par l'intention** :
+Vérifier l'état de mon PC (score /100 + présentation animée), Libérer de l'espace (temporaires, caches
+Windows, corbeille, caches de développement retéléchargeables), Accélérer mon PC, Protéger ma vie privée,
+Réparer Windows, Personnaliser Windows, Gérer mes applications (désinstallation, démarrage, services).
+Interface épurée, détail technique derrière « Voir les détails », chaque action journalisée et réversible,
+une seule invite administrateur par action.
+
+Tout est aussi disponible en invite de commande :
+
+```text
+powershell -ExecutionPolicy Bypass -File scripts\install-cli.ps1   # installe « wg » dans le PATH
+wg packs        wg verifier        wg poids C:\dev        wg liberer --dev
+wg reglages recommended --pack privacy        wg reparer run sfc-scan        wg journal
+```
+
+Documentation : [tutoriel](docs/guides/tutoriel-mon-pc.md) · [référence CLI](docs/guides/cli.md) ·
+[spécification](docs/12-toolkit-pc.md) · [ADR 0017](docs/adr/0017-toolkit-pc.md) ·
+[identité visuelle](docs/identite.md).
 
 ## Pour commencer
 
@@ -56,6 +79,7 @@ suspects (archives, vidéos, logs, bases SQLite, dumps SQL, ISO, gros binaires).
 | 06 | [docs/06-roadmap.md](docs/06-roadmap.md) | 9 phases de la v1.0, jalons mesurables |
 | 07 | [docs/07-tests-acceptation.md](docs/07-tests-acceptation.md) | Pyramide de tests, critères d'acceptation chiffrés, Definition of Done |
 | 08 | [docs/08-dependances.md](docs/08-dependances.md) | Liste des dépendances Rust/frontend et justification de chacune |
+| 12 | [docs/12-toolkit-pc.md](docs/12-toolkit-pc.md) | Boîte à outils PC : packs d'actions, correspondance Wintoys, notation de santé, sécurité, vérification |
 | 09 | [docs/09-roadmap-v2.md](docs/09-roadmap-v2.md) | Roadmap V2 : Phases 9 à 16 (plugins WASM, personnalisation, déduplication, mode agent CI, sync multi-machine, restauration guidée, tableau de bord, espagnol) |
 
 Décisions d'architecture détaillées formalisées en ADR dans [docs/adr/](docs/adr/) (0001 à 0013 : 0001-0008
@@ -156,7 +180,8 @@ Tier 1 déclaratif ne peut pas exprimer (ex. règles conditionnelles inter-fichi
   7 détecteurs (`sqlite`, `iso_image`, `sql_dump`, `archive`, `video`, `old_log`, `large_binary`),
   priorité "premier match gagne", sniffing de magic bytes (signature SQLite en tête de fichier, signature
   ISO 9660 `CD001` à l'offset `0x8001`) dimensionné au strict nécessaire par fichier
-  (`required_sample_size`, jamais une lecture aveugle). Seuils dans `HeuristicThresholds`, chargés depuis
+  (`required_sample_size`, jamais une lecture aveugle : seuls les fichiers déjà candidats par extension ou
+  taille sont ouverts, docs/adr/0018). Seuils dans `HeuristicThresholds`, chargés depuis
   `rules/heuristics/default.yaml` + surcouche utilisateur (`wg-infra-rules`), intégrés au walker
   (`RealFileSystem` et `InMemoryFileSystem`) pour tout fichier non déjà pruné par une règle d'écosystème.
   Jeu de fixtures labellisées avec pièges explicites (`.iso` renommé `.txt`, `.log` qui est en réalité une

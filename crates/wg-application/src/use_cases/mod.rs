@@ -13,6 +13,7 @@ mod resume_scan;
 mod scan_system_residues;
 mod scan_workspace;
 mod sync_profile;
+pub mod toolkit;
 mod workspace_dashboard;
 
 pub use evaluate_custom_rule::EvaluateCustomRuleUseCase;

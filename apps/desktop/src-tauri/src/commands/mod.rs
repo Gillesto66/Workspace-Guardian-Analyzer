@@ -6,3 +6,4 @@ pub mod report_commands;
 pub mod scan_commands;
 pub mod settings_commands;
 pub mod system_plus_commands;
+pub mod toolkit_commands;
