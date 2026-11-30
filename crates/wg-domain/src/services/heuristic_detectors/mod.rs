@@ -107,12 +107,23 @@ pub fn is_heuristic_candidate(entry: &EntryInfo, thresholds: &HeuristicThreshold
 
 /// Vrai si `name` se termine par `.{ext}` pour l'un des `extensions` (insensible à la casse) — couvre
 /// aussi bien une extension simple (`.zip`) qu'une extension composée (`.tar.gz`).
+///
+/// Sans allocation : appelée pour chaque fichier du scan, une version qui construisait des chaînes en
+/// minuscules allouait une quarantaine de fois par fichier.
 pub(crate) fn matches_any_extension<'a>(name: &str, extensions: &'a [String]) -> Option<&'a str> {
-    let lower = name.to_ascii_lowercase();
     extensions
         .iter()
-        .find(|extension| lower.ends_with(&format!(".{}", extension.to_ascii_lowercase())))
+        .find(|extension| has_extension(name, extension))
         .map(|extension| extension.as_str())
+}
+
+fn has_extension(name: &str, extension: &str) -> bool {
+    let name = name.as_bytes();
+    let extension = extension.as_bytes();
+    let Some(dot_index) = name.len().checked_sub(extension.len() + 1) else {
+        return false;
+    };
+    name[dot_index] == b'.' && name[dot_index + 1..].eq_ignore_ascii_case(extension)
 }
 
 /// Exécute un registre de détecteurs sur une entrée et retourne la première correspondance (l'ordre du
@@ -351,6 +362,23 @@ mod tests {
                 entry.name
             );
         }
+    }
+
+    #[test]
+    fn extension_matching_is_case_insensitive_and_requires_the_dot() {
+        let extensions = vec!["zip".to_string(), "tar.gz".to_string()];
+        assert_eq!(
+            matches_any_extension("Backup.ZIP", &extensions),
+            Some("zip")
+        );
+        assert_eq!(
+            matches_any_extension("site.TAR.gz", &extensions),
+            Some("tar.gz")
+        );
+        assert_eq!(matches_any_extension(".zip", &extensions), Some("zip"));
+        assert_eq!(matches_any_extension("zip", &extensions), None);
+        assert_eq!(matches_any_extension("archivezip", &extensions), None);
+        assert_eq!(matches_any_extension("é.zip", &extensions), Some("zip"));
     }
 
     #[test]

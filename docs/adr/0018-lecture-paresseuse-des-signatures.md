@@ -63,8 +63,36 @@ environ 60 % par d'autres applications) :
 | Temps CPU | 19,5 s | 7,9 s |
 | Durée | 8 à 10 s | 1,7 à 2,5 s (pointe à 4,6 s) |
 
-L'écart restant avec `wg poids` (environ 1 s) vient surtout du `readdir` supplémentaire par dossier
-nécessaire pour trouver les fichiers déclencheurs avant de descendre dans les cibles.
+## Troisième correctif : sous-arbres déjà reconnus et extensions
+
+Sur `MOI` (207 388 fichiers, 26 447 dossiers, environ 300 cibles reconnues), le scan restait à 29 s contre
+3 à 4 s pour `wg poids`. Une instrumentation temporaire par étape (temps cumulé de tous les threads) :
+
+| Étape | Temps cumulé |
+|---|---|
+| Vérification « l'entrée est-elle sous une cible déjà reconnue ? » | 194,7 s |
+| Recherche des déclencheurs (`readdir` + correspondance) | 8,8 s |
+| Détection heuristique | 7,1 s |
+| Agrégation des tailles (consommateur) | 3,4 s |
+| Envoi des événements | 0,9 s |
+
+La vérification prenait un `Mutex` global pour chaque entrée puis comparait le chemin à toutes les cibles :
+les 8 threads s'y sérialisaient. Elle utilise désormais un `RwLock<HashSet>` consulté ancêtre par ancêtre
+(`PrunedRoots`, `walk_parallel_fs.rs`) : lectures partagées, coût proportionnel à la profondeur du chemin.
+
+`matches_any_extension` construisait aussi deux chaînes en minuscules par extension testée (une
+quarantaine d'allocations par fichier) ; la comparaison se fait maintenant sur les octets, sans allocation.
+
+| Mesure (`MOI`, poste chargé à 100 %) | Avant | Après |
+|---|---|---|
+| Durée du scan | 29,3 s | 7,2 à 9,8 s |
+| CPU utilisateur | ≈ 25 s | 7,2 s |
+| `wg poids` sur le même dossier | 3,8 à 11 s | — |
+
+Candidats identiques avant et après (117 règles, 633 heuristiques, 70 agrégats bruts).
+
+L'écart restant avec `wg poids` vient du `readdir` supplémentaire par dossier nécessaire pour trouver les
+fichiers déclencheurs avant de descendre dans les cibles, et de la classification de chaque fichier.
 
 ## Conséquences
 

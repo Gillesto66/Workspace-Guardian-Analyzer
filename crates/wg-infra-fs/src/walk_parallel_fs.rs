@@ -5,7 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, PoisonError, RwLock};
 use std::time::SystemTime;
 
 use async_trait::async_trait;
@@ -36,6 +36,29 @@ const PROGRESS_BATCH: u64 = 4096;
 /// Parallélisme réduit appliqué dès qu'une racine est détectée comme réseau ou rotative
 /// (docs/01-risques-cas-limites.md §3/§6).
 const REDUCED_PARALLELISM: usize = 2;
+
+/// Sous-arbres déjà reconnus comme cible d'une règle, partagés entre les threads du parcours.
+///
+/// Pourquoi un `RwLock<HashSet>` consulté ancêtre par ancêtre : chaque entrée visitée doit savoir si elle
+/// se trouve sous une cible. Un `Mutex<Vec>` parcouru linéairement sérialisait les threads et coûtait
+/// `O(cibles)` par entrée (195 s-thread mesurées sur 207 000 fichiers et environ 300 cibles). Les
+/// écritures sont rares (une par cible trouvée) ; les lectures, partagées, coûtent `O(profondeur)`.
+#[derive(Default)]
+struct PrunedRoots(RwLock<HashSet<PathBuf>>);
+
+impl PrunedRoots {
+    fn contains_ancestor_of(&self, path: &Path) -> bool {
+        let roots = self.0.read().unwrap_or_else(PoisonError::into_inner);
+        !roots.is_empty() && path.ancestors().any(|ancestor| roots.contains(ancestor))
+    }
+
+    fn insert(&self, root: PathBuf) {
+        self.0
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(root);
+    }
+}
 
 #[derive(Default)]
 pub struct RealFileSystem {
@@ -568,7 +591,7 @@ fn run_merged_walk(
     let ecosystem_matcher = Arc::new(EcosystemMatcher::new(rule_set));
     // Sous-arbres déjà reconnus comme cible d'une règle : la descente sémantique (vérification des
     // triggers) s'y arrête, seule la taille continue d'être agrégée (docs/02-architecture.md §4.2).
-    let pruned_roots: Arc<Mutex<Vec<PathBuf>>> = Arc::new(Mutex::new(Vec::new()));
+    let pruned_roots = Arc::new(PrunedRoots::default());
     let walker = builder.build_parallel();
 
     walker.run(|| {
@@ -683,7 +706,7 @@ fn run_checkpointed_walk(
                 .hidden(false)
                 .threads(inner_n);
 
-            let pruned_roots: Arc<Mutex<Vec<PathBuf>>> = Arc::new(Mutex::new(Vec::new()));
+            let pruned_roots = Arc::new(PrunedRoots::default());
             let walker = builder.build_parallel();
             walker.run(|| {
                 make_visitor(
@@ -718,7 +741,7 @@ fn make_visitor(
     plugin_detector: Option<Arc<dyn PluginDetectorPort>>,
     tx: mpsc::Sender<InternalUpdate>,
     cancellation: CancellationToken,
-    pruned_roots: Arc<Mutex<Vec<PathBuf>>>,
+    pruned_roots: Arc<PrunedRoots>,
 ) -> Box<dyn FnMut(Result<ignore::DirEntry, ignore::Error>) -> WalkState + Send> {
     // Construit une fois par thread (docs/05-moteur-regles.md §7 : "compromis assumé"), jamais par
     // fichier.
@@ -745,10 +768,7 @@ fn make_visitor(
                 // propres triggers, ni analysé par les détecteurs heuristiques — la descente
                 // sémantique s'y arrête, seule la taille continue d'être agrégée
                 // (docs/02-architecture.md §4.2-4.3).
-                let already_pruned = {
-                    let guard = pruned_roots.lock().expect("pruned_roots mutex poisoned");
-                    guard.iter().any(|root| path.starts_with(root))
-                };
+                let already_pruned = pruned_roots.contains_ancestor_of(path);
 
                 match entry.file_type() {
                     Some(file_type) if file_type.is_dir() => {
@@ -849,7 +869,7 @@ fn check_rules_for_directory(
     ecosystem_matcher: &EcosystemMatcher,
     plugin_detector: Option<&dyn PluginDetectorPort>,
     tx: &mpsc::Sender<InternalUpdate>,
-    pruned_roots: &Arc<Mutex<Vec<PathBuf>>>,
+    pruned_roots: &PrunedRoots,
 ) {
     let Ok(read_dir) = std::fs::read_dir(dir) else {
         return;
@@ -933,17 +953,14 @@ fn emit_rule_target_matched(
     target: &CleanupTarget,
     resolved: ResolvedTarget,
     tx: &mpsc::Sender<InternalUpdate>,
-    pruned_roots: &Arc<Mutex<Vec<PathBuf>>>,
+    pruned_roots: &PrunedRoots,
 ) {
     let target_path = dir.join(&target.pattern);
     if !target_path.exists() {
         return;
     }
 
-    {
-        let mut guard = pruned_roots.lock().expect("pruned_roots mutex poisoned");
-        guard.push(target_path.clone());
-    }
+    pruned_roots.insert(target_path.clone());
 
     let _ = tx.blocking_send(InternalUpdate::RuleTargetMatched {
         path: target_path,
@@ -1100,6 +1117,8 @@ fn io_error(path: &Path, error: std::io::Error) -> DomainError {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Mutex;
+
     use super::*;
     use wg_domain::rules::{
         CleanupTarget as Target, EcosystemDescriptor, EcosystemRule, TriggerFile,
