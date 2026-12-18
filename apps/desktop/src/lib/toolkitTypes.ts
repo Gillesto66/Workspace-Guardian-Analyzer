@@ -6,7 +6,14 @@
 import type { RiskLevel } from "@/lib/types";
 
 export type ActionPack =
-    "check-health" | "free-space" | "speed-up" | "privacy" | "repair" | "personalize" | "apps";
+    | "check-health"
+    | "free-space"
+    | "free-memory"
+    | "speed-up"
+    | "privacy"
+    | "repair"
+    | "personalize"
+    | "apps";
 
 export type HealthStatus = "good" | "unknown" | "warning" | "critical";
 export type HealthGrade = "excellent" | "good" | "fair" | "poor";
@@ -174,7 +181,11 @@ export interface ToolkitJournalEntry {
         | "maintenance"
         | "startup"
         | "service"
-        | "app-uninstall";
+        | "app-uninstall"
+        | "memory-sleep"
+        | "memory-freeze"
+        | "memory-wake"
+        | "memory-close";
     target_id: string;
     detail: string;
     success: boolean;
@@ -197,4 +208,80 @@ export interface DirectorySizeReport {
     inaccessible_count: number;
     children: DirectoryChildSize[];
     elapsed_ms: number;
+}
+
+export interface MemoryUsage {
+    total_bytes: number;
+    available_bytes: number;
+}
+
+export type AutoPermission = "always" | "ask" | "never";
+
+export interface MemorySettings {
+    watch_enabled: boolean;
+    threshold_percent: number;
+}
+
+export interface RunningApp {
+    id: string;
+    name: string;
+    executable: string | null;
+    memory_bytes: number;
+    cpu_percent: number;
+    window: "foreground" | "visible" | "minimized" | "none";
+    processes: { pid: number; started_at: number }[];
+    protection: "system" | "security" | "shared-component" | "workspace-guardian" | null;
+    state: "awake" | "asleep" | "frozen";
+    permission: AutoPermission;
+}
+
+export interface MemoryOverview {
+    usage: MemoryUsage;
+    settings: MemorySettings;
+    apps: RunningApp[];
+}
+
+export interface RamPlan {
+    usage: MemoryUsage;
+    threshold_percent: number;
+    target_percent: number;
+    needed_bytes: number;
+    estimated_bytes: number;
+    items: {
+        app_id: string;
+        name: string;
+        action: "sleep" | "close";
+        score: number;
+        reasons: ("heavy-memory" | "idle" | "no-window" | "minimized")[];
+        estimated_bytes: number;
+        automatic: boolean;
+    }[];
+}
+
+export type RamActionKind = "sleep" | "freeze" | "close" | "force-close";
+
+export interface RamAction {
+    app_id: string;
+    kind: RamActionKind;
+}
+
+export interface RamActionOutcome extends RamAction {
+    name: string;
+    success: boolean;
+    close_status: "closed" | "still-running" | "no-window" | null;
+    freed_bytes: number;
+    message: string | null;
+}
+
+export interface RamReport {
+    before: MemoryUsage;
+    after: MemoryUsage;
+    outcomes: RamActionOutcome[];
+}
+
+export interface RamAutoPassReport {
+    usage: MemoryUsage;
+    triggered: boolean;
+    executed: RamActionOutcome[];
+    pending: RamPlan | null;
 }

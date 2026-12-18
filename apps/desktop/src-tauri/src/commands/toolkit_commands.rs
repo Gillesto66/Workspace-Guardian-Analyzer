@@ -6,6 +6,7 @@
 use std::path::PathBuf;
 
 use tauri::State;
+use wg_application::use_cases::toolkit::{AutoPassReport, MemoryOverview, RamAction, RamReport};
 use wg_domain::toolkit::actions::{
     ActionPack, InstalledAppInfo, MaintenanceDescriptor, MaintenanceOutcome, ServiceInfo,
     ServiceStartMode, StartupEntry, TweakChange, TweakRequest, TweakState,
@@ -13,6 +14,7 @@ use wg_domain::toolkit::actions::{
 use wg_domain::toolkit::directory_size::DirectorySizeReport;
 use wg_domain::toolkit::health::HealthReport;
 use wg_domain::toolkit::journal::ToolkitJournalEntry;
+use wg_domain::toolkit::memory::{AutoPermission, MemorySettings, RamPlan};
 use wg_domain::toolkit::space::{SpaceReclaimOutcome, SpaceTarget};
 
 use crate::state::AppState;
@@ -162,4 +164,63 @@ pub async fn toolkit_measure_directory(
 #[tauri::command]
 pub fn toolkit_journal(state: State<'_, AppState>) -> Result<Vec<ToolkitJournalEntry>, String> {
     to_ipc(state.toolkit.journal())
+}
+
+#[tauri::command]
+pub async fn toolkit_memory_overview(state: State<'_, AppState>) -> Result<MemoryOverview, String> {
+    to_ipc(state.toolkit.memory.overview().await)
+}
+
+#[tauri::command]
+pub async fn toolkit_memory_plan(state: State<'_, AppState>) -> Result<RamPlan, String> {
+    to_ipc(state.toolkit.memory.plan().await)
+}
+
+#[tauri::command]
+pub async fn toolkit_memory_apply(
+    state: State<'_, AppState>,
+    actions: Vec<RamAction>,
+) -> Result<RamReport, String> {
+    to_ipc(state.toolkit.memory.apply(&actions).await)
+}
+
+#[tauri::command]
+pub async fn toolkit_memory_wake(state: State<'_, AppState>, app_id: String) -> Result<(), String> {
+    to_ipc(state.toolkit.memory.wake(&app_id).await)
+}
+
+#[tauri::command]
+pub async fn toolkit_memory_set_permission(
+    state: State<'_, AppState>,
+    app_id: String,
+    permission: AutoPermission,
+) -> Result<(), String> {
+    to_ipc(
+        state
+            .toolkit
+            .memory
+            .set_permission(&app_id, permission)
+            .await,
+    )
+}
+
+#[tauri::command]
+pub fn toolkit_memory_settings(state: State<'_, AppState>) -> Result<MemorySettings, String> {
+    to_ipc(state.toolkit.memory.settings())
+}
+
+#[tauri::command]
+pub async fn toolkit_memory_set_settings(
+    state: State<'_, AppState>,
+    settings: MemorySettings,
+) -> Result<(), String> {
+    to_ipc(state.toolkit.memory.set_settings(settings).await)
+}
+
+/// Un passage du mode intelligent, demandé périodiquement par l'interface quand la surveillance est activée.
+#[tauri::command]
+pub async fn toolkit_memory_auto_pass(
+    state: State<'_, AppState>,
+) -> Result<AutoPassReport, String> {
+    to_ipc(state.toolkit.memory.auto_pass().await)
 }

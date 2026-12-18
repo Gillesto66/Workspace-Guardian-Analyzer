@@ -6,11 +6,18 @@
 import { callCommand } from "@/lib/tauriClient";
 import type {
     ActionPack,
+    AutoPermission,
     DirectorySizeReport,
     HealthReport,
     InstalledAppInfo,
     MaintenanceDescriptor,
     MaintenanceOutcome,
+    MemoryOverview,
+    MemorySettings,
+    RamAction,
+    RamAutoPassReport,
+    RamPlan,
+    RamReport,
     ServiceInfo,
     ServiceStartMode,
     SpaceReclaimOutcome,
@@ -68,3 +75,22 @@ export const loadToolkitJournal = () => callCommand<ToolkitJournalEntry[]>("tool
 
 export const measureDirectory = (path: string, top: number) =>
     callCommand<DirectorySizeReport>("toolkit_measure_directory", { path, top });
+
+export const loadRamOverview = () => callCommand<MemoryOverview>("toolkit_memory_overview");
+
+export const loadRamPlan = () => callCommand<RamPlan>("toolkit_memory_plan");
+
+export const applyRam = (actions: RamAction[]) =>
+    callCommand<RamReport>("toolkit_memory_apply", { actions });
+
+export const wakeApp = (appId: string) => callCommand<void>("toolkit_memory_wake", { appId });
+
+export const setRamPermission = (appId: string, permission: AutoPermission) =>
+    callCommand<void>("toolkit_memory_set_permission", { appId, permission });
+
+export const loadRamSettings = () => callCommand<MemorySettings>("toolkit_memory_settings");
+
+export const setRamSettings = (settings: MemorySettings) =>
+    callCommand<void>("toolkit_memory_set_settings", { settings });
+
+export const runRamAutoPass = () => callCommand<RamAutoPassReport>("toolkit_memory_auto_pass");

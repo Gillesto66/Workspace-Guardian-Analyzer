@@ -51,6 +51,28 @@ async function mockBackend(page: Page) {
                         return data.apps;
                     case "toolkit_journal":
                         return data.journal;
+                    case "toolkit_memory_overview":
+                        return data.ram;
+                    case "toolkit_memory_settings":
+                        return data.ram.settings;
+                    case "toolkit_memory_plan":
+                        return data.ramPlan;
+                    case "toolkit_memory_apply":
+                        return {
+                            before: data.ram.usage,
+                            after: { ...data.ram.usage, available_bytes: 4_000_000_000 },
+                            outcomes: (
+                                args as { actions: { app_id: string; kind: string }[] }
+                            ).actions.map(({ app_id, kind }) => ({
+                                app_id,
+                                kind,
+                                name: data.ram.apps.find((app) => app.id === app_id)?.name ?? "",
+                                success: kind !== "close",
+                                close_status: kind === "close" ? "still-running" : null,
+                                freed_bytes: kind === "close" ? 0 : 500_000_000,
+                                message: null,
+                            })),
+                        };
                     case "toolkit_apply_tweaks":
                     case "toolkit_apply_recommended":
                         return [];
@@ -96,9 +118,9 @@ test("le tableau de bord vérifie l'état du PC sur demande seulement", async ({
     await shot(page, "01-dashboard");
 });
 
-test("le hub « Mon PC » expose les sept packs", async ({ page }) => {
+test("le hub « Mon PC » expose les huit packs", async ({ page }) => {
     await page.goto("/#/toolkit");
-    await expect(page.locator('[data-testid^="pack-"]')).toHaveCount(7);
+    await expect(page.locator('[data-testid^="pack-"]')).toHaveCount(8);
     await shot(page, "02-mon-pc");
 });
 
@@ -176,12 +198,78 @@ test("gérer mes applications : applications, démarrage, services", async ({ pa
     await shot(page, "13-services");
 });
 
+async function ramActions(page: Page) {
+    return (await calls(page))
+        .filter((call) => call.command === "toolkit_memory_apply")
+        .map((call) => (call.args as { actions: { app_id: string; kind: string }[] }).actions);
+}
+
+test("RAM : la veille est immédiate, la fermeture demande un accord, la forcer en demande un second", async ({
+    page,
+}) => {
+    await page.goto("/#/toolkit/ram");
+    const chrome = page.getByTestId("ram-app-chrome.exe");
+    await expect(chrome).toBeVisible();
+    await expect(page.getByTestId("ram-app-explorer.exe")).toHaveCount(0);
+    await expect(
+        page.getByTestId("ram-app-music.exe").getByRole("button", { name: "Réveiller" }),
+    ).toBeVisible();
+    await shot(page, "15-ram");
+
+    await chrome.getByRole("button", { name: "Mettre en veille" }).click();
+    await expect(page.getByRole("status")).toContainText("de RAM libérés");
+    expect(await ramActions(page)).toEqual([[{ app_id: "chrome.exe", kind: "sleep" }]]);
+
+    await chrome.getByRole("button", { name: "Fermer" }).click();
+    expect(await ramActions(page)).toHaveLength(1);
+    await shot(page, "16-ram-fermer");
+    await page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("toujours ouverte");
+
+    await page.getByRole("button", { name: "Forcer la fermeture" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Annuler" }).click();
+    expect(await ramActions(page)).toEqual([
+        [{ app_id: "chrome.exe", kind: "sleep" }],
+        [{ app_id: "chrome.exe", kind: "close" }],
+    ]);
+});
+
+test("RAM : le plan intelligent pré-coche les veilles, jamais les fermetures", async ({ page }) => {
+    await page.goto("/#/toolkit/ram");
+    await page.getByRole("button", { name: "Nettoyage intelligent" }).click();
+    const plan = page.getByTestId("ram-plan");
+    await expect(plan.getByRole("checkbox", { name: "Messagerie" })).toBeChecked();
+    await expect(plan.getByRole("checkbox", { name: "Éditeur de texte" })).not.toBeChecked();
+    await shot(page, "17-ram-plan");
+    await plan.getByRole("button", { name: /Exécuter/ }).click();
+    expect(await ramActions(page)).toEqual([[{ app_id: "chat.exe", kind: "sleep" }]]);
+});
+
+test("RAM : aucune surveillance tant qu'elle n'est pas activée", async ({ page }) => {
+    await page.goto("/#/toolkit/ram");
+    await expect(page.getByRole("switch", { name: "Surveiller la RAM" })).not.toBeChecked();
+    expect((await calls(page)).some((call) => call.command === "toolkit_memory_auto_pass")).toBe(
+        false,
+    );
+    await page.getByRole("switch", { name: "Surveiller la RAM" }).click();
+    const saved = (await calls(page)).find(
+        (call) => call.command === "toolkit_memory_set_settings",
+    );
+    expect(saved?.args).toEqual({ settings: { watch_enabled: true, threshold_percent: 85 } });
+});
+
 test.describe("mobile", () => {
     test.use({ viewport: { width: 360, height: 780 } });
 
     test("le hub reste lisible en 360 px", async ({ page }) => {
         await page.goto("/#/toolkit");
-        await expect(page.locator('[data-testid^="pack-"]')).toHaveCount(7);
+        await expect(page.locator('[data-testid^="pack-"]')).toHaveCount(8);
         await shot(page, "14-mon-pc-360");
+    });
+
+    test("la page RAM reste utilisable en 360 px", async ({ page }) => {
+        await page.goto("/#/toolkit/ram");
+        await expect(page.getByTestId("ram-app-chrome.exe")).toBeVisible();
+        await shot(page, "18-ram-360");
     });
 });

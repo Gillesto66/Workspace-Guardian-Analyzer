@@ -39,6 +39,9 @@ const HealthPage = lazy(() =>
 const FreeSpacePage = lazy(() =>
     import("@/features/toolkit/FreeSpacePage").then((m) => ({ default: m.FreeSpacePage })),
 );
+const RamPage = lazy(() =>
+    import("@/features/toolkit/RamPage").then((m) => ({ default: m.RamPage })),
+);
 const PackPage = lazy(() =>
     import("@/features/toolkit/PackPage").then((m) => ({ default: m.PackPage })),
 );
@@ -74,6 +77,7 @@ export const router = createHashRouter([
     { path: "/toolkit", element: withShell(<ToolkitPage />) },
     { path: "/toolkit/health", element: withShell(<HealthPage />) },
     { path: "/toolkit/free-space", element: withShell(<FreeSpacePage />) },
+    { path: "/toolkit/ram", element: withShell(<RamPage />) },
     { path: "/toolkit/pack/:pack", element: withShell(<PackPage />) },
     { path: "/toolkit/apps", element: withShell(<AppsPage />) },
 ]);

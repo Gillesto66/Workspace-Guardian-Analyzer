@@ -6,12 +6,34 @@
       "title": "Check my PC's health",
       "subtitle": "Health score and animated presentation"
     },
-    "free-space": { "title": "Free up space", "subtitle": "Temp files, caches, recycle bin" },
-    "speed-up": { "title": "Speed up my PC", "subtitle": "Startup, gaming, visual effects" },
-    "privacy": { "title": "Protect my privacy", "subtitle": "Telemetry, ads, AI" },
-    "repair": { "title": "Repair Windows", "subtitle": "System files, network, Store" },
-    "personalize": { "title": "Personalize Windows", "subtitle": "Explorer, taskbar" },
-    "apps": { "title": "Manage my apps", "subtitle": "Apps, startup, services" }
+    "free-space": {
+      "title": "Free up space",
+      "subtitle": "Temp files, caches, recycle bin"
+    },
+    "free-memory": {
+      "title": "Free up RAM",
+      "subtitle": "Sleep, close, smart mode"
+    },
+    "speed-up": {
+      "title": "Speed up my PC",
+      "subtitle": "Startup, gaming, visual effects"
+    },
+    "privacy": {
+      "title": "Protect my privacy",
+      "subtitle": "Telemetry, ads, AI"
+    },
+    "repair": {
+      "title": "Repair Windows",
+      "subtitle": "System files, network, Store"
+    },
+    "personalize": {
+      "title": "Personalize Windows",
+      "subtitle": "Explorer, taskbar"
+    },
+    "apps": {
+      "title": "Manage my apps",
+      "subtitle": "Apps, startup, services"
+    }
   },
   "common": {
     "back": "My PC",
@@ -44,8 +66,18 @@
     "noIssues": "Nothing to fix. Your PC is in good shape.",
     "fix": "Fix",
     "lastCheck": "Last check: {{date}}",
-    "grades": { "excellent": "Excellent", "good": "Good", "fair": "Fair", "poor": "Poor" },
-    "status": { "good": "OK", "unknown": "Unknown", "warning": "Watch", "critical": "Critical" },
+    "grades": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor"
+    },
+    "status": {
+      "good": "OK",
+      "unknown": "Unknown",
+      "warning": "Watch",
+      "critical": "Critical"
+    },
     "checks": {
       "system-disk-space": "System disk free space",
       "memory-pressure": "Memory in use",
@@ -56,7 +88,11 @@
       "firewall": "Firewall",
       "pending-reboot": "Pending restart"
     },
-    "measure": { "enabled": "On", "disabled": "Off", "unavailable": "Unavailable" },
+    "measure": {
+      "enabled": "On",
+      "disabled": "Off",
+      "unavailable": "Unavailable"
+    },
     "slides": {
       "cover": "Health report",
       "system": "System",
@@ -115,7 +151,11 @@
     "restartHint": "Restart the PC to finish."
   },
   "apps": {
-    "tabs": { "apps": "Apps", "startup": "Startup", "services": "Services" },
+    "tabs": {
+      "apps": "Apps",
+      "startup": "Startup",
+      "services": "Services"
+    },
     "search": "Search an app",
     "uninstall": "Uninstall",
     "uninstallStarted": "“{{name}}” uninstaller started.",
@@ -150,7 +190,11 @@
       "maintenance": "Maintenance",
       "startup": "Startup",
       "service": "Service",
-      "app-uninstall": "Uninstall"
+      "app-uninstall": "Uninstall",
+      "memory-sleep": "Sleep",
+      "memory-freeze": "Freeze",
+      "memory-wake": "Wake",
+      "memory-close": "Close"
     }
   },
   "dashboard": {
@@ -158,5 +202,82 @@
     "title": "Your machine at a glance",
     "check": "Check now",
     "openToolkit": "All packs"
+  },
+  "ram": {
+    "intro": "Put to sleep, freeze or close whatever is using memory. Windows and your antivirus are never touched.",
+    "smartClean": "Smart clean",
+    "used": "RAM in use",
+    "usedOf": "{{used}} used of {{total}}",
+    "threshold": "threshold: {{percent}}%",
+    "thresholdLabel": "Alert me from",
+    "watch": "Watch RAM",
+    "watchHint": "While Workspace Guardian is open. Above the threshold, only the apps you have allowed are put to sleep; for the others, a plan is suggested.",
+    "running": "Running apps",
+    "processes_one": "{{count}} process",
+    "processes_other": "{{count}} processes",
+    "permissionLabel": "Automatic sleep",
+    "permission": {
+      "ask": "Ask",
+      "always": "Always allow",
+      "never": "Never suggest"
+    },
+    "window": {
+      "foreground": "In front",
+      "visible": "Open",
+      "minimized": "Minimized",
+      "none": "Background"
+    },
+    "state": {
+      "asleep": "Asleep",
+      "frozen": "Frozen"
+    },
+    "actions": {
+      "sleep": "Put to sleep",
+      "freeze": "Freeze",
+      "wake": "Wake",
+      "close": "Close",
+      "force-close": "Force close"
+    },
+    "protected": "{{count}} protected apps · {{size}}",
+    "protectedHint": "Windows, security and shared components: no action is possible on these programs.",
+    "showAll": "Show all {{count}} apps",
+    "showLess": "Show fewer",
+    "planTitle": "Suggested plan",
+    "planHint": "Sleeping apps are pre-selected and reversible. An app is closed only if you tick it.",
+    "planEmpty": "No idle app is worth putting to sleep.",
+    "planAction": {
+      "sleep": "Sleep",
+      "close": "Close"
+    },
+    "reasons": {
+      "heavy-memory": "Heavy",
+      "idle": "Idle",
+      "no-window": "No window",
+      "minimized": "Minimized"
+    },
+    "applyPlan": "Run (~ {{size}})",
+    "freed": "{{size}} of RAM freed",
+    "beforeAfter": "RAM in use: {{before}}% → {{after}}%",
+    "closeStatus": {
+      "closed": "{{name}} is closed.",
+      "still-running": "{{name}} is still open: it may be asking to save, or staying near the clock.",
+      "no-window": "{{name}} has no window to close."
+    },
+    "confirm": {
+      "freeze": {
+        "title": "Freeze {{name}}?",
+        "body": "The app stops responding entirely (no sound, messages or downloads) until you wake it here or with “wg ram wake”."
+      },
+      "close": {
+        "title": "Close {{name}}?",
+        "body": "The app receives a normal close request and may offer to save."
+      },
+      "force-close": {
+        "title": "Force close {{name}}?",
+        "body": "The app is stopped immediately. Unsaved work is lost."
+      }
+    },
+    "notifyTitle": "RAM almost full",
+    "notifyBody": "About {{size}} can be freed. Open “Free up RAM” to approve the plan."
   }
 }

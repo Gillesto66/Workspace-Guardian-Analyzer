@@ -16,6 +16,9 @@ export const TOOLKIT_KEYS = {
     startup: ["toolkit", "startup"] as const,
     apps: ["toolkit", "apps"] as const,
     services: (all: boolean) => ["toolkit", "services", all] as const,
+    ram: ["toolkit", "ram"] as const,
+    ramSettings: ["toolkit", "ram-settings"] as const,
+    ramAutoPass: ["toolkit", "ram-auto-pass"] as const,
     journal: ["toolkit", "journal"] as const,
 };
 

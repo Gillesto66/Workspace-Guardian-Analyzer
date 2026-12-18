@@ -62,6 +62,14 @@ pub fn run() {
             commands::toolkit_commands::toolkit_set_service,
             commands::toolkit_commands::toolkit_measure_directory,
             commands::toolkit_commands::toolkit_journal,
+            commands::toolkit_commands::toolkit_memory_overview,
+            commands::toolkit_commands::toolkit_memory_plan,
+            commands::toolkit_commands::toolkit_memory_apply,
+            commands::toolkit_commands::toolkit_memory_wake,
+            commands::toolkit_commands::toolkit_memory_set_permission,
+            commands::toolkit_commands::toolkit_memory_settings,
+            commands::toolkit_commands::toolkit_memory_set_settings,
+            commands::toolkit_commands::toolkit_memory_auto_pass,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -6,15 +6,34 @@
       "title": "Vérifier l'état de mon PC",
       "subtitle": "Score de santé et présentation animée"
     },
-    "free-space": { "title": "Libérer de l'espace", "subtitle": "Temporaires, caches, corbeille" },
-    "speed-up": { "title": "Accélérer mon PC", "subtitle": "Démarrage, jeux, effets visuels" },
-    "privacy": { "title": "Protéger ma vie privée", "subtitle": "Télémétrie, publicités, IA" },
-    "repair": { "title": "Réparer Windows", "subtitle": "Fichiers système, réseau, Store" },
+    "free-space": {
+      "title": "Libérer de l'espace",
+      "subtitle": "Temporaires, caches, corbeille"
+    },
+    "free-memory": {
+      "title": "Libérer de la RAM",
+      "subtitle": "Veille, fermeture, mode intelligent"
+    },
+    "speed-up": {
+      "title": "Accélérer mon PC",
+      "subtitle": "Démarrage, jeux, effets visuels"
+    },
+    "privacy": {
+      "title": "Protéger ma vie privée",
+      "subtitle": "Télémétrie, publicités, IA"
+    },
+    "repair": {
+      "title": "Réparer Windows",
+      "subtitle": "Fichiers système, réseau, Store"
+    },
     "personalize": {
       "title": "Personnaliser Windows",
       "subtitle": "Explorateur, barre des tâches"
     },
-    "apps": { "title": "Gérer mes applications", "subtitle": "Applications, démarrage, services" }
+    "apps": {
+      "title": "Gérer mes applications",
+      "subtitle": "Applications, démarrage, services"
+    }
   },
   "common": {
     "back": "Mon PC",
@@ -69,7 +88,11 @@
       "firewall": "Pare-feu",
       "pending-reboot": "Redémarrage en attente"
     },
-    "measure": { "enabled": "Activé", "disabled": "Désactivé", "unavailable": "Non disponible" },
+    "measure": {
+      "enabled": "Activé",
+      "disabled": "Désactivé",
+      "unavailable": "Non disponible"
+    },
     "slides": {
       "cover": "Bilan de santé",
       "system": "Système",
@@ -128,7 +151,11 @@
     "restartHint": "Redémarrez le PC pour terminer."
   },
   "apps": {
-    "tabs": { "apps": "Applications", "startup": "Démarrage", "services": "Services" },
+    "tabs": {
+      "apps": "Applications",
+      "startup": "Démarrage",
+      "services": "Services"
+    },
     "search": "Rechercher une application",
     "uninstall": "Désinstaller",
     "uninstallStarted": "Désinstalleur de « {{name}} » lancé.",
@@ -163,7 +190,11 @@
       "maintenance": "Maintenance",
       "startup": "Démarrage",
       "service": "Service",
-      "app-uninstall": "Désinstallation"
+      "app-uninstall": "Désinstallation",
+      "memory-sleep": "Mise en veille",
+      "memory-freeze": "Gel",
+      "memory-wake": "Réveil",
+      "memory-close": "Fermeture"
     }
   },
   "dashboard": {
@@ -171,5 +202,82 @@
     "title": "Votre poste en un coup d'œil",
     "check": "Vérifier maintenant",
     "openToolkit": "Tous les packs"
+  },
+  "ram": {
+    "intro": "Mettez en veille, gelez ou fermez ce qui occupe la mémoire. Windows et votre antivirus ne sont jamais touchés.",
+    "smartClean": "Nettoyage intelligent",
+    "used": "RAM utilisée",
+    "usedOf": "{{used}} utilisés sur {{total}}",
+    "threshold": "seuil : {{percent}} %",
+    "thresholdLabel": "Me prévenir à partir de",
+    "watch": "Surveiller la RAM",
+    "watchHint": "Tant que Workspace Guardian est ouvert. Au-dessus du seuil, seules les applications que vous avez autorisées sont mises en veille ; pour les autres, un plan vous est proposé.",
+    "running": "Applications en cours",
+    "processes_one": "{{count}} processus",
+    "processes_other": "{{count}} processus",
+    "permissionLabel": "Veille automatique",
+    "permission": {
+      "ask": "Demander",
+      "always": "Toujours autoriser",
+      "never": "Ne jamais proposer"
+    },
+    "window": {
+      "foreground": "Au premier plan",
+      "visible": "Ouverte",
+      "minimized": "Réduite",
+      "none": "Arrière-plan"
+    },
+    "state": {
+      "asleep": "En veille",
+      "frozen": "Gelée"
+    },
+    "actions": {
+      "sleep": "Mettre en veille",
+      "freeze": "Geler",
+      "wake": "Réveiller",
+      "close": "Fermer",
+      "force-close": "Forcer la fermeture"
+    },
+    "protected": "{{count}} applications protégées · {{size}}",
+    "protectedHint": "Windows, sécurité et composants partagés : aucune action n'est possible sur ces programmes.",
+    "showAll": "Afficher les {{count}} applications",
+    "showLess": "Réduire la liste",
+    "planTitle": "Plan proposé",
+    "planHint": "Les mises en veille sont pré-cochées et réversibles. Une fermeture n'est faite que si vous la cochez.",
+    "planEmpty": "Aucune application inactive ne vaut la peine d'être mise en veille.",
+    "planAction": {
+      "sleep": "Veille",
+      "close": "Fermeture"
+    },
+    "reasons": {
+      "heavy-memory": "Gourmande",
+      "idle": "Inactive",
+      "no-window": "Sans fenêtre",
+      "minimized": "Réduite"
+    },
+    "applyPlan": "Exécuter (~ {{size}})",
+    "freed": "{{size}} de RAM libérés",
+    "beforeAfter": "RAM utilisée : {{before}} % → {{after}} %",
+    "closeStatus": {
+      "closed": "{{name}} est fermée.",
+      "still-running": "{{name}} est toujours ouverte : elle demande peut-être d'enregistrer, ou reste près de l'horloge.",
+      "no-window": "{{name}} n'a pas de fenêtre à fermer."
+    },
+    "confirm": {
+      "freeze": {
+        "title": "Geler {{name}} ?",
+        "body": "L'application ne répondra plus du tout (ni son, ni messages, ni téléchargements) jusqu'à ce que vous la réveilliez ici ou avec « wg ram wake »."
+      },
+      "close": {
+        "title": "Fermer {{name}} ?",
+        "body": "L'application reçoit une demande de fermeture normale et peut vous proposer d'enregistrer."
+      },
+      "force-close": {
+        "title": "Forcer la fermeture de {{name}} ?",
+        "body": "L'application est arrêtée immédiatement. Le travail non enregistré est perdu."
+      }
+    },
+    "notifyTitle": "RAM presque pleine",
+    "notifyBody": "Environ {{size}} peuvent être libérés. Ouvrez « Libérer de la RAM » pour valider le plan."
   }
 }

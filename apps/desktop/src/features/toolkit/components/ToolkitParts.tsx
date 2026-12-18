@@ -47,7 +47,7 @@ export function ToolkitHeader({
 }
 
 /** "Voir les détails" : l'interface reste épurée, le détail technique reste à un clic. */
-export function DetailsToggle({ children }: { children: ReactNode }) {
+export function DetailsToggle({ children, label }: { children: ReactNode; label?: string }) {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     return (
@@ -66,7 +66,7 @@ export function DetailsToggle({ children }: { children: ReactNode }) {
                 >
                     expand_more
                 </span>
-                {open ? t("toolkit.common.hideDetails") : t("toolkit.common.details")}
+                {label ?? (open ? t("toolkit.common.hideDetails") : t("toolkit.common.details"))}
             </button>
             {open && (
                 <div className="font-body-md mt-2 space-y-1 text-sm text-on-surface-variant">

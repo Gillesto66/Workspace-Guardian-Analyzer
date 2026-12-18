@@ -1167,5 +1167,273 @@
       "freed_bytes": null,
       "restore_data": "[{\"hive\":\"CurrentUser\",\"path\":\"Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Advanced\",\"name\":\"HideFileExt\",\"value\":{\"Dword\":0},\"key_existed\":true}]"
     }
-  ]
+  ],
+  "ram": {
+    "usage": {
+      "total_bytes": 17179869184,
+      "available_bytes": 1717986918
+    },
+    "settings": {
+      "watch_enabled": false,
+      "threshold_percent": 85
+    },
+    "apps": [
+      {
+        "id": "chrome.exe",
+        "name": "Google Chrome",
+        "executable": "C:\\Program Files\\Google Chrome\\chrome.exe",
+        "memory_bytes": 2791728742,
+        "cpu_percent": 0.1,
+        "window": "visible",
+        "processes": [
+          {
+            "pid": 1000,
+            "started_at": 1
+          },
+          {
+            "pid": 1001,
+            "started_at": 1
+          },
+          {
+            "pid": 1002,
+            "started_at": 1
+          },
+          {
+            "pid": 1003,
+            "started_at": 1
+          },
+          {
+            "pid": 1004,
+            "started_at": 1
+          },
+          {
+            "pid": 1005,
+            "started_at": 1
+          },
+          {
+            "pid": 1006,
+            "started_at": 1
+          },
+          {
+            "pid": 1007,
+            "started_at": 1
+          },
+          {
+            "pid": 1008,
+            "started_at": 1
+          },
+          {
+            "pid": 1009,
+            "started_at": 1
+          },
+          {
+            "pid": 1010,
+            "started_at": 1
+          },
+          {
+            "pid": 1011,
+            "started_at": 1
+          },
+          {
+            "pid": 1012,
+            "started_at": 1
+          },
+          {
+            "pid": 1013,
+            "started_at": 1
+          },
+          {
+            "pid": 1014,
+            "started_at": 1
+          },
+          {
+            "pid": 1015,
+            "started_at": 1
+          },
+          {
+            "pid": 1016,
+            "started_at": 1
+          },
+          {
+            "pid": 1017,
+            "started_at": 1
+          },
+          {
+            "pid": 1018,
+            "started_at": 1
+          },
+          {
+            "pid": 1019,
+            "started_at": 1
+          },
+          {
+            "pid": 1020,
+            "started_at": 1
+          },
+          {
+            "pid": 1021,
+            "started_at": 1
+          },
+          {
+            "pid": 1022,
+            "started_at": 1
+          },
+          {
+            "pid": 1023,
+            "started_at": 1
+          }
+        ],
+        "protection": null,
+        "state": "awake",
+        "permission": "ask"
+      },
+      {
+        "id": "chat.exe",
+        "name": "Messagerie",
+        "executable": "C:\\Program Files\\Messagerie\\chat.exe",
+        "memory_bytes": 1181116006,
+        "cpu_percent": 0.1,
+        "window": "none",
+        "processes": [
+          {
+            "pid": 1000,
+            "started_at": 1
+          },
+          {
+            "pid": 1001,
+            "started_at": 1
+          },
+          {
+            "pid": 1002,
+            "started_at": 1
+          },
+          {
+            "pid": 1003,
+            "started_at": 1
+          },
+          {
+            "pid": 1004,
+            "started_at": 1
+          },
+          {
+            "pid": 1005,
+            "started_at": 1
+          }
+        ],
+        "protection": null,
+        "state": "awake",
+        "permission": "always"
+      },
+      {
+        "id": "editor.exe",
+        "name": "Éditeur de texte",
+        "executable": "C:\\Program Files\\Éditeur de texte\\editor.exe",
+        "memory_bytes": 817889280,
+        "cpu_percent": 0.1,
+        "window": "minimized",
+        "processes": [
+          {
+            "pid": 1000,
+            "started_at": 1
+          },
+          {
+            "pid": 1001,
+            "started_at": 1
+          },
+          {
+            "pid": 1002,
+            "started_at": 1
+          }
+        ],
+        "protection": null,
+        "state": "awake",
+        "permission": "ask"
+      },
+      {
+        "id": "music.exe",
+        "name": "Lecteur audio",
+        "executable": "C:\\Program Files\\Lecteur audio\\music.exe",
+        "memory_bytes": 325058560,
+        "cpu_percent": 0.1,
+        "window": "none",
+        "processes": [
+          {
+            "pid": 1000,
+            "started_at": 1
+          },
+          {
+            "pid": 1001,
+            "started_at": 1
+          }
+        ],
+        "protection": null,
+        "state": "frozen",
+        "permission": "ask"
+      },
+      {
+        "id": "explorer.exe",
+        "name": "Explorateur Windows",
+        "executable": "C:\\Program Files\\Explorateur Windows\\explorer.exe",
+        "memory_bytes": 440401920,
+        "cpu_percent": 0.1,
+        "window": "none",
+        "processes": [
+          {
+            "pid": 1000,
+            "started_at": 1
+          }
+        ],
+        "protection": "system",
+        "state": "awake",
+        "permission": "ask"
+      },
+      {
+        "id": "msmpeng.exe",
+        "name": "Antimalware",
+        "executable": "C:\\Program Files\\Antimalware\\msmpeng.exe",
+        "memory_bytes": 272629760,
+        "cpu_percent": 0.1,
+        "window": "none",
+        "processes": [
+          {
+            "pid": 1000,
+            "started_at": 1
+          }
+        ],
+        "protection": "security",
+        "state": "awake",
+        "permission": "ask"
+      }
+    ]
+  },
+  "ramPlan": {
+    "usage": {
+      "total_bytes": 17179869184,
+      "available_bytes": 1717986918
+    },
+    "threshold_percent": 85,
+    "target_percent": 75,
+    "needed_bytes": 2576980377,
+    "estimated_bytes": 1556925644,
+    "items": [
+      {
+        "app_id": "chat.exe",
+        "name": "Messagerie",
+        "action": "sleep",
+        "score": 81,
+        "reasons": ["heavy-memory", "idle", "no-window"],
+        "estimated_bytes": 708669603,
+        "automatic": true
+      },
+      {
+        "app_id": "editor.exe",
+        "name": "Éditeur de texte",
+        "action": "close",
+        "score": 62,
+        "reasons": ["idle", "minimized"],
+        "estimated_bytes": 817889280,
+        "automatic": false
+      }
+    ]
+  }
 }

@@ -8,7 +8,14 @@ import { PACKS } from "@/features/toolkit/toolkitModel";
 import { useHealthReport } from "@/features/toolkit/useToolkitQueries";
 import { formatBytes } from "@/lib/formatters";
 
-const QUICK_PACKS = ["check-health", "free-space", "speed-up", "privacy", "repair"] as const;
+const QUICK_PACKS = [
+    "check-health",
+    "free-space",
+    "free-memory",
+    "speed-up",
+    "privacy",
+    "repair",
+] as const;
 
 /**
  * Bandeau "Mon PC" du tableau de bord et du hub : score, trois chiffres clés, accès direct aux packs les

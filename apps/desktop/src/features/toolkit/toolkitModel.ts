@@ -7,7 +7,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
 import { formatBytes } from "@/lib/formatters";
-import type { ActionPack, HealthMeasure, HealthStatus } from "@/lib/toolkitTypes";
+import type { ActionPack, HealthMeasure, HealthStatus, MemoryUsage } from "@/lib/toolkitTypes";
 
 export interface PackMeta {
     pack: ActionPack;
@@ -18,6 +18,7 @@ export interface PackMeta {
 export const PACKS: PackMeta[] = [
     { pack: "check-health", icon: "monitor_heart", to: "/toolkit/health" },
     { pack: "free-space", icon: "auto_delete", to: "/toolkit/free-space" },
+    { pack: "free-memory", icon: "memory", to: "/toolkit/ram" },
     { pack: "speed-up", icon: "speed", to: "/toolkit/pack/speed-up" },
     { pack: "privacy", icon: "shield_lock", to: "/toolkit/pack/privacy" },
     { pack: "repair", icon: "build", to: "/toolkit/pack/repair" },
@@ -90,6 +91,11 @@ export function useMeasureText() {
         },
         [t],
     );
+}
+
+export function usedPercent(usage: MemoryUsage): number {
+    if (usage.total_bytes === 0) return 0;
+    return Math.floor(((usage.total_bytes - usage.available_bytes) / usage.total_bytes) * 100);
 }
 
 /** Classe de couleur sémantique par statut (tokens du Design System). */

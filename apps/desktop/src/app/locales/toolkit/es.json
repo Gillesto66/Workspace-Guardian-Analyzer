@@ -6,12 +6,34 @@
       "title": "Comprobar el estado de mi PC",
       "subtitle": "Puntuación de salud y presentación animada"
     },
-    "free-space": { "title": "Liberar espacio", "subtitle": "Temporales, cachés, papelera" },
-    "speed-up": { "title": "Acelerar mi PC", "subtitle": "Inicio, juegos, efectos visuales" },
-    "privacy": { "title": "Proteger mi privacidad", "subtitle": "Telemetría, anuncios, IA" },
-    "repair": { "title": "Reparar Windows", "subtitle": "Archivos del sistema, red, Store" },
-    "personalize": { "title": "Personalizar Windows", "subtitle": "Explorador, barra de tareas" },
-    "apps": { "title": "Gestionar mis aplicaciones", "subtitle": "Aplicaciones, inicio, servicios" }
+    "free-space": {
+      "title": "Liberar espacio",
+      "subtitle": "Temporales, cachés, papelera"
+    },
+    "free-memory": {
+      "title": "Liberar RAM",
+      "subtitle": "Suspensión, cierre, modo inteligente"
+    },
+    "speed-up": {
+      "title": "Acelerar mi PC",
+      "subtitle": "Inicio, juegos, efectos visuales"
+    },
+    "privacy": {
+      "title": "Proteger mi privacidad",
+      "subtitle": "Telemetría, anuncios, IA"
+    },
+    "repair": {
+      "title": "Reparar Windows",
+      "subtitle": "Archivos del sistema, red, Store"
+    },
+    "personalize": {
+      "title": "Personalizar Windows",
+      "subtitle": "Explorador, barra de tareas"
+    },
+    "apps": {
+      "title": "Gestionar mis aplicaciones",
+      "subtitle": "Aplicaciones, inicio, servicios"
+    }
   },
   "common": {
     "back": "Mi PC",
@@ -44,7 +66,12 @@
     "noIssues": "Nada que corregir. Su PC está en forma.",
     "fix": "Corregir",
     "lastCheck": "Última comprobación: {{date}}",
-    "grades": { "excellent": "Excelente", "good": "Bueno", "fair": "Regular", "poor": "Malo" },
+    "grades": {
+      "excellent": "Excelente",
+      "good": "Bueno",
+      "fair": "Regular",
+      "poor": "Malo"
+    },
     "status": {
       "good": "OK",
       "unknown": "Desconocido",
@@ -61,7 +88,11 @@
       "firewall": "Cortafuegos",
       "pending-reboot": "Reinicio pendiente"
     },
-    "measure": { "enabled": "Activado", "disabled": "Desactivado", "unavailable": "No disponible" },
+    "measure": {
+      "enabled": "Activado",
+      "disabled": "Desactivado",
+      "unavailable": "No disponible"
+    },
     "slides": {
       "cover": "Informe de salud",
       "system": "Sistema",
@@ -120,7 +151,11 @@
     "restartHint": "Reinicie el PC para terminar."
   },
   "apps": {
-    "tabs": { "apps": "Aplicaciones", "startup": "Inicio", "services": "Servicios" },
+    "tabs": {
+      "apps": "Aplicaciones",
+      "startup": "Inicio",
+      "services": "Servicios"
+    },
     "search": "Buscar una aplicación",
     "uninstall": "Desinstalar",
     "uninstallStarted": "Desinstalador de «{{name}}» iniciado.",
@@ -155,7 +190,11 @@
       "maintenance": "Mantenimiento",
       "startup": "Inicio",
       "service": "Servicio",
-      "app-uninstall": "Desinstalación"
+      "app-uninstall": "Desinstalación",
+      "memory-sleep": "Suspensión",
+      "memory-freeze": "Congelación",
+      "memory-wake": "Reactivación",
+      "memory-close": "Cierre"
     }
   },
   "dashboard": {
@@ -163,5 +202,82 @@
     "title": "Su equipo de un vistazo",
     "check": "Comprobar ahora",
     "openToolkit": "Todos los paquetes"
+  },
+  "ram": {
+    "intro": "Suspenda, congele o cierre lo que ocupa la memoria. Windows y su antivirus nunca se tocan.",
+    "smartClean": "Limpieza inteligente",
+    "used": "RAM en uso",
+    "usedOf": "{{used}} usados de {{total}}",
+    "threshold": "umbral: {{percent}} %",
+    "thresholdLabel": "Avisarme a partir de",
+    "watch": "Vigilar la RAM",
+    "watchHint": "Mientras Workspace Guardian esté abierto. Por encima del umbral, solo se suspenden las aplicaciones que ha autorizado; para las demás se propone un plan.",
+    "running": "Aplicaciones en curso",
+    "processes_one": "{{count}} proceso",
+    "processes_other": "{{count}} procesos",
+    "permissionLabel": "Suspensión automática",
+    "permission": {
+      "ask": "Preguntar",
+      "always": "Permitir siempre",
+      "never": "No proponer nunca"
+    },
+    "window": {
+      "foreground": "En primer plano",
+      "visible": "Abierta",
+      "minimized": "Minimizada",
+      "none": "Segundo plano"
+    },
+    "state": {
+      "asleep": "Suspendida",
+      "frozen": "Congelada"
+    },
+    "actions": {
+      "sleep": "Suspender",
+      "freeze": "Congelar",
+      "wake": "Reactivar",
+      "close": "Cerrar",
+      "force-close": "Forzar el cierre"
+    },
+    "protected": "{{count}} aplicaciones protegidas · {{size}}",
+    "protectedHint": "Windows, seguridad y componentes compartidos: no se puede actuar sobre estos programas.",
+    "showAll": "Mostrar las {{count}} aplicaciones",
+    "showLess": "Reducir la lista",
+    "planTitle": "Plan propuesto",
+    "planHint": "Las suspensiones están preseleccionadas y son reversibles. Una aplicación solo se cierra si usted la marca.",
+    "planEmpty": "Ninguna aplicación inactiva merece suspenderse.",
+    "planAction": {
+      "sleep": "Suspensión",
+      "close": "Cierre"
+    },
+    "reasons": {
+      "heavy-memory": "Pesada",
+      "idle": "Inactiva",
+      "no-window": "Sin ventana",
+      "minimized": "Minimizada"
+    },
+    "applyPlan": "Ejecutar (~ {{size}})",
+    "freed": "{{size}} de RAM liberados",
+    "beforeAfter": "RAM en uso: {{before}} % → {{after}} %",
+    "closeStatus": {
+      "closed": "{{name}} está cerrada.",
+      "still-running": "{{name}} sigue abierta: quizá pide guardar o permanece junto al reloj.",
+      "no-window": "{{name}} no tiene ninguna ventana que cerrar."
+    },
+    "confirm": {
+      "freeze": {
+        "title": "¿Congelar {{name}}?",
+        "body": "La aplicación dejará de responder por completo (sin sonido, mensajes ni descargas) hasta que la reactive aquí o con «wg ram wake»."
+      },
+      "close": {
+        "title": "¿Cerrar {{name}}?",
+        "body": "La aplicación recibe una petición de cierre normal y puede ofrecerle guardar."
+      },
+      "force-close": {
+        "title": "¿Forzar el cierre de {{name}}?",
+        "body": "La aplicación se detiene de inmediato. El trabajo no guardado se pierde."
+      }
+    },
+    "notifyTitle": "RAM casi llena",
+    "notifyBody": "Se pueden liberar unos {{size}}. Abra «Liberar RAM» para validar el plan."
   }
 }

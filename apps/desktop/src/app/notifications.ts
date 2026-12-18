@@ -81,3 +81,18 @@ export async function notifyScanCompleted(title: string, body: string): Promise<
         console.warn("notification de fin de scan ignorée :", error);
     }
 }
+
+/**
+ * Plan RAM à valider. Indépendante de la préférence « fin de scan » : activer la surveillance, désactivée par
+ * défaut, est déjà la demande explicite d'être prévenu.
+ */
+export async function notifyRamPlan(title: string, body: string): Promise<void> {
+    if (window.__E2E_MOCKS__) {
+        return;
+    }
+    try {
+        await sendDesktopNotification(title, body);
+    } catch (error) {
+        console.warn("notification RAM ignorée :", error);
+    }
+}
