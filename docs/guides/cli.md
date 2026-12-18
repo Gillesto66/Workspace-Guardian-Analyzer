@@ -17,6 +17,7 @@ Windows Terminal). Désinstallation : `scripts\install-cli.ps1 -Uninstall`.
 
 | Commande | Alias | Rôle |
 |---|---|---|
+| `wg --version` | `wg -V` | Afficher la version installée |
 | `wg packs` | `wg aide-pc` | Liste les packs et leur commande |
 | `wg health` | `wg verifier` | Vérifier l'état de mon PC |
 | `wg size <dossier>` | `wg poids` | Peser un répertoire |

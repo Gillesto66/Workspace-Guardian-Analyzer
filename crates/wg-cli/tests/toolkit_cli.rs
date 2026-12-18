@@ -19,6 +19,14 @@ fn packs_lists_every_intent_with_its_command() {
 }
 
 #[test]
+fn version_flag_prints_the_package_version() {
+    let expected = concat!("wg ", env!("CARGO_PKG_VERSION"), "\n");
+    for flag in ["--version", "-V"] {
+        wg().arg(flag).assert().success().stdout(expected);
+    }
+}
+
+#[test]
 fn french_aliases_reach_the_same_commands() {
     wg().arg("aide-pc")
         .assert()

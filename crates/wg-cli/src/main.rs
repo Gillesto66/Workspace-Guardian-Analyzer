@@ -7,6 +7,7 @@ use clap::{Parser, Subcommand};
 #[derive(Parser)]
 #[command(
     name = "wg",
+    version,
     about = "Workspace Guardian — analyse de workspaces et boîte à outils PC (santé, espace, réglages, réparation)"
 )]
 struct Cli {
