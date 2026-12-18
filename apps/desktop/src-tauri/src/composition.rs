@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use tokio::sync::Mutex;
 
+use wg_application::use_cases::toolkit::ToolkitUseCases;
 use wg_application::use_cases::{
     EvaluateCustomRuleUseCase, ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase,
     ManageCustomRulesUseCase, ManageDeletionBehaviorUseCase, ManageExclusionsUseCase,
@@ -19,10 +20,11 @@ use wg_application::use_cases::{
 use wg_domain::ports::{
     ConfigRepositoryPort, FileSystemPort, HistoryRepositoryPort, PluginDetectorPort,
     ReportGeneratorPort, RulesRepositoryPort, ScanCheckpointRepositoryPort, TrashPort,
+    VersionControlPort,
 };
 use wg_infra_checkpoint::JsonCheckpointRepository;
-use wg_infra_fs::{DryRunFileSystemDecorator, RealFileSystem};
-use wg_infra_history::JsonlHistoryRepository;
+use wg_infra_fs::{DryRunFileSystemDecorator, GitTrackingInspector, RealFileSystem};
+use wg_infra_history::{JsonlHistoryRepository, JsonlToolkitJournal};
 use wg_infra_report::ReportGenerator;
 use wg_infra_rules::YamlRulesRepository;
 use wg_infra_system_residues::SystemResidueDetector;
@@ -68,13 +70,17 @@ pub fn build_state() -> AppState {
     let checkpoint_repository: Arc<dyn ScanCheckpointRepositoryPort> =
         Arc::new(JsonCheckpointRepository::new(checkpoints_dir()));
 
+    let version_control: Arc<dyn VersionControlPort> = Arc::new(GitTrackingInspector);
+
     let scan_workspace = Arc::new(
         ScanWorkspaceUseCase::new(real_file_system.clone(), rules_repository.clone())
-            .with_checkpoint_repository(checkpoint_repository.clone()),
+            .with_checkpoint_repository(checkpoint_repository.clone())
+            .with_version_control(version_control.clone()),
     );
     let scan_workspace_dry_run = Arc::new(
         ScanWorkspaceUseCase::new(dry_run_file_system.clone(), rules_repository)
-            .with_checkpoint_repository(checkpoint_repository),
+            .with_checkpoint_repository(checkpoint_repository)
+            .with_version_control(version_control.clone()),
     );
 
     AppState {
@@ -82,18 +88,19 @@ pub fn build_state() -> AppState {
         resume_scan_dry_run: Arc::new(ResumeScanUseCase::new(scan_workspace_dry_run.clone())),
         scan_workspace,
         scan_workspace_dry_run,
-        execute_cleanup: Arc::new(ExecuteCleanupUseCase::new(
-            real_file_system.clone(),
-            real_trash.clone(),
-            history.clone(),
-            false,
-        )),
-        execute_cleanup_dry_run: Arc::new(ExecuteCleanupUseCase::new(
-            dry_run_file_system,
-            dry_run_trash,
-            history.clone(),
-            true,
-        )),
+        execute_cleanup: Arc::new(
+            ExecuteCleanupUseCase::new(
+                real_file_system.clone(),
+                real_trash.clone(),
+                history.clone(),
+                false,
+            )
+            .with_version_control(version_control.clone()),
+        ),
+        execute_cleanup_dry_run: Arc::new(
+            ExecuteCleanupUseCase::new(dry_run_file_system, dry_run_trash, history.clone(), true)
+                .with_version_control(version_control.clone()),
+        ),
         generate_report: Arc::new(GenerateReportUseCase::new(report_generator)),
         manage_exclusions: Arc::new(ManageExclusionsUseCase::new(config.clone())),
         manage_favorites: Arc::new(ManageFavoritesUseCase::new(config.clone())),
@@ -105,15 +112,25 @@ pub fn build_state() -> AppState {
             SystemResidueDetector::new(),
         ))),
         manage_custom_rules: Arc::new(ManageCustomRulesUseCase::new(config.clone())),
-        evaluate_custom_rule: Arc::new(EvaluateCustomRuleUseCase::new(
-            real_file_system.clone(),
-            config.clone(),
-        )),
+        evaluate_custom_rule: Arc::new(
+            EvaluateCustomRuleUseCase::new(real_file_system.clone(), config.clone())
+                .with_version_control(version_control),
+        ),
         workspace_dashboard: Arc::new(WorkspaceDashboardUseCase::new(config, history.clone())),
         load_history: Arc::new(LoadHistoryUseCase::new(history)),
         trash: real_trash,
+        toolkit: Arc::new(build_toolkit()),
         active_scans: Mutex::new(HashMap::new()),
     }
+}
+
+/// Même câblage et même fichier de journal que `wg-cli` (`composition::build_toolkit`).
+fn build_toolkit() -> ToolkitUseCases {
+    let journal_path = JsonlToolkitJournal::default_path()
+        .unwrap_or_else(|| PathBuf::from("workspace-guardian-toolkit-journal.jsonl"));
+    ToolkitUseCases::new(wg_infra_toolkit::native_ports(Arc::new(
+        JsonlToolkitJournal::new(journal_path),
+    )))
 }
 
 /// Charge les plugins WASM Tier 2 depuis le répertoire utilisateur (docs/adr/0009). Une erreur de

@@ -33,6 +33,7 @@ tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 directories = { workspace = true }
 uuid = { workspace = true }
+anyhow = { workspace = true }
 
 wg-domain = { workspace = true }
 wg-application = { workspace = true }
@@ -43,5 +44,6 @@ wg-infra-history = { workspace = true }
 wg-infra-report = { workspace = true }
 wg-infra-rules = { workspace = true }
 wg-infra-system-residues = { workspace = true }
+wg-infra-toolkit = { workspace = true }
 wg-infra-trash = { workspace = true }
 wg-plugin-wasm = { workspace = true }

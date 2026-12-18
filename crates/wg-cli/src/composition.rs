@@ -5,6 +5,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use wg_application::use_cases::toolkit::ToolkitUseCases;
 use wg_application::use_cases::{
     ExecuteCleanupUseCase, GenerateReportUseCase, ResumeScanUseCase, ScanWorkspaceUseCase,
     SyncProfileUseCase,
@@ -12,11 +13,12 @@ use wg_application::use_cases::{
 use wg_domain::ports::{
     ConfigRepositoryPort, FileSystemPort, HistoryRepositoryPort, PluginDetectorPort,
     ReportGeneratorPort, RulesRepositoryPort, ScanCheckpointRepositoryPort, TrashPort,
+    VersionControlPort,
 };
 use wg_infra_checkpoint::JsonCheckpointRepository;
 use wg_infra_config::JsonConfigRepository;
-use wg_infra_fs::{DryRunFileSystemDecorator, RealFileSystem};
-use wg_infra_history::JsonlHistoryRepository;
+use wg_infra_fs::{DryRunFileSystemDecorator, GitTrackingInspector, RealFileSystem};
+use wg_infra_history::{JsonlHistoryRepository, JsonlToolkitJournal};
 use wg_infra_report::ReportGenerator;
 use wg_infra_rules::YamlRulesRepository;
 use wg_infra_trash::SystemTrash;
@@ -73,21 +75,22 @@ pub fn build_container(dry_run: bool, enabled_plugins: Vec<String>) -> AppContai
     let checkpoint_repository: Arc<dyn ScanCheckpointRepositoryPort> =
         Arc::new(JsonCheckpointRepository::new(checkpoints_dir()));
 
+    let version_control: Arc<dyn VersionControlPort> = Arc::new(GitTrackingInspector);
+
     let scan_workspace = Arc::new(
         ScanWorkspaceUseCase::new(file_system.clone(), rules_repository)
-            .with_checkpoint_repository(checkpoint_repository),
+            .with_checkpoint_repository(checkpoint_repository)
+            .with_version_control(version_control.clone()),
     );
 
     AppContainer {
         resume_scan: Arc::new(ResumeScanUseCase::new(scan_workspace.clone())),
         scan_workspace,
         generate_report: Arc::new(GenerateReportUseCase::new(report_generator)),
-        execute_cleanup: Arc::new(ExecuteCleanupUseCase::new(
-            file_system,
-            trash,
-            history,
-            dry_run,
-        )),
+        execute_cleanup: Arc::new(
+            ExecuteCleanupUseCase::new(file_system, trash, history, dry_run)
+                .with_version_control(version_control),
+        ),
     }
 }
 
@@ -121,6 +124,17 @@ pub fn build_profile_sync(
         .unwrap_or_else(|| PathBuf::from("workspace-guardian-config.json"));
     let config: Arc<dyn ConfigRepositoryPort> = Arc::new(JsonConfigRepository::new(config_path));
     Arc::new(SyncProfileUseCase::new(config, rules_repository))
+}
+
+/// Boîte à outils PC (docs/adr/0017) : adaptateurs natifs + journal partagé avec l'application desktop
+/// (même fichier `toolkit-journal.jsonl`), pour qu'un réglage appliqué en CLI puisse être restauré depuis
+/// l'interface et inversement.
+pub fn build_toolkit() -> ToolkitUseCases {
+    let journal_path = JsonlToolkitJournal::default_path()
+        .unwrap_or_else(|| PathBuf::from("workspace-guardian-toolkit-journal.jsonl"));
+    ToolkitUseCases::new(wg_infra_toolkit::native_ports(Arc::new(
+        JsonlToolkitJournal::new(journal_path),
+    )))
 }
 
 /// Fichier JSONL d'historique (docs/06-roadmap.md Phase 4/6) : `~/.local/share/workspace-guardian/`

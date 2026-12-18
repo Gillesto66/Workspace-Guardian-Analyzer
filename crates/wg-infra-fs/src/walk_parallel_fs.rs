@@ -5,7 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, PoisonError, RwLock};
 use std::time::SystemTime;
 
 use async_trait::async_trait;
@@ -22,7 +22,7 @@ use wg_domain::events::{ScanEvent, ScanWarning};
 use wg_domain::ports::{FileSystemPort, PluginDetectorPort, ScanEventSink};
 use wg_domain::rules::{CleanupTarget, RuleSet};
 use wg_domain::services::heuristic_detectors::{self, HeuristicDetector, HeuristicMatch};
-use wg_domain::services::rules_engine;
+use wg_domain::services::rules_engine::{self, EcosystemMatcher};
 use wg_domain::value_objects::{CandidateId, Confidence, FileSize, RiskLevel, ScanSessionId};
 use wg_domain::{CancellationToken, DomainError};
 
@@ -36,6 +36,29 @@ const PROGRESS_BATCH: u64 = 4096;
 /// Parallélisme réduit appliqué dès qu'une racine est détectée comme réseau ou rotative
 /// (docs/01-risques-cas-limites.md §3/§6).
 const REDUCED_PARALLELISM: usize = 2;
+
+/// Sous-arbres déjà reconnus comme cible d'une règle, partagés entre les threads du parcours.
+///
+/// Pourquoi un `RwLock<HashSet>` consulté ancêtre par ancêtre : chaque entrée visitée doit savoir si elle
+/// se trouve sous une cible. Un `Mutex<Vec>` parcouru linéairement sérialisait les threads et coûtait
+/// `O(cibles)` par entrée (195 s-thread mesurées sur 207 000 fichiers et environ 300 cibles). Les
+/// écritures sont rares (une par cible trouvée) ; les lectures, partagées, coûtent `O(profondeur)`.
+#[derive(Default)]
+struct PrunedRoots(RwLock<HashSet<PathBuf>>);
+
+impl PrunedRoots {
+    fn contains_ancestor_of(&self, path: &Path) -> bool {
+        let roots = self.0.read().unwrap_or_else(PoisonError::into_inner);
+        !roots.is_empty() && path.ancestors().any(|ancestor| roots.contains(ancestor))
+    }
+
+    fn insert(&self, root: PathBuf) {
+        self.0
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(root);
+    }
+}
 
 #[derive(Default)]
 pub struct RealFileSystem {
@@ -565,15 +588,17 @@ fn run_merged_walk(
         .threads(parallelism);
 
     let roots_owned = Arc::new(roots.to_vec());
+    let ecosystem_matcher = Arc::new(EcosystemMatcher::new(rule_set));
     // Sous-arbres déjà reconnus comme cible d'une règle : la descente sémantique (vérification des
     // triggers) s'y arrête, seule la taille continue d'être agrégée (docs/02-architecture.md §4.2).
-    let pruned_roots: Arc<Mutex<Vec<PathBuf>>> = Arc::new(Mutex::new(Vec::new()));
+    let pruned_roots = Arc::new(PrunedRoots::default());
     let walker = builder.build_parallel();
 
     walker.run(|| {
         make_visitor(
             Arc::clone(&roots_owned),
             Arc::clone(rule_set),
+            Arc::clone(&ecosystem_matcher),
             plugin_detector.clone(),
             tx.clone(),
             cancellation.clone(),
@@ -608,6 +633,7 @@ fn run_checkpointed_walk(
 ) {
     let already_completed: HashSet<&PathBuf> = resume_completed_subpaths.iter().collect();
     let roots_owned = Arc::new(roots.to_vec());
+    let ecosystem_matcher = Arc::new(EcosystemMatcher::new(rule_set));
 
     // Énumération superficielle (un `read_dir` par racine, pas de récursion) : un fichier isolé à la
     // racine n'a pas de sous-arbre, donc aucune notion de reprise possible — il est simplement retraité à
@@ -680,12 +706,13 @@ fn run_checkpointed_walk(
                 .hidden(false)
                 .threads(inner_n);
 
-            let pruned_roots: Arc<Mutex<Vec<PathBuf>>> = Arc::new(Mutex::new(Vec::new()));
+            let pruned_roots = Arc::new(PrunedRoots::default());
             let walker = builder.build_parallel();
             walker.run(|| {
                 make_visitor(
                     Arc::clone(&roots_owned),
                     Arc::clone(rule_set),
+                    Arc::clone(&ecosystem_matcher),
                     plugin_detector.clone(),
                     tx.clone(),
                     cancellation.clone(),
@@ -710,10 +737,11 @@ fn run_checkpointed_walk(
 fn make_visitor(
     roots: Arc<Vec<PathBuf>>,
     rule_set: Arc<RuleSet>,
+    ecosystem_matcher: Arc<EcosystemMatcher>,
     plugin_detector: Option<Arc<dyn PluginDetectorPort>>,
     tx: mpsc::Sender<InternalUpdate>,
     cancellation: CancellationToken,
-    pruned_roots: Arc<Mutex<Vec<PathBuf>>>,
+    pruned_roots: Arc<PrunedRoots>,
 ) -> Box<dyn FnMut(Result<ignore::DirEntry, ignore::Error>) -> WalkState + Send> {
     // Construit une fois par thread (docs/05-moteur-regles.md §7 : "compromis assumé"), jamais par
     // fichier.
@@ -740,10 +768,7 @@ fn make_visitor(
                 // propres triggers, ni analysé par les détecteurs heuristiques — la descente
                 // sémantique s'y arrête, seule la taille continue d'être agrégée
                 // (docs/02-architecture.md §4.2-4.3).
-                let already_pruned = {
-                    let guard = pruned_roots.lock().expect("pruned_roots mutex poisoned");
-                    guard.iter().any(|root| path.starts_with(root))
-                };
+                let already_pruned = pruned_roots.contains_ancestor_of(path);
 
                 match entry.file_type() {
                     Some(file_type) if file_type.is_dir() => {
@@ -754,12 +779,12 @@ fn make_visitor(
                         // Court-circuit : ni règle Tier 1 chargée (ex. bench/outillage) ni détecteur de
                         // plugin Tier 2 configuré ne peut produire aucun match — inutile de payer un
                         // `readdir` supplémentaire par dossier pour le vérifier.
-                        let tier1_active = !rule_set.ecosystems.is_empty();
+                        let tier1_active = !ecosystem_matcher.is_empty();
                         let tier2_active = plugin_detector.is_some();
                         if !already_pruned && (tier1_active || tier2_active) {
                             check_rules_for_directory(
                                 path,
-                                &rule_set,
+                                &ecosystem_matcher,
                                 plugin_detector.as_deref(),
                                 &tx,
                                 &pruned_roots,
@@ -841,10 +866,10 @@ fn make_visitor(
 /// aucune I/O supplémentaire pour lui donner ce qu'il lui faut.
 fn check_rules_for_directory(
     dir: &Path,
-    rule_set: &RuleSet,
+    ecosystem_matcher: &EcosystemMatcher,
     plugin_detector: Option<&dyn PluginDetectorPort>,
     tx: &mpsc::Sender<InternalUpdate>,
-    pruned_roots: &Arc<Mutex<Vec<PathBuf>>>,
+    pruned_roots: &PrunedRoots,
 ) {
     let Ok(read_dir) = std::fs::read_dir(dir) else {
         return;
@@ -864,7 +889,7 @@ fn check_rules_for_directory(
         })
         .collect();
 
-    for ecosystem_match in rules_engine::match_directory(dir, &entries, rule_set) {
+    for ecosystem_match in ecosystem_matcher.match_directory(dir, &entries) {
         let _ = tx.blocking_send(InternalUpdate::EcosystemDetected {
             root: ecosystem_match.root.clone(),
             ecosystem_id: ecosystem_match.ecosystem_id.clone(),
@@ -928,17 +953,14 @@ fn emit_rule_target_matched(
     target: &CleanupTarget,
     resolved: ResolvedTarget,
     tx: &mpsc::Sender<InternalUpdate>,
-    pruned_roots: &Arc<Mutex<Vec<PathBuf>>>,
+    pruned_roots: &PrunedRoots,
 ) {
     let target_path = dir.join(&target.pattern);
     if !target_path.exists() {
         return;
     }
 
-    {
-        let mut guard = pruned_roots.lock().expect("pruned_roots mutex poisoned");
-        guard.push(target_path.clone());
-    }
+    pruned_roots.insert(target_path.clone());
 
     let _ = tx.blocking_send(InternalUpdate::RuleTargetMatched {
         path: target_path,
@@ -1095,6 +1117,8 @@ fn io_error(path: &Path, error: std::io::Error) -> DomainError {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Mutex;
+
     use super::*;
     use wg_domain::rules::{
         CleanupTarget as Target, EcosystemDescriptor, EcosystemRule, TriggerFile,
@@ -1316,19 +1340,35 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn heuristic_detector_finds_a_disguised_iso_on_real_disk() {
+    async fn heuristic_detector_finds_a_log_that_is_really_sqlite_on_real_disk() {
         let temp = tempfile::tempdir().expect("tempdir");
-        let disguised = temp.path().join("definitely_not_an_iso.txt");
-        // Offset ISO 9660 (0x8001) — docs/05-moteur-regles.md §7.
+        let mut content = b"SQLite format 3\0".to_vec();
+        content.extend_from_slice(&[0u8; 64]);
+        std::fs::write(temp.path().join("server.log"), &content).unwrap();
+
+        let events = scan_real_dir(temp.path()).await;
+        let detector_ids = heuristic_detector_ids(&events);
+        assert_eq!(detector_ids, vec!["sqlite".to_string()]);
+    }
+
+    #[tokio::test]
+    async fn files_no_detector_retains_are_never_sniffed() {
+        // Lecture paresseuse (docs/adr/0018) : un ISO renommé `.txt`, de taille ordinaire, n'est candidat
+        // à aucun détecteur par extension ou taille — il n'est donc jamais ouvert ni proposé.
+        let temp = tempfile::tempdir().expect("tempdir");
         let mut content = vec![0u8; 0x8001];
         content.extend_from_slice(b"CD001");
-        std::fs::write(&disguised, &content).unwrap();
+        std::fs::write(temp.path().join("definitely_not_an_iso.txt"), &content).unwrap();
 
+        let events = scan_real_dir(temp.path()).await;
+        assert!(heuristic_detector_ids(&events).is_empty());
+    }
+
+    async fn scan_real_dir(root: &Path) -> Vec<ScanEvent> {
         let fs = RealFileSystem::new();
         let sink = Arc::new(CollectingSink(Mutex::new(Vec::new())));
-
         fs.scan(
-            &[temp.path().to_path_buf()],
+            &[root.to_path_buf()],
             &RuleSet::default(),
             &ScanOptions::default(),
             CancellationToken::new(),
@@ -1336,18 +1376,21 @@ mod tests {
         )
         .await
         .unwrap();
+        let events = sink.0.lock().unwrap().clone();
+        events
+    }
 
-        let events = sink.0.lock().unwrap();
-        let candidate = events
+    fn heuristic_detector_ids(events: &[ScanEvent]) -> Vec<String> {
+        events
             .iter()
-            .find_map(|event| match event {
-                ScanEvent::CandidateFound(candidate) => Some(candidate.clone()),
+            .filter_map(|event| match event {
+                ScanEvent::CandidateFound(CleanupCandidate {
+                    origin: CandidateOrigin::Heuristic { detector_id, .. },
+                    ..
+                }) => Some(detector_id.clone()),
                 _ => None,
             })
-            .expect("disguised ISO must be classified from real disk content");
-        assert!(
-            matches!(candidate.origin, CandidateOrigin::Heuristic { ref detector_id, .. } if detector_id == "iso_image")
-        );
+            .collect()
     }
 
     #[tokio::test]

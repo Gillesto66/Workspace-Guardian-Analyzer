@@ -299,3 +299,58 @@
 ::-webkit-scrollbar-thumb:hover {
     background: var(--outline);
 }
+
+/* Boîte à outils PC (docs/adr/0017) : animations discrètes de la présentation santé — une entrée par
+   diapositive, éléments qui montent en cascade, jauges qui se remplissent. Neutralisées si l'utilisateur
+   demande moins d'animations. */
+@keyframes toolkit-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes toolkit-slide {
+    from {
+        opacity: 0;
+        transform: translateX(3vw);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes toolkit-grow {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.toolkit-rise {
+    animation: toolkit-rise 600ms ease both;
+}
+
+.toolkit-slide {
+    animation: toolkit-slide 500ms ease both;
+}
+
+.toolkit-grow {
+    transform-origin: left;
+    animation: toolkit-grow 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toolkit-rise,
+    .toolkit-slide,
+    .toolkit-grow {
+        animation: none;
+    }
+}

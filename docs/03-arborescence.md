@@ -176,6 +176,16 @@ workspace-guardian/
 │   │       ├── csv_report.rs
 │   │       └── html_report.rs                  # template (askama) pour rapport HTML autonome
 │   │
+│   ├── wg-infra-toolkit/               # Boîte à outils PC (V4, docs/adr/0017) : ports SystemInfo, SpaceReclaim,
+│   │   │                               #   Tweaks, Maintenance, Startup, InstalledApps, Services, DirectorySize
+│   │   └── src/
+│   │       ├── lib.rs                          # native_ports() : agrégat ToolkitPorts
+│   │       ├── directory_size.rs               # parcours parallèle en streaming (ignore::WalkParallel)
+│   │       ├── space.rs                        # catalogue des cibles d'espace, purge sûre
+│   │       ├── system_info.rs                  # sysinfo + indicateurs de sécurité
+│   │       ├── ports_windows.rs / ports_unsupported.rs
+│   │       └── platform/{windows/,fallback.rs} # registre, élévation UAC, services, applis, maintenance
+│   │
 │   ├── wg-plugin-wasm/                 # Tier 2 du moteur de règles : PluginDetectorPort (docs/adr/0009)
 │   │   ├── Cargo.toml
 │   │   └── src/

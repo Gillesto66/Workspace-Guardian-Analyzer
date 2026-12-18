@@ -1155,6 +1155,7 @@ dependencies = [
 name = "desktop"
 version = "3.0.1"
 dependencies = [
+ "anyhow",
  "async-trait",
  "chrono",
  "directories",
@@ -1178,6 +1179,7 @@ dependencies = [
  "wg-infra-report",
  "wg-infra-rules",
  "wg-infra-system-residues",
+ "wg-infra-toolkit",
  "wg-infra-trash",
  "wg-plugin-wasm",
 ]
@@ -2621,9 +2623,9 @@ dependencies = [
 
 [[package]]
 name = "libc"
-version = "0.2.186"
+version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68ab91017fe16c622486840e4c83c9a37afeff978bd239b5293d61ece587de66"
+checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "libdbus-sys"
@@ -2881,6 +2883,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ntapi"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3b335231dfd352ffb0f8017f3b6027a4917f7df785ea2143d8af2adc66980ae"
+dependencies = [
+ "winapi",
+]
+
+[[package]]
 name = "nu-ansi-term"
 version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3051,6 +3062,16 @@ dependencies = [
  "block2",
  "libc",
  "objc2",
+ "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-io-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "33fafba39597d6dc1fb709123dfa8289d39406734be322956a69f0931c73bb15"
+dependencies = [
+ "libc",
  "objc2-core-foundation",
 ]
 
@@ -4301,6 +4322,20 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.118",
+]
+
+[[package]]
+name = "sysinfo"
+version = "0.37.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "16607d5caffd1c07ce073528f9ed972d88db15dd44023fa57142963be3feb11f"
+dependencies = [
+ "libc",
+ "memchr",
+ "ntapi",
+ "objc2-core-foundation",
+ "objc2-io-kit",
+ "windows 0.61.3",
 ]
 
 [[package]]
@@ -5941,6 +5976,7 @@ dependencies = [
  "wg-infra-history",
  "wg-infra-report",
  "wg-infra-rules",
+ "wg-infra-toolkit",
  "wg-infra-trash",
  "wg-plugin-wasm",
 ]
@@ -6002,6 +6038,7 @@ name = "wg-infra-history"
 version = "3.0.1"
 dependencies = [
  "chrono",
+ "directories",
  "serde",
  "serde_json",
  "tempfile",
@@ -6043,6 +6080,24 @@ dependencies = [
  "tokio",
  "tracing",
  "wg-domain",
+ "winreg 0.52.0",
+]
+
+[[package]]
+name = "wg-infra-toolkit"
+version = "3.0.1"
+dependencies = [
+ "async-trait",
+ "directories",
+ "ignore",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "wg-domain",
+ "windows-sys 0.59.0",
  "winreg 0.52.0",
 ]
 

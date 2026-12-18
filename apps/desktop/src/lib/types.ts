@@ -120,6 +120,8 @@ export interface ScanSession {
 export interface ScanOutcome {
     session: ScanSession;
     top_candidates: CleanupCandidate[];
+    /** Candidats trouvés mais écartés par le plafond de rétention du moteur. */
+    omitted_candidates?: number;
 }
 
 export type ScanWarning =

@@ -9,6 +9,7 @@ description = "Adaptateur HistoryRepositoryPort : persistance JSONL de l'histori
 
 [dependencies]
 wg-domain = { workspace = true }
+directories = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }

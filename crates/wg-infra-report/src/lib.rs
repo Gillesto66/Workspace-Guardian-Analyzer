@@ -3,6 +3,7 @@
 //! (Use Case, CLI) le choix de les écrire ou non (cohérent avec le mode dry-run, docs/02 §9).
 
 mod csv_report;
+pub mod health_presentation;
 mod html_report;
 mod json_report;
 mod labels;

@@ -13,6 +13,7 @@ use wg_domain::entities::ScanOptions;
 use wg_domain::ports::ReportBranding;
 use wg_domain::CancellationToken;
 
+use super::warn_omitted_candidates;
 use crate::composition::build_container;
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -82,6 +83,8 @@ pub async fn run(args: ReportArgs) -> Result<()> {
         .scan_workspace
         .execute(vec![args.path.clone()], options, CancellationToken::new())
         .await?;
+
+    warn_omitted_candidates(outcome.omitted_candidates);
 
     let branding = ReportBranding {
         header_html: read_optional_file(args.report_header.as_deref())?,

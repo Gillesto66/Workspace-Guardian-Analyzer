@@ -2,12 +2,16 @@
 //! complet, seulement des agrégats bornés — les statistiques courantes et un "Top-N" des plus gros
 //! candidats. Logique pure, sans I/O, donc testable unitairement sans `tempfile`.
 
+use std::cmp::Reverse;
+
 use crate::entities::{CleanupCandidate, ScanCheckpoint, ScanStats};
 use crate::events::ScanEvent;
+use crate::value_objects::RiskLevel;
 
 pub struct ScanAggregator {
     stats: ScanStats,
-    top_candidates: Vec<CleanupCandidate>,
+    retained: Vec<CleanupCandidate>,
+    omitted: u64,
     top_n: usize,
     checkpoints: Vec<ScanCheckpoint>,
 }
@@ -16,7 +20,8 @@ impl ScanAggregator {
     pub fn new(top_n: usize) -> Self {
         Self {
             stats: ScanStats::default(),
-            top_candidates: Vec::new(),
+            retained: Vec::new(),
+            omitted: 0,
             top_n,
             checkpoints: Vec::new(),
         }
@@ -48,21 +53,47 @@ impl ScanAggregator {
         &self.checkpoints
     }
 
+    /// Compactage différé : la liste grossit jusqu'à deux fois le plafond, puis y est ramenée en temps
+    /// linéaire. Coût amorti constant par candidat, là où une insertion triée déplacerait toute la liste.
     fn insert_candidate(&mut self, candidate: CleanupCandidate) {
-        let position = self
-            .top_candidates
-            .binary_search_by(|existing| candidate.size.cmp(&existing.size))
-            .unwrap_or_else(|index| index);
-        self.top_candidates.insert(position, candidate);
-        self.top_candidates.truncate(self.top_n);
+        self.retained.push(candidate);
+        if self.retained.len() >= self.top_n.saturating_mul(2) {
+            self.compact();
+        }
+    }
+
+    /// Les candidats actionnables passent avant les agrégats bruts `HighRisk` : sans cette priorité, les
+    /// gros dossiers non reconnus évinceraient les petits artefacts réellement nettoyables.
+    fn compact(&mut self) {
+        if self.retained.len() <= self.top_n {
+            return;
+        }
+        self.retained
+            .select_nth_unstable_by_key(self.top_n, |candidate| {
+                (
+                    candidate.risk == RiskLevel::HighRisk,
+                    Reverse(candidate.size),
+                )
+            });
+        self.omitted += (self.retained.len() - self.top_n) as u64;
+        self.retained.truncate(self.top_n);
+    }
+
+    /// Nombre de candidats observés mais écartés par le plafond.
+    pub fn omitted_candidates(&self) -> u64 {
+        self.omitted + self.retained.len().saturating_sub(self.top_n) as u64
+    }
+
+    /// Candidats conservés, du plus gros au plus petit.
+    pub fn into_top_candidates(mut self) -> Vec<CleanupCandidate> {
+        self.compact();
+        self.retained
+            .sort_by_key(|candidate| Reverse(candidate.size));
+        self.retained
     }
 
     pub fn stats(&self) -> &ScanStats {
         &self.stats
-    }
-
-    pub fn top_candidates(&self) -> &[CleanupCandidate] {
-        &self.top_candidates
     }
 }
 
@@ -115,11 +146,37 @@ mod tests {
             aggregator.apply(&ScanEvent::CandidateFound(candidate(size)));
         }
 
-        let sizes: Vec<u64> = aggregator
-            .top_candidates()
+        assert_eq!(aggregator.omitted_candidates(), 1);
+        assert_eq!(sizes(aggregator), vec![100, 50]);
+    }
+
+    fn sizes(aggregator: ScanAggregator) -> Vec<u64> {
+        aggregator
+            .into_top_candidates()
             .iter()
-            .map(|c| c.size.0)
-            .collect();
-        assert_eq!(sizes, vec![100, 50]);
+            .map(|candidate| candidate.size.0)
+            .collect()
+    }
+
+    #[test]
+    fn every_dropped_candidate_is_counted_across_compactions() {
+        let mut aggregator = ScanAggregator::new(3);
+        for size in 1..=50 {
+            aggregator.apply(&ScanEvent::CandidateFound(candidate(size)));
+        }
+        assert_eq!(aggregator.omitted_candidates(), 47);
+        assert_eq!(sizes(aggregator), vec![50, 49, 48]);
+    }
+
+    #[test]
+    fn a_small_safe_candidate_outlives_larger_raw_aggregates() {
+        let mut aggregator = ScanAggregator::new(2);
+        let mut safe = candidate(1);
+        safe.risk = RiskLevel::Safe;
+        aggregator.apply(&ScanEvent::CandidateFound(safe));
+        for size in [10, 100, 50] {
+            aggregator.apply(&ScanEvent::CandidateFound(candidate(size)));
+        }
+        assert_eq!(sizes(aggregator), vec![100, 1]);
     }
 }

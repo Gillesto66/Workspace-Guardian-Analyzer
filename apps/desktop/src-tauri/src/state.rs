@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use tokio::sync::Mutex;
 
+use wg_application::use_cases::toolkit::ToolkitUseCases;
 use wg_application::use_cases::{
     EvaluateCustomRuleUseCase, ExecuteCleanupUseCase, GenerateReportUseCase, LoadHistoryUseCase,
     ManageCustomRulesUseCase, ManageDeletionBehaviorUseCase, ManageExclusionsUseCase,
@@ -44,5 +45,7 @@ pub struct AppState {
     /// vrai.
     pub trash: Arc<dyn TrashPort>,
     pub workspace_dashboard: Arc<WorkspaceDashboardUseCase>,
+    /// Boîte à outils PC (docs/adr/0017), journal partagé avec la CLI.
+    pub toolkit: Arc<ToolkitUseCases>,
     pub active_scans: Mutex<HashMap<String, CancellationToken>>,
 }

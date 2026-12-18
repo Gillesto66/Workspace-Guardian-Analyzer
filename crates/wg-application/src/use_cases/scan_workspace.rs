@@ -14,17 +14,19 @@ use wg_domain::entities::{CleanupCandidate, ScanOptions, ScanSession, ScanStatus
 use wg_domain::events::ScanEvent;
 use wg_domain::ports::{
     FileSystemPort, RulesRepositoryPort, ScanCheckpointRepositoryPort, ScanCheckpointState,
-    ScanEventSink,
+    ScanEventSink, VersionControlPort,
 };
 use wg_domain::services::ScanAggregator;
 use wg_domain::value_objects::ScanSessionId;
 use wg_domain::{CancellationToken, DomainError};
 
+use super::version_control_guard::raise_tracked_candidates;
 use crate::errors::ApplicationResult;
 
-/// Nombre de candidats bruts conservés (Top-N, docs/04-modele-donnees.md §1) — borne la mémoire
-/// indépendamment du nombre total de fichiers scannés.
-const TOP_N_CANDIDATES: usize = 200;
+/// Nombre maximal de candidats conservés (docs/04-modele-donnees.md §1) — borne la mémoire indépendamment
+/// du nombre total de fichiers scannés (quelques Mo au plafond). Un dépassement est toujours signalé par
+/// [`ScanOutcome::omitted_candidates`], jamais silencieux.
+const MAX_RETAINED_CANDIDATES: usize = 10_000;
 
 /// Résultat borné d'un scan : jamais l'arbre complet, seulement des agrégats. `session` porte les
 /// statistiques et les métadonnées nécessaires à la génération de rapport (Phase 4) et à la persistance
@@ -33,12 +35,16 @@ const TOP_N_CANDIDATES: usize = 200;
 pub struct ScanOutcome {
     pub session: ScanSession,
     pub top_candidates: Vec<CleanupCandidate>,
+    /// Candidats trouvés mais écartés par le plafond de rétention.
+    #[serde(default)]
+    pub omitted_candidates: u64,
 }
 
 pub struct ScanWorkspaceUseCase {
     file_system: Arc<dyn FileSystemPort>,
     rules_repository: Arc<dyn RulesRepositoryPort>,
     checkpoint_repository: Option<Arc<dyn ScanCheckpointRepositoryPort>>,
+    version_control: Option<Arc<dyn VersionControlPort>>,
 }
 
 impl ScanWorkspaceUseCase {
@@ -50,6 +56,7 @@ impl ScanWorkspaceUseCase {
             file_system,
             rules_repository,
             checkpoint_repository: None,
+            version_control: None,
         }
     }
 
@@ -61,6 +68,12 @@ impl ScanWorkspaceUseCase {
         checkpoint_repository: Arc<dyn ScanCheckpointRepositoryPort>,
     ) -> Self {
         self.checkpoint_repository = Some(checkpoint_repository);
+        self
+    }
+
+    /// Additif (docs/adr/0019) : sans cet appel, le suivi Git n'est pas vérifié.
+    pub fn with_version_control(mut self, version_control: Arc<dyn VersionControlPort>) -> Self {
+        self.version_control = Some(version_control);
         self
     }
 
@@ -111,7 +124,7 @@ impl ScanWorkspaceUseCase {
                 .await
         });
 
-        let mut aggregator = ScanAggregator::new(TOP_N_CANDIDATES);
+        let mut aggregator = ScanAggregator::new(MAX_RETAINED_CANDIDATES);
         // `FileSystemPort::scan` génère lui-même le `ScanSessionId` transporté par `ScanEvent::Started`
         // (seul point du pipeline qui le connaît avant la fin du scan) : on le réutilise tel quel pour la
         // session finale plutôt que d'en générer un second, pour qu'un identifiant de session unique
@@ -150,20 +163,30 @@ impl ScanWorkspaceUseCase {
             self.clear_checkpoint(&session_roots).await;
         }
 
+        let mut stats = aggregator.stats().clone();
+        let checkpoints = aggregator.checkpoints().to_vec();
+        let omitted_candidates = aggregator.omitted_candidates();
+        let mut top_candidates = aggregator.into_top_candidates();
+        if let Some(version_control) = &self.version_control {
+            let tracked = raise_tracked_candidates(version_control, &mut top_candidates).await;
+            stats.reclaimable_bytes = stats.reclaimable_bytes.saturating_sub(tracked);
+        }
+
         let session = ScanSession {
             id: session_id.unwrap_or_else(ScanSessionId::new),
             roots: session_roots,
             started_at,
             finished_at: Some(Utc::now()),
             status,
-            stats: aggregator.stats().clone(),
-            checkpoints: aggregator.checkpoints().to_vec(),
+            stats,
+            checkpoints,
             options: session_options,
         };
 
         Ok(ScanOutcome {
             session,
-            top_candidates: aggregator.top_candidates().to_vec(),
+            top_candidates,
+            omitted_candidates,
         })
     }
 

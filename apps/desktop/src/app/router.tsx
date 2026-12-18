@@ -30,6 +30,25 @@ const CustomCleanupPage = lazy(() =>
     })),
 );
 
+const ToolkitPage = lazy(() =>
+    import("@/features/toolkit/ToolkitPage").then((m) => ({ default: m.ToolkitPage })),
+);
+const HealthPage = lazy(() =>
+    import("@/features/toolkit/HealthPage").then((m) => ({ default: m.HealthPage })),
+);
+const FreeSpacePage = lazy(() =>
+    import("@/features/toolkit/FreeSpacePage").then((m) => ({ default: m.FreeSpacePage })),
+);
+const RamPage = lazy(() =>
+    import("@/features/toolkit/RamPage").then((m) => ({ default: m.RamPage })),
+);
+const PackPage = lazy(() =>
+    import("@/features/toolkit/PackPage").then((m) => ({ default: m.PackPage })),
+);
+const AppsPage = lazy(() =>
+    import("@/features/toolkit/AppsPage").then((m) => ({ default: m.AppsPage })),
+);
+
 function withShell(page: ReactNode) {
     return (
         <AppShell>
@@ -55,4 +74,10 @@ export const router = createHashRouter([
     { path: "/system-plus", element: withShell(<SystemPlusPage />) },
     { path: "/custom-cleanup", element: withShell(<CustomCleanupPage />) },
     { path: "/settings", element: withShell(<SettingsPage />) },
+    { path: "/toolkit", element: withShell(<ToolkitPage />) },
+    { path: "/toolkit/health", element: withShell(<HealthPage />) },
+    { path: "/toolkit/free-space", element: withShell(<FreeSpacePage />) },
+    { path: "/toolkit/ram", element: withShell(<RamPage />) },
+    { path: "/toolkit/pack/:pack", element: withShell(<PackPage />) },
+    { path: "/toolkit/apps", element: withShell(<AppsPage />) },
 ]);

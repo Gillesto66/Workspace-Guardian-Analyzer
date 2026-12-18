@@ -212,6 +212,10 @@ duplicate_detection:             # Phase 11 (docs/09-roadmap-v2.md, docs/adr/001
   min_size_mb: 50
 ```
 
+Les signatures (`enable_magic_bytes`) ne sont lues que pour un fichier déjà candidat à un détecteur par
+son extension ou sa taille (`is_heuristic_candidate`) : un fichier qu'aucun détecteur ne retient n'est
+jamais ouvert pendant le scan (docs/adr/0018, coût d'ouverture mesuré à 8-20 ms par fichier sous Windows).
+
 Chaque détecteur (`wg-domain::services::heuristic_detectors::*`) implémente un trait commun :
 
 ```rust

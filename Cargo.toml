@@ -12,6 +12,7 @@ members = [
     "crates/wg-infra-config",
     "crates/wg-infra-checkpoint",
     "crates/wg-infra-system-residues",
+    "crates/wg-infra-toolkit",
     "crates/wg-plugin-wasm",
     "crates/wg-cli",
     "apps/desktop/src-tauri",
@@ -112,6 +113,7 @@ wg-infra-trash = { path = "crates/wg-infra-trash" }
 wg-infra-config = { path = "crates/wg-infra-config" }
 wg-infra-checkpoint = { path = "crates/wg-infra-checkpoint" }
 wg-infra-system-residues = { path = "crates/wg-infra-system-residues" }
+wg-infra-toolkit = { path = "crates/wg-infra-toolkit" }
 wg-plugin-wasm = { path = "crates/wg-plugin-wasm" }
 
 [profile.release]

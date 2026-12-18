@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import logoSymbol from "@/assets/logo-symbol.svg";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -11,6 +12,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
     { to: "/", labelKey: "nav.dashboard", icon: "dashboard" },
+    { to: "/toolkit", labelKey: "nav.toolkit", icon: "health_and_safety" },
     { to: "/scanner", labelKey: "nav.scanner", icon: "biotech" },
     { to: "/results", labelKey: "nav.results", icon: "analytics" },
     { to: "/history", labelKey: "nav.history", icon: "history" },
@@ -28,12 +30,7 @@ export function SideNavBar() {
         <nav className="bg-surface-container-low fixed left-0 top-0 z-50 flex h-full w-[240px] flex-col border-r border-outline-variant px-4 py-margin-desktop">
             <div className="mb-8 flex items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10">
-                    <span
-                        className="material-symbols-outlined text-primary"
-                        style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                        shield
-                    </span>
+                    <img src={logoSymbol} alt="" className="h-7 w-7" />
                 </div>
                 <div className="min-w-0 flex-1">
                     <h1 className="font-headline-md text-headline-md truncate font-bold tracking-tight text-primary">

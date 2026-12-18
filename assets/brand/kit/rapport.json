@@ -1,0 +1,61 @@
+{
+  "kit": "kit",
+  "moteur_rendu": "resvg",
+  "planche": "kit\\planche-controle.png",
+  "lisibilite_favicon_16px": {
+    "#FFFFFF": {
+      "couverture": 0.46,
+      "flou": 0.22,
+      "visible": 0.69
+    },
+    "#202124": {
+      "couverture": 0.46,
+      "flou": 0.22,
+      "visible": 0.29
+    }
+  },
+  "couleurs_logo": [
+    "#005AC2",
+    "#00A572",
+    "#0B1326"
+  ],
+  "alertes": [],
+  "fichiers": [
+    "favicon/a-coller-dans-head.html",
+    "favicon/android-chrome-192x192.png",
+    "favicon/android-chrome-512x512.png",
+    "favicon/apple-touch-icon.png",
+    "favicon/favicon-128.png",
+    "favicon/favicon-16.png",
+    "favicon/favicon-32.png",
+    "favicon/favicon-48.png",
+    "favicon/favicon-64.png",
+    "favicon/favicon.ico",
+    "favicon/favicon.svg",
+    "favicon/maskable-512x512.png",
+    "favicon/site.webmanifest",
+    "logo/logo-2000.png",
+    "logo/logo-600.png",
+    "logo/logo-blanc-2000.png",
+    "logo/logo-blanc-600.png",
+    "logo/logo-blanc.svg",
+    "logo/logo-noir-2000.png",
+    "logo/logo-noir-600.png",
+    "logo/logo-noir.svg",
+    "logo/logo-sur-fond.jpg",
+    "logo/logo.svg",
+    "logo/symbole-2000.png",
+    "logo/symbole-600.png",
+    "logo/symbole-blanc-2000.png",
+    "logo/symbole-blanc-600.png",
+    "logo/symbole-blanc.svg",
+    "logo/symbole-noir-2000.png",
+    "logo/symbole-noir-600.png",
+    "logo/symbole-noir.svg",
+    "logo/symbole.svg",
+    "planche-controle.png",
+    "reseaux/avatar-400.png",
+    "reseaux/banniere-1500x500.png",
+    "reseaux/partage-1200x630.png"
+  ]
+}

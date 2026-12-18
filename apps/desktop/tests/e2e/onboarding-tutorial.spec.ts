@@ -22,11 +22,11 @@ test.beforeEach(async ({ page }) => {
 test("the tutorial opens automatically on first launch and can be skipped", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByText("Step 1 of 10")).toBeVisible();
+    await expect(page.getByText("Step 1 of 11")).toBeVisible();
     await expect(page.getByText("The Dashboard")).toBeVisible();
 
     await page.getByRole("button", { name: "Skip" }).click();
-    await expect(page.getByText("Step 1 of 10")).toHaveCount(0);
+    await expect(page.getByText("Step 1 of 11")).toHaveCount(0);
 
     // Le reste de l'application reste pleinement utilisable après un tutoriel passé (jamais bloquant).
     await expect(page.getByText("Drop a folder here or Browse")).toBeVisible();
@@ -39,25 +39,25 @@ test("the tutorial never reopens automatically once dismissed, but replays from 
     await page.getByRole("button", { name: "Skip" }).click();
 
     await page.reload();
-    await expect(page.getByText("Step 1 of 10")).toHaveCount(0);
+    await expect(page.getByText("Step 1 of 11")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Help" }).click();
-    await expect(page.getByText("Step 1 of 10")).toBeVisible();
+    await expect(page.getByText("Step 1 of 11")).toBeVisible();
 });
 
 test("Next/Back move through steps and Finish closes on the last one", async ({ page }) => {
     await page.goto("/");
 
     await page.getByRole("button", { name: "Next" }).click();
-    await expect(page.getByText("Step 2 of 10")).toBeVisible();
+    await expect(page.getByText("Step 2 of 11")).toBeVisible();
 
     await page.getByRole("button", { name: "Back" }).click();
-    await expect(page.getByText("Step 1 of 10")).toBeVisible();
+    await expect(page.getByText("Step 1 of 11")).toBeVisible();
 
-    for (let step = 1; step < 10; step += 1) {
+    for (let step = 1; step < 11; step += 1) {
         await page.getByRole("button", { name: "Next" }).click();
     }
-    await expect(page.getByText("Step 10 of 10")).toBeVisible();
+    await expect(page.getByText("Step 11 of 11")).toBeVisible();
     await page.getByRole("button", { name: "Finish" }).click();
-    await expect(page.getByText("Step 10 of 10")).toHaveCount(0);
+    await expect(page.getByText("Step 11 of 11")).toHaveCount(0);
 });

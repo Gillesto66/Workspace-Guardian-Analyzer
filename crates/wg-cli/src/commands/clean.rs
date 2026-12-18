@@ -16,6 +16,7 @@ use wg_domain::entities::ScanOptions;
 use wg_domain::value_objects::{DeletionStrategy, RiskLevel};
 use wg_domain::CancellationToken;
 
+use super::warn_omitted_candidates;
 use crate::composition::build_container;
 
 #[derive(Args)]
@@ -68,6 +69,8 @@ pub async fn run(args: CleanArgs) -> Result<()> {
         .scan_workspace
         .execute(vec![args.path.clone()], options, CancellationToken::new())
         .await?;
+
+    warn_omitted_candidates(outcome.omitted_candidates);
 
     let eligible: Vec<_> = outcome
         .top_candidates

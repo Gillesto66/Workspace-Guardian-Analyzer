@@ -8,6 +8,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "toolkit": "My PC",
     "scanner": "Scanner",
     "results": "Results",
     "history": "History",
@@ -57,6 +58,8 @@
     "noResultsTitle": "No scan results yet",
     "noResultsSubtitle": "Run a scan first to review candidates for cleanup.",
     "startAScan": "Start a scan",
+    "omittedCandidates_one": "{{count}} more candidate is not listed (limit reached). Scan a subfolder to see it.",
+    "omittedCandidates_other": "{{count}} more candidates are not listed (limit reached). Scan a subfolder to see them.",
     "scanResults": "Scan Results",
     "reviewIn": "Review items marked for cleanup in {{roots}}.",
     "recoverableSpace": "Recoverable Space",
@@ -283,6 +286,8 @@
     "stepConfirmationTitle": "Confirming before cleanup",
     "stepConfirmationBody": "Nothing is ever deleted without a confirmation screen showing exactly what's selected and how much space it reclaims — you always get the final say.",
     "stepHistoryTitle": "Checking your history",
-    "stepHistoryBody": "Every cleanup — real or simulated — is logged on the History screen, so you can always see what happened and when."
+    "stepHistoryBody": "Every cleanup — real or simulated — is logged on the History screen, so you can always see what happened and when.",
+    "stepToolkitTitle": "My PC: look after your machine",
+    "stepToolkitBody": "The dashboard also checks your PC's health. “My PC” groups ready-made packs — free up space, speed up, privacy, repair — each one previewed, logged and reversible. Everything is also available from the command line: wg packs."
   }
 }
