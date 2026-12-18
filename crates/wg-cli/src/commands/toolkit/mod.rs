@@ -7,6 +7,7 @@ pub mod health;
 pub mod inventory;
 pub mod maintenance;
 mod output;
+pub mod ram;
 pub mod size;
 pub mod tweak;
 

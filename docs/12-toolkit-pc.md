@@ -18,6 +18,7 @@ Offrir les capacités d'entretien d'un outil comme Wintoys, mais :
 |---|---|---|
 | Home (tuiles système) | Vérifier l'état de mon PC | Score /100, 8 contrôles, présentation animée, export HTML |
 | Optimizations (nettoyage), Store cache | Libérer de l'espace | Temp, miniatures, plantages, corbeille, navigateurs, Windows Update, optimisation de distribution, rapports d'erreurs, caches de développement ; DISM component cleanup, hibernation |
+| — (absent de Wintoys) | Libérer de la RAM | Veille, gel, fermeture par application, plan intelligent avec autorisations ([ADR 0020](adr/0020-liberation-de-ram.md)) |
 | Gaming, Visual, Performance, Startup | Accélérer mon PC | Mode Jeu, Game DVR, délais menus/démarrage, effets visuels, transparence, arrière-plan, planification GPU, plans d'alimentation, optimisation des disques |
 | Privacy, Ads, AI | Protéger ma vie privée | ID publicitaire, expériences personnalisées, suggestions, écran de verrouillage, notifications d'astuces, recherche Bing, frappe, voix, télémétrie, historique d'activité, Recall, Copilot, widgets |
 | Network troubleshoot, Health | Réparer Windows | Point de restauration, SFC, DISM RestoreHealth, Defender, pare-feu, DNS, réseau, Store |
@@ -36,7 +37,7 @@ pénalise jamais.
 | Contrôle | Avertissement | Critique | Pack correcteur |
 |---|---|---|---|
 | Espace libre disque système | < 20 % | < 10 % | Libérer de l'espace |
-| Mémoire utilisée | ≥ 80 % | ≥ 90 % | Accélérer |
+| Mémoire utilisée | ≥ 80 % | ≥ 90 % | Libérer de la RAM |
 | Temps depuis redémarrage | ≥ 7 jours | — | — |
 | Programmes au démarrage actifs | ≥ 10 | ≥ 20 | Accélérer |
 | Espace récupérable | ≥ 2 Go | ≥ 10 Go | Libérer de l'espace |

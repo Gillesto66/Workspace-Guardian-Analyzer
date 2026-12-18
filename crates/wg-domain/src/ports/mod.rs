@@ -27,8 +27,9 @@ pub use system_residue_port::{
     InstalledApplication, ResidueCandidateFolder, SystemResidueDetectorPort,
 };
 pub use toolkit_ports::{
-    DirectorySizePort, InstalledAppsPort, MaintenancePort, ServicesPort, SpaceReclaimPort,
-    StartupPort, SystemInfoPort, ToolkitJournalPort, ToolkitPorts, TweaksPort,
+    DirectorySizePort, InstalledAppsPort, MaintenancePort, MemoryPolicyPort, MemoryPort,
+    ServicesPort, SpaceReclaimPort, StartupPort, SystemInfoPort, ToolkitJournalPort, ToolkitPorts,
+    TweaksPort,
 };
 pub use trash_port::{TrashLocation, TrashPort, TrashReceipt};
 pub use version_control_port::{TrackingStatus, VersionControlPort};

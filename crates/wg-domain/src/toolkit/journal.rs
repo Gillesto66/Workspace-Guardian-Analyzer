@@ -16,6 +16,10 @@ pub enum ToolkitOperationKind {
     Startup,
     Service,
     AppUninstall,
+    MemorySleep,
+    MemoryFreeze,
+    MemoryWake,
+    MemoryClose,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

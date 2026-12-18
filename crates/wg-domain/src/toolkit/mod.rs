@@ -13,5 +13,6 @@ pub mod actions;
 pub mod directory_size;
 pub mod health;
 pub mod journal;
+pub mod memory;
 pub mod space;
 pub mod system;

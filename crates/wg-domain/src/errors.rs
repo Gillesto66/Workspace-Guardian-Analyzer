@@ -42,6 +42,10 @@ pub enum DomainError {
     #[error("élément inconnu : {id}")]
     UnknownItem { id: String },
 
+    /// Programme protégé (Windows, antivirus, Workspace Guardian) : aucune action n'est permise.
+    #[error("« {name} » est protégée : action refusée")]
+    ProtectedItem { name: String },
+
     #[error("la commande « {command} » a échoué : {message}")]
     CommandFailed { command: String, message: String },
 

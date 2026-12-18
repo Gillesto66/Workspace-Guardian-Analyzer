@@ -28,6 +28,18 @@ commande `wg` (voir [référence CLI](cli.md#installation-windows)).
    « Administrateur » est cochée. Le résultat indique l'espace réellement libéré.
 6. En bas de page, **Peser un dossier** trouve ce qui occupe la place dans n'importe quel dossier.
 
+### Libérer de la RAM
+
+1. Ouvrez **Mon PC → Libérer de la RAM**. La jauge indique la RAM utilisée ; le repère marque le seuil.
+2. **Mettre en veille** : l'application rend sa RAM inactive et reste utilisable. Sans risque, réversible.
+3. **Geler** : l'application s'arrête complètement jusqu'à **Réveiller**. À éviter pour une messagerie ou un
+   téléchargement en cours.
+4. **Fermer** : fermeture normale. Si l'application reste ouverte, « Forcer la fermeture » est proposé ; le
+   travail non enregistré serait alors perdu.
+5. **Nettoyage intelligent** : un plan est proposé, veilles cochées, fermetures décochées. Vous validez.
+6. Pour automatiser : activez **Surveiller la RAM**, puis, dans « Voir les détails » d'une application,
+   choisissez « Toujours autoriser ». Elle sera mise en veille toute seule au-dessus du seuil, jamais fermée.
+
 ### Étape 3 : accélérer et protéger sa vie privée
 
 1. **Mon PC → Protéger ma vie privée** : cliquez **Appliquer les réglages recommandés**. Un seul clic, une
@@ -63,6 +75,8 @@ wg verifier                      bilan de santé
 wg verifier --presentation bilan.html --open
 wg poids C:\Users\%USERNAME%\Downloads --top 10
 wg liberer                       prévisualisation, puis confirmation [o/N]
+wg memoire                       applications gourmandes en RAM
+wg memoire intelligent           plan de nettoyage de la RAM, puis confirmation
 wg liberer --dev                 avec les caches de développement
 wg reglages list --pack privacy
 wg reglages recommended --pack privacy

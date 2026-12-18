@@ -21,6 +21,7 @@ Windows Terminal). Désinstallation : `scripts\install-cli.ps1 -Uninstall`.
 | `wg health` | `wg verifier` | Vérifier l'état de mon PC |
 | `wg size <dossier>` | `wg poids` | Peser un répertoire |
 | `wg free` | `wg liberer` | Libérer de l'espace |
+| `wg ram` | `wg memoire` | Libérer de la RAM |
 | `wg tweak …` | `wg reglages` | Réglages réversibles |
 | `wg maintenance …` | `wg reparer` | Réparation et opérations ponctuelles |
 | `wg startup …` | `wg demarrage` | Programmes au démarrage |
@@ -60,6 +61,25 @@ wg free --all --yes             toutes les cibles non vides, sans question (scri
 
 Sans `--yes`, `wg free` demande une seule confirmation dans un terminal interactif, et se contente de la
 prévisualisation dans un script. Les cibles `(admin)` sont vidées sous une seule invite UAC.
+
+## Libérer de la RAM
+
+```text
+wg ram                           applications en cours, les plus gourmandes d'abord (--all, --json)
+wg ram sleep chrome              veille douce : RAM rendue, application utilisable       (alias veille)
+wg ram freeze discord            gel complet jusqu'au réveil                             (alias geler)
+wg ram wake discord              réveille une application ; --all pour toutes            (alias reveiller)
+wg ram close chrome              fermeture normale, l'application peut proposer d'enregistrer (alias fermer)
+wg ram close chrome --force      arrêt immédiat : le travail non enregistré est perdu
+wg ram clean                     plan intelligent, puis confirmation                     (alias intelligent)
+wg ram auto                      un passage automatique (planifiable)
+wg ram allow chrome always       autorisation du mode intelligent : always | ask | never (alias autoriser)
+wg ram settings --threshold 85 --watch true
+```
+
+`--yes` confirme sans question. Sur `wg ram clean`, il ne couvre que les mises en veille : chaque fermeture
+reste demandée. `wg ram auto` n'agit qu'au-dessus du seuil, par mise en veille, et sur les seules applications
+`always`. Windows, l'antivirus, Workspace Guardian et le terminal qui l'exécute sont refusés.
 
 ## Réglages (accélérer, vie privée, personnaliser)
 

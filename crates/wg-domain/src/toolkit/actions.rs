@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 pub enum ActionPack {
     CheckHealth,
     FreeSpace,
+    FreeMemory,
     SpeedUp,
     Privacy,
     Repair,
@@ -20,9 +21,10 @@ pub enum ActionPack {
 }
 
 impl ActionPack {
-    pub const ALL: [ActionPack; 7] = [
+    pub const ALL: [ActionPack; 8] = [
         ActionPack::CheckHealth,
         ActionPack::FreeSpace,
+        ActionPack::FreeMemory,
         ActionPack::SpeedUp,
         ActionPack::Privacy,
         ActionPack::Repair,
@@ -35,6 +37,7 @@ impl ActionPack {
         match self {
             ActionPack::CheckHealth => "check-health",
             ActionPack::FreeSpace => "free-space",
+            ActionPack::FreeMemory => "free-memory",
             ActionPack::SpeedUp => "speed-up",
             ActionPack::Privacy => "privacy",
             ActionPack::Repair => "repair",

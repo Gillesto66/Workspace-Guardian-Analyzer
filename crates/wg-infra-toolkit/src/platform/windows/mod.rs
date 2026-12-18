@@ -3,8 +3,11 @@
 
 pub mod apps;
 pub mod elevation;
+mod file_description;
 pub mod maintenance;
+pub mod memory;
 pub mod powershell;
+mod process_list;
 pub mod registry;
 pub mod security;
 pub mod services;
@@ -12,6 +15,7 @@ pub mod space_targets;
 pub mod startup;
 pub mod tweak_catalog;
 pub mod tweaks;
+mod window_list;
 
 use std::path::PathBuf;
 

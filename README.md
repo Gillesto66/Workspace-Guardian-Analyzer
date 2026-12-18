@@ -42,7 +42,7 @@ Tout est aussi disponible en invite de commande :
 
 ```text
 powershell -ExecutionPolicy Bypass -File scripts\install-cli.ps1   # installe « wg » dans le PATH
-wg packs        wg verifier        wg poids C:\dev        wg liberer --dev
+wg packs        wg verifier        wg poids C:\dev        wg liberer --dev        wg memoire
 wg reglages recommended --pack privacy        wg reparer run sfc-scan        wg journal
 ```
 

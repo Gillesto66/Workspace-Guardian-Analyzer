@@ -66,3 +66,30 @@ fn unknown_pack_is_rejected_with_the_list_of_valid_ones() {
         .failure()
         .stderr(contains("speed-up"));
 }
+
+#[cfg(windows)]
+#[test]
+fn ram_lists_apps_and_protects_the_shell_running_the_test() {
+    let output = wg()
+        .args(["memoire", "list", "--json"])
+        .output()
+        .expect("run wg ram");
+    assert!(output.status.success());
+    let overview: serde_json::Value = serde_json::from_slice(&output.stdout).expect("json");
+    assert!(overview["usage"]["total_bytes"].as_u64() > Some(0));
+    let guardian = overview["apps"]
+        .as_array()
+        .expect("apps")
+        .iter()
+        .find(|app| app["id"] == "wg.exe")
+        .expect("wg must list itself");
+    assert_eq!(guardian["protection"], "workspace-guardian");
+}
+
+#[test]
+fn ram_actions_without_yes_outside_a_terminal_do_nothing() {
+    wg().args(["ram", "close", "does-not-exist"])
+        .assert()
+        .success()
+        .stdout(contains("relancez avec --yes"));
+}

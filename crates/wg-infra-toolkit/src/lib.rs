@@ -9,6 +9,7 @@
 //! sous `platform/`, jamais de `cfg!` dispersé dans les adaptateurs.
 
 mod directory_size;
+mod memory_policy;
 mod process;
 mod space;
 mod system_info;
@@ -30,17 +31,25 @@ mod os_ports;
 mod os_ports;
 
 pub use directory_size::ParallelDirectorySizer;
-pub use os_ports::{NativeApps, NativeMaintenance, NativeServices, NativeStartup, NativeTweaks};
+pub use memory_policy::JsonMemoryPolicy;
+pub use os_ports::{
+    NativeApps, NativeMaintenance, NativeMemory, NativeServices, NativeStartup, NativeTweaks,
+};
 pub use space::NativeSpaceReclaimer;
 pub use system_info::NativeSystemInfo;
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use wg_domain::ports::{ToolkitJournalPort, ToolkitPorts};
 
 /// Tous les adaptateurs natifs, autour du journal choisi par la composition root.
 pub fn native_ports(journal: Arc<dyn ToolkitJournalPort>) -> ToolkitPorts {
+    let memory_policy_path = JsonMemoryPolicy::default_path()
+        .unwrap_or_else(|| PathBuf::from("workspace-guardian-memory-policy.json"));
     ToolkitPorts {
+        memory: Arc::new(NativeMemory),
+        memory_policy: Arc::new(JsonMemoryPolicy::new(memory_policy_path)),
         system_info: Arc::new(NativeSystemInfo),
         space: Arc::new(NativeSpaceReclaimer),
         tweaks: Arc::new(NativeTweaks),

@@ -3,13 +3,16 @@
 
 use async_trait::async_trait;
 use wg_domain::errors::DomainError;
-use wg_domain::ports::{InstalledAppsPort, MaintenancePort, ServicesPort, StartupPort, TweaksPort};
+use wg_domain::ports::{
+    InstalledAppsPort, MaintenancePort, MemoryPort, ServicesPort, StartupPort, TweaksPort,
+};
 use wg_domain::toolkit::actions::{
     InstalledAppInfo, MaintenanceDescriptor, MaintenanceOutcome, ServiceInfo, ServiceStartMode,
     StartupEntry, TweakChange, TweakRequest, TweakState,
 };
+use wg_domain::toolkit::memory::{CloseStatus, MemorySnapshot, RunningApp, SleepMode};
 
-use crate::platform::{apps, maintenance, services, startup, tweaks};
+use crate::platform::{apps, maintenance, memory, services, startup, tweaks};
 
 async fn blocking<T, F>(work: F) -> Result<T, DomainError>
 where
@@ -93,5 +96,29 @@ impl ServicesPort for NativeServices {
     async fn set_start_mode(&self, name: &str, mode: ServiceStartMode) -> Result<(), DomainError> {
         let name = name.to_string();
         blocking(move || services::set_start_mode(&name, mode)).await
+    }
+}
+
+pub struct NativeMemory;
+
+#[async_trait]
+impl MemoryPort for NativeMemory {
+    async fn snapshot(&self) -> Result<MemorySnapshot, DomainError> {
+        blocking(memory::snapshot).await
+    }
+
+    async fn sleep(&self, app: &RunningApp, mode: SleepMode) -> Result<(), DomainError> {
+        let app = app.clone();
+        blocking(move || memory::sleep(&app, mode)).await
+    }
+
+    async fn wake(&self, app: &RunningApp, mode: SleepMode) -> Result<(), DomainError> {
+        let app = app.clone();
+        blocking(move || memory::wake(&app, mode)).await
+    }
+
+    async fn close(&self, app: &RunningApp, force: bool) -> Result<CloseStatus, DomainError> {
+        let app = app.clone();
+        blocking(move || memory::close(&app, force)).await
     }
 }

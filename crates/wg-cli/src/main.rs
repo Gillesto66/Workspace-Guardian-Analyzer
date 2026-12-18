@@ -41,6 +41,9 @@ enum Commands {
     /// Libérer de l'espace : fichiers temporaires, caches Windows, corbeille, caches de développement.
     #[command(visible_alias = "liberer")]
     Free(commands::toolkit::free::FreeArgs),
+    /// Libérer de la RAM : mettre en veille, geler ou fermer des applications, mode intelligent.
+    #[command(visible_alias = "memoire")]
+    Ram(commands::toolkit::ram::RamArgs),
     /// Réglages réversibles : accélérer, vie privée, personnaliser.
     #[command(visible_alias = "reglages")]
     Tweak(commands::toolkit::tweak::TweakArgs),
@@ -82,6 +85,7 @@ async fn main() -> Result<()> {
         Commands::Health(args) => commands::toolkit::health::run(args).await,
         Commands::Size(args) => commands::toolkit::size::run(args).await,
         Commands::Free(args) => commands::toolkit::free::run(args).await,
+        Commands::Ram(args) => commands::toolkit::ram::run(args).await,
         Commands::Tweak(args) => commands::toolkit::tweak::run(args).await,
         Commands::Maintenance(args) => commands::toolkit::maintenance::run(args).await,
         Commands::Startup(args) => commands::toolkit::inventory::run_startup(args).await,

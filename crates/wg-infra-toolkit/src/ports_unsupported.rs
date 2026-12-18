@@ -3,11 +3,14 @@
 
 use async_trait::async_trait;
 use wg_domain::errors::DomainError;
-use wg_domain::ports::{InstalledAppsPort, MaintenancePort, ServicesPort, StartupPort, TweaksPort};
+use wg_domain::ports::{
+    InstalledAppsPort, MaintenancePort, MemoryPort, ServicesPort, StartupPort, TweaksPort,
+};
 use wg_domain::toolkit::actions::{
     InstalledAppInfo, MaintenanceDescriptor, MaintenanceOutcome, ServiceInfo, ServiceStartMode,
     StartupEntry, TweakChange, TweakRequest, TweakState,
 };
+use wg_domain::toolkit::memory::{CloseStatus, MemorySnapshot, RunningApp, SleepMode};
 
 use crate::platform::unsupported;
 
@@ -76,6 +79,27 @@ impl ServicesPort for NativeServices {
     }
 
     async fn set_start_mode(&self, _: &str, _: ServiceStartMode) -> Result<(), DomainError> {
+        Err(unsupported())
+    }
+}
+
+pub struct NativeMemory;
+
+#[async_trait]
+impl MemoryPort for NativeMemory {
+    async fn snapshot(&self) -> Result<MemorySnapshot, DomainError> {
+        Err(unsupported())
+    }
+
+    async fn sleep(&self, _: &RunningApp, _: SleepMode) -> Result<(), DomainError> {
+        Err(unsupported())
+    }
+
+    async fn wake(&self, _: &RunningApp, _: SleepMode) -> Result<(), DomainError> {
+        Err(unsupported())
+    }
+
+    async fn close(&self, _: &RunningApp, _: bool) -> Result<CloseStatus, DomainError> {
         Err(unsupported())
     }
 }

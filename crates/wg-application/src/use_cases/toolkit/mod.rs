@@ -9,6 +9,7 @@ mod directory;
 mod free_space;
 mod health;
 mod maintenance;
+mod memory;
 mod services;
 mod startup;
 mod tweaks;
@@ -25,6 +26,10 @@ pub use directory::MeasureDirectoryUseCase;
 pub use free_space::FreeSpaceUseCase;
 pub use health::CheckPcHealthUseCase;
 pub use maintenance::RunMaintenanceUseCase;
+pub use memory::{
+    AppMemoryView, AutoPassReport, ManageMemoryUseCase, MemoryOverview, RamAction, RamActionKind,
+    RamActionOutcome, RamReport,
+};
 pub use services::ManageServicesUseCase;
 pub use startup::ManageStartupUseCase;
 pub use tweaks::ManageTweaksUseCase;
@@ -38,6 +43,7 @@ pub struct ToolkitUseCases {
     pub apps: Arc<ManageInstalledAppsUseCase>,
     pub services: Arc<ManageServicesUseCase>,
     pub measure_directory: Arc<MeasureDirectoryUseCase>,
+    pub memory: Arc<ManageMemoryUseCase>,
     journal: Arc<dyn ToolkitJournalPort>,
 }
 
@@ -71,6 +77,11 @@ impl ToolkitUseCases {
                 ports.journal.clone(),
             )),
             measure_directory: Arc::new(MeasureDirectoryUseCase::new(ports.directory_size)),
+            memory: Arc::new(ManageMemoryUseCase::new(
+                ports.memory,
+                ports.memory_policy,
+                ports.journal.clone(),
+            )),
             journal: ports.journal,
         }
     }

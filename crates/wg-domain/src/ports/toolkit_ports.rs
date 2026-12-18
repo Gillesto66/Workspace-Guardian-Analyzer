@@ -17,6 +17,7 @@ use crate::toolkit::actions::{
 };
 use crate::toolkit::directory_size::DirectorySizeReport;
 use crate::toolkit::journal::ToolkitJournalEntry;
+use crate::toolkit::memory::{CloseStatus, MemoryPolicy, MemorySnapshot, RunningApp, SleepMode};
 use crate::toolkit::space::{SpaceReclaimOutcome, SpaceTarget};
 use crate::toolkit::system::SystemSnapshot;
 
@@ -86,6 +87,27 @@ pub trait DirectorySizePort: Send + Sync {
     async fn measure(&self, root: &Path) -> Result<DirectorySizeReport, DomainError>;
 }
 
+/// Mémoire vive et applications en cours. Chaque action reçoit l'application telle que mesurée : l'adaptateur
+/// n'agit que sur ces processus précis, après avoir revérifié leur identité et leur protection.
+#[async_trait]
+pub trait MemoryPort: Send + Sync {
+    async fn snapshot(&self) -> Result<MemorySnapshot, DomainError>;
+
+    async fn sleep(&self, app: &RunningApp, mode: SleepMode) -> Result<(), DomainError>;
+
+    /// Défait exactement `sleep` avec le même mode. Sans effet sur un processus déjà éveillé.
+    async fn wake(&self, app: &RunningApp, mode: SleepMode) -> Result<(), DomainError>;
+
+    /// `force = false` adresse une demande de fermeture normale et n'insiste jamais.
+    async fn close(&self, app: &RunningApp, force: bool) -> Result<CloseStatus, DomainError>;
+}
+
+pub trait MemoryPolicyPort: Send + Sync {
+    fn load(&self) -> Result<MemoryPolicy, DomainError>;
+
+    fn save(&self, policy: &MemoryPolicy) -> Result<(), DomainError>;
+}
+
 pub trait ToolkitJournalPort: Send + Sync {
     fn record(&self, entry: &ToolkitJournalEntry) -> Result<(), DomainError>;
 
@@ -106,5 +128,7 @@ pub struct ToolkitPorts {
     pub apps: Arc<dyn InstalledAppsPort>,
     pub services: Arc<dyn ServicesPort>,
     pub directory_size: Arc<dyn DirectorySizePort>,
+    pub memory: Arc<dyn MemoryPort>,
+    pub memory_policy: Arc<dyn MemoryPolicyPort>,
     pub journal: Arc<dyn ToolkitJournalPort>,
 }

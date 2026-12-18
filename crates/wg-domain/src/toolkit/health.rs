@@ -235,7 +235,7 @@ fn disk_check(snapshot: &SystemSnapshot) -> HealthCheck {
 
 fn memory_check(snapshot: &SystemSnapshot) -> HealthCheck {
     if snapshot.memory_total_bytes == 0 {
-        return unknown(HealthCheckId::MemoryPressure, Some(ActionPack::SpeedUp));
+        return unknown(HealthCheckId::MemoryPressure, Some(ActionPack::FreeMemory));
     }
     let used = snapshot.memory_used_percent();
     let status = if used >= MEMORY_CRITICAL_PERCENT {
@@ -249,7 +249,7 @@ fn memory_check(snapshot: &SystemSnapshot) -> HealthCheck {
         id: HealthCheckId::MemoryPressure,
         status,
         measure: HealthMeasure::Percent(used),
-        fix_pack: Some(ActionPack::SpeedUp),
+        fix_pack: Some(ActionPack::FreeMemory),
     }
 }
 

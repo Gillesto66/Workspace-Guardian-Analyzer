@@ -31,6 +31,7 @@ pub fn pack_label(pack: ActionPack) -> &'static str {
     match pack {
         ActionPack::CheckHealth => "Vérifier l'état de mon PC",
         ActionPack::FreeSpace => "Libérer de l'espace",
+        ActionPack::FreeMemory => "Libérer de la RAM",
         ActionPack::SpeedUp => "Accélérer mon PC",
         ActionPack::Privacy => "Protéger ma vie privée",
         ActionPack::Repair => "Réparer Windows",
@@ -44,6 +45,7 @@ pub fn pack_command(pack: ActionPack) -> &'static str {
     match pack {
         ActionPack::CheckHealth => "wg health",
         ActionPack::FreeSpace => "wg free",
+        ActionPack::FreeMemory => "wg ram",
         ActionPack::SpeedUp => "wg tweak list --pack speed-up",
         ActionPack::Privacy => "wg tweak list --pack privacy",
         ActionPack::Repair => "wg maintenance list --pack repair",
