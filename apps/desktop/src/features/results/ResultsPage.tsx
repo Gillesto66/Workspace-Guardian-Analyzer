@@ -104,6 +104,15 @@ export function ResultsPage() {
                 />
             </div>
 
+            {(outcome.omitted_candidates ?? 0) > 0 && (
+                <p
+                    role="status"
+                    className="font-body-md rounded-lg border border-tertiary/50 p-3 text-sm text-tertiary"
+                >
+                    {t("results.omittedCandidates", { count: outcome.omitted_candidates })}
+                </p>
+            )}
+
             <FiltersBar />
 
             <div className="flex flex-wrap items-center gap-2">

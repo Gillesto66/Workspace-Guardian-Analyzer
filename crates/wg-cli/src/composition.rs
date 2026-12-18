@@ -13,10 +13,11 @@ use wg_application::use_cases::{
 use wg_domain::ports::{
     ConfigRepositoryPort, FileSystemPort, HistoryRepositoryPort, PluginDetectorPort,
     ReportGeneratorPort, RulesRepositoryPort, ScanCheckpointRepositoryPort, TrashPort,
+    VersionControlPort,
 };
 use wg_infra_checkpoint::JsonCheckpointRepository;
 use wg_infra_config::JsonConfigRepository;
-use wg_infra_fs::{DryRunFileSystemDecorator, RealFileSystem};
+use wg_infra_fs::{DryRunFileSystemDecorator, GitTrackingInspector, RealFileSystem};
 use wg_infra_history::{JsonlHistoryRepository, JsonlToolkitJournal};
 use wg_infra_report::ReportGenerator;
 use wg_infra_rules::YamlRulesRepository;
@@ -74,21 +75,22 @@ pub fn build_container(dry_run: bool, enabled_plugins: Vec<String>) -> AppContai
     let checkpoint_repository: Arc<dyn ScanCheckpointRepositoryPort> =
         Arc::new(JsonCheckpointRepository::new(checkpoints_dir()));
 
+    let version_control: Arc<dyn VersionControlPort> = Arc::new(GitTrackingInspector);
+
     let scan_workspace = Arc::new(
         ScanWorkspaceUseCase::new(file_system.clone(), rules_repository)
-            .with_checkpoint_repository(checkpoint_repository),
+            .with_checkpoint_repository(checkpoint_repository)
+            .with_version_control(version_control.clone()),
     );
 
     AppContainer {
         resume_scan: Arc::new(ResumeScanUseCase::new(scan_workspace.clone())),
         scan_workspace,
         generate_report: Arc::new(GenerateReportUseCase::new(report_generator)),
-        execute_cleanup: Arc::new(ExecuteCleanupUseCase::new(
-            file_system,
-            trash,
-            history,
-            dry_run,
-        )),
+        execute_cleanup: Arc::new(
+            ExecuteCleanupUseCase::new(file_system, trash, history, dry_run)
+                .with_version_control(version_control),
+        ),
     }
 }
 

@@ -17,6 +17,7 @@ use wg_domain::entities::ScanOptions;
 use wg_domain::ports::ReportBranding;
 use wg_domain::CancellationToken;
 
+use super::warn_omitted_candidates;
 use crate::commands::report::ReportFormatArg;
 use crate::composition::build_container;
 
@@ -72,6 +73,8 @@ pub async fn run(args: AuditArgs) -> Result<i32> {
         .scan_workspace
         .execute(vec![args.path.clone()], options, CancellationToken::new())
         .await?;
+
+    warn_omitted_candidates(outcome.omitted_candidates);
 
     let report = container.generate_report.execute_with_branding(
         args.format.into(),

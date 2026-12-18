@@ -12,6 +12,7 @@ use wg_domain::entities::{CandidateOrigin, ScanOptions, ScanStats};
 use wg_domain::value_objects::RiskLevel;
 use wg_domain::CancellationToken;
 
+use super::warn_omitted_candidates;
 use crate::composition::build_container;
 
 #[derive(Args)]
@@ -44,6 +45,7 @@ pub struct ScanArgs {
 struct ScanOutputJson {
     stats: ScanStats,
     candidates: Vec<CandidateJson>,
+    omitted_candidates: u64,
 }
 
 #[derive(Serialize)]
@@ -171,7 +173,10 @@ pub async fn run(args: ScanArgs) -> Result<()> {
             .await?
     };
 
+    warn_omitted_candidates(outcome.omitted_candidates);
+
     let output = ScanOutputJson {
+        omitted_candidates: outcome.omitted_candidates,
         stats: outcome.session.stats,
         candidates: outcome
             .top_candidates

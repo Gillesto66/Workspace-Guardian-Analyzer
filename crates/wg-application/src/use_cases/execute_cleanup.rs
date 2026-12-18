@@ -18,12 +18,14 @@ use uuid::Uuid;
 use wg_domain::entities::{CandidateKind, CleanupCandidate, EntryKind};
 use wg_domain::ports::{
     CleanupHistoryEntry, CleanupHistoryItem, CleanupOutcome, FileSystemPort, HistoryRepositoryPort,
-    TrashPort,
+    TrackingStatus, TrashPort, VersionControlPort,
 };
+use wg_domain::services::deletion_refusal;
 use wg_domain::services::rules_engine::touches_denylisted_component;
 use wg_domain::value_objects::{CandidateId, DeletionStrategy, FileSize, RiskLevel, ScanSessionId};
 use wg_domain::DomainError;
 
+use super::version_control_guard::tracking_statuses;
 use crate::errors::ApplicationResult;
 
 /// Requête de suppression : `items` est le sous-ensemble de candidats sélectionnés par l'utilisateur (état
@@ -45,6 +47,7 @@ pub struct ExecuteCleanupUseCase {
     trash: Arc<dyn TrashPort>,
     history: Arc<dyn HistoryRepositoryPort>,
     dry_run: bool,
+    version_control: Option<Arc<dyn VersionControlPort>>,
 }
 
 impl ExecuteCleanupUseCase {
@@ -59,7 +62,14 @@ impl ExecuteCleanupUseCase {
             trash,
             history,
             dry_run,
+            version_control: None,
         }
+    }
+
+    /// Additif (docs/adr/0019) : sans cet appel, le suivi Git n'est pas vérifié.
+    pub fn with_version_control(mut self, version_control: Arc<dyn VersionControlPort>) -> Self {
+        self.version_control = Some(version_control);
+        self
     }
 
     pub async fn execute(&self, request: CleanupRequest) -> ApplicationResult<CleanupHistoryEntry> {
@@ -70,10 +80,20 @@ impl ExecuteCleanupUseCase {
         let mut items = Vec::with_capacity(request.items.len());
         let mut total_reclaimed = FileSize::ZERO;
 
-        for candidate in &request.items {
+        // Revérifié au dernier moment : un `git add` a pu avoir lieu depuis l'analyse.
+        let statuses = match &self.version_control {
+            Some(version_control) => {
+                let paths: Vec<_> = request.items.iter().map(|item| item.path.clone()).collect();
+                tracking_statuses(version_control, &paths).await
+            }
+            None => vec![TrackingStatus::NotTracked; request.items.len()],
+        };
+
+        for (candidate, tracking) in request.items.iter().zip(statuses) {
             let outcome = self
                 .process_one(
                     candidate,
+                    tracking,
                     &request.reviewed_candidate_ids,
                     request.deletion_strategy,
                 )
@@ -112,6 +132,7 @@ impl ExecuteCleanupUseCase {
     async fn process_one(
         &self,
         candidate: &CleanupCandidate,
+        tracking: TrackingStatus,
         reviewed_candidate_ids: &HashSet<CandidateId>,
         deletion_strategy: Option<DeletionStrategy>,
     ) -> CleanupOutcome {
@@ -126,6 +147,10 @@ impl ExecuteCleanupUseCase {
                 reason: "revue individuelle requise avant suppression (risque ReviewRecommended/Advanced/HighRisk)"
                     .to_string(),
             };
+        }
+
+        if let Some(reason) = deletion_refusal(candidate.risk, tracking) {
+            return CleanupOutcome::Failed { reason };
         }
 
         match self.file_system.metadata(&candidate.path).await {
@@ -311,6 +336,43 @@ mod tests {
         ));
         assert_eq!(entry.total_reclaimed, candidate.size);
         assert_eq!(history.list(&Default::default()).unwrap().len(), 1);
+    }
+
+    struct EverythingTracked;
+
+    #[async_trait::async_trait]
+    impl VersionControlPort for EverythingTracked {
+        async fn tracking_status(
+            &self,
+            paths: &[PathBuf],
+        ) -> Result<Vec<TrackingStatus>, DomainError> {
+            Ok(vec![TrackingStatus::Tracked { files: 2 }; paths.len()])
+        }
+    }
+
+    #[tokio::test]
+    async fn a_safe_candidate_tracked_since_the_scan_is_refused_even_when_reviewed() {
+        let fs = Arc::new(InMemoryFileSystem::new());
+        fs.insert_file("root/node_modules/pkg/index.js", 1_000);
+        let candidate = candidate_for(&fs, "root/node_modules", RiskLevel::Safe).await;
+        let use_case = use_case(fs.clone(), Arc::new(InMemoryHistory::default()))
+            .with_version_control(Arc::new(EverythingTracked));
+
+        let entry = use_case
+            .execute(CleanupRequest {
+                session_id: ScanSessionId::new(),
+                reviewed_candidate_ids: HashSet::from([candidate.id]),
+                items: vec![candidate.clone()],
+                deletion_strategy: None,
+            })
+            .await
+            .expect("execute must succeed");
+
+        assert!(matches!(
+            &entry.items[0].outcome,
+            CleanupOutcome::Failed { reason } if reason.contains("Git")
+        ));
+        assert!(fs.metadata(&candidate.path).await.is_ok());
     }
 
     #[tokio::test]

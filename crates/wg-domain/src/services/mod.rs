@@ -6,6 +6,7 @@ pub mod custom_rules;
 pub mod heuristic_detectors;
 pub mod rules_engine;
 pub mod system_residues;
+mod tracked_files;
 mod workspace_dashboard;
 
 pub use aggregation::ScanAggregator;
@@ -15,4 +16,5 @@ pub use heuristic_detectors::{
 };
 pub use rules_engine::{match_directory, EcosystemMatch, EcosystemMatcher, HARD_DENYLIST};
 pub use system_residues::cross_reference as cross_reference_system_residues;
+pub use tracked_files::{apply_tracking_status, deletion_refusal};
 pub use workspace_dashboard::{summarize_workspaces, TrendPoint, WorkspaceSummary};

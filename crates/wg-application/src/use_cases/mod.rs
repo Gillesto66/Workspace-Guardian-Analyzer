@@ -14,6 +14,7 @@ mod scan_system_residues;
 mod scan_workspace;
 mod sync_profile;
 pub mod toolkit;
+mod version_control_guard;
 mod workspace_dashboard;
 
 pub use evaluate_custom_rule::EvaluateCustomRuleUseCase;

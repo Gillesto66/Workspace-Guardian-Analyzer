@@ -58,6 +58,8 @@
     "noResultsTitle": "No scan results yet",
     "noResultsSubtitle": "Run a scan first to review candidates for cleanup.",
     "startAScan": "Start a scan",
+    "omittedCandidates_one": "{{count}} more candidate is not listed (limit reached). Scan a subfolder to see it.",
+    "omittedCandidates_other": "{{count}} more candidates are not listed (limit reached). Scan a subfolder to see them.",
     "scanResults": "Scan Results",
     "reviewIn": "Review items marked for cleanup in {{roots}}.",
     "recoverableSpace": "Recoverable Space",

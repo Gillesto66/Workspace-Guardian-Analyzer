@@ -14,12 +14,13 @@ use std::time::SystemTime;
 use wg_domain::entities::{
     CandidateKind, CandidateOrigin, CleanupCandidate, CleanupCategory, CustomRule, EntryKind,
 };
-use wg_domain::ports::{ConfigRepositoryPort, FileSystemPort};
+use wg_domain::ports::{ConfigRepositoryPort, FileSystemPort, VersionControlPort};
 use wg_domain::services::custom_rules::matches;
 use wg_domain::services::is_system_critical_path;
 use wg_domain::services::rules_engine::touches_denylisted_component;
 use wg_domain::value_objects::{CandidateId, Confidence, RiskLevel};
 
+use super::version_control_guard::raise_tracked_candidates;
 use crate::errors::ApplicationResult;
 
 /// Voir `manage_custom_rules::current_home_dir` — même isolation, même raison (le domaine reste
@@ -35,6 +36,7 @@ const MAX_WALK_DEPTH: u32 = 100;
 pub struct EvaluateCustomRuleUseCase {
     file_system: Arc<dyn FileSystemPort>,
     config: Arc<dyn ConfigRepositoryPort>,
+    version_control: Option<Arc<dyn VersionControlPort>>,
 }
 
 impl EvaluateCustomRuleUseCase {
@@ -45,7 +47,14 @@ impl EvaluateCustomRuleUseCase {
         Self {
             file_system,
             config,
+            version_control: None,
         }
+    }
+
+    /// Additif (docs/adr/0019) : sans cet appel, le suivi Git n'est pas vérifié.
+    pub fn with_version_control(mut self, version_control: Arc<dyn VersionControlPort>) -> Self {
+        self.version_control = Some(version_control);
+        self
     }
 
     /// Toujours un aperçu au sens strict : cette méthode ne fait jamais qu'énumérer des candidats,
@@ -79,6 +88,10 @@ impl EvaluateCustomRuleUseCase {
                 &mut candidates,
             )
             .await?;
+        }
+
+        if let Some(version_control) = &self.version_control {
+            raise_tracked_candidates(version_control, &mut candidates).await;
         }
 
         Ok(candidates)

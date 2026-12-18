@@ -12,6 +12,7 @@ mod rules_repository_port;
 mod system_residue_port;
 mod toolkit_ports;
 mod trash_port;
+mod version_control_port;
 
 pub use checkpoint_repository_port::{ScanCheckpointRepositoryPort, ScanCheckpointState};
 pub use config_repository_port::{AppConfig, ConfigRepositoryPort};
@@ -30,3 +31,4 @@ pub use toolkit_ports::{
     StartupPort, SystemInfoPort, ToolkitJournalPort, ToolkitPorts, TweaksPort,
 };
 pub use trash_port::{TrashLocation, TrashPort, TrashReceipt};
+pub use version_control_port::{TrackingStatus, VersionControlPort};
